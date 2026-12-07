@@ -891,6 +891,9 @@
 
       let packageData = null;
       let matchingBatches = [];
+      let matchedDoc = null;
+      const urlSearchParams = new URLSearchParams(window.location.search || '');
+      let isPreviewOnlyMode = urlSearchParams.get('previewOnly') === '1' || urlSearchParams.get('hidden') === '1';
 
       // 1. Fetch live package documents from Firestore REST API with field mask
       try {
@@ -899,7 +902,7 @@
         const maskFields = [
           'title', 'batchDates', 'dates', 'date', 'price', 'originalPrice',
           'slotsLeft', 'availableSlots', 'slots', 'tag', 'badge',
-          'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isArchived', 'status', 'galleryImages'
+          'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages'
         ];
         const maskQuery = maskFields.map(f => 'mask.fieldPaths=' + encodeURIComponent(f)).join('&');
         const endpoint = 'https://firestore.googleapis.com/v1/projects/bootpaths-4b877/databases/(default)/documents/packages?pageSize=100&' + maskQuery + '&key=AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
@@ -913,11 +916,9 @@
           docs = (data.documents || []).map(decodeFirestoreDocument);
         }
 
-        // Match current trek slug against Firestore documents
-        let matchedDoc = docs.find(doc => {
+        // Match current trek slug against Firestore documents (including hidden/draft for preview-only handling)
+        matchedDoc = docs.find(doc => {
           if (!doc) return false;
-          if (doc.isVisible === false || doc.isArchived === true) return false;
-          if (doc.status === 'draft' || doc.status === 'hidden') return false;
 
           const docId = (doc.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
           const slug = (doc.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -966,6 +967,51 @@
         // If enabled and doc has custom galleryImages, inject dynamic gallery
         if (isGalleryFeatureEnabled && matchedDoc && Array.isArray(matchedDoc.galleryImages) && matchedDoc.galleryImages.length > 0) {
           injectDynamicGallery(matchedDoc.galleryImages);
+        }
+
+        const isHiddenTrek = Boolean(
+          isPreviewOnlyMode ||
+          (matchedDoc && (
+            matchedDoc.isVisible === false ||
+            matchedDoc.isHidden === true ||
+            matchedDoc.isArchived === true ||
+            matchedDoc.available === false ||
+            matchedDoc.isAvailable === false ||
+            String(matchedDoc.status || '').toLowerCase() === 'draft' ||
+            String(matchedDoc.status || '').toLowerCase() === 'hidden'
+          ))
+        );
+        isPreviewOnlyMode = isHiddenTrek;
+
+        // 3.5 If hidden/draft, disable booking CTAs across the static detail page HTML
+        if (isHiddenTrek) {
+          const bookingTriggers = document.querySelectorAll(
+            'a[href*="book="], a[href*="booking"], a[href*="#book"], .nav-cta, .hero-btns a.btn-p, .nav-mobile-actions a.btn-p'
+          );
+          bookingTriggers.forEach((el) => {
+            if (el.closest('#bp-minimal-batch-bar')) return;
+            el.setAttribute('aria-disabled', 'true');
+            el.removeAttribute('onclick');
+            el.addEventListener('click', function (ev) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+            }, true);
+            el.style.display = 'none';
+          });
+
+          const pkgCtaRows = document.querySelectorAll('.spc-cta-row, .booking .single-pkg-card .spc-cta-row');
+          pkgCtaRows.forEach((row) => {
+            const bookButtons = row.querySelectorAll('.btn-p, .btn-spc, a[href*="book="]');
+            bookButtons.forEach((b) => { b.style.display = 'none'; });
+            if (!row.querySelector('.bp-preview-only-status')) {
+              const notice = document.createElement('div');
+              notice.className = 'bp-preview-only-status';
+              notice.setAttribute('aria-disabled', 'true');
+              notice.style.cssText = 'width: 100%; padding: 12px 16px; border-radius: 12px; background-color: #f5f5f4; border: 1.5px dashed #d6d3d1; color: #44403c; font-size: 13px; font-weight: 700; text-align: center; cursor: not-allowed;';
+              notice.textContent = 'Registrations Not Open Yet — Trail details available for preview only';
+              row.insertBefore(notice, row.firstChild);
+            }
+          });
         }
 
         if (matchedDoc) {
@@ -1091,8 +1137,8 @@
 
       const primaryBatch = matchingBatches[0];
 
-      // 3. Auto-sync existing static text in sub-page HTML
-      if (primaryBatch) {
+      // 3. Auto-sync existing static text in sub-page HTML (skip batch/price override when preview-only)
+      if (primaryBatch && !isPreviewOnlyMode) {
         const qiItems = document.querySelectorAll('.qi, .stat-item, .info-item, div');
         qiItems.forEach(item => {
           const small = item.querySelector('small, .label, span');
@@ -1154,6 +1200,66 @@
       }
 
       function renderSelectorUI() {
+        if (isPreviewOnlyMode) {
+          container.innerHTML = `
+            <div style="
+              background-color: #fafaf9;
+              border: 1.5px dashed #d6d3d1;
+              border-radius: 18px;
+              padding: 20px 24px;
+              box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.04);
+              box-sizing: border-box;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 14px;
+            ">
+              <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                <span style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 38px;
+                  height: 38px;
+                  border-radius: 12px;
+                  background-color: #f5f5f4;
+                  border: 1px solid #e7e5e4;
+                  color: #78716c;
+                  font-size: 16px;
+                  flex-shrink: 0;
+                ">🔒</span>
+                <div>
+                  <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #b45309; margin-bottom: 2px;">
+                    Draft / Preview Mode
+                  </div>
+                  <div id="bp-preview-only-notice" style="font-size: 14px; font-weight: 700; color: #292524; line-height: 1.35;">
+                    Registrations Not Open Yet — Trail details available for preview only
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span aria-disabled="true" style="
+                  display: inline-flex;
+                  align-items: center;
+                  padding: 9px 16px;
+                  border-radius: 12px;
+                  background-color: #e7e5e4;
+                  color: #78716c;
+                  font-size: 12px;
+                  font-weight: 700;
+                  text-transform: uppercase;
+                  letter-spacing: 0.04em;
+                  cursor: not-allowed;
+                  user-select: none;
+                ">Registrations Closed</span>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
         const filtered = activeMonth === 'All'
           ? matchingBatches
           : matchingBatches.filter(b => extractMonthYear(b.date) === activeMonth);
