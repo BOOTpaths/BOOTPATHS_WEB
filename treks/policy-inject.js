@@ -53,12 +53,31 @@
     }
   };
 
+  function detectTrekPolicyCategory() {
+    const slug = (window.location.pathname || "").toLowerCase() + " " + (document.title || "").toLowerCase();
+    if (slug.includes("agastya") || slug.includes("agasthyar") || slug.includes("silent-valley") || slug.includes("silentvalley")) {
+      return "special";
+    }
+    if (slug.includes("ebc") || slug.includes("everest") || slug.includes("elbrus") || slug.includes("kilimanjaro")) {
+      return "international";
+    }
+    if (slug.includes("brahmagiri") || slug.includes("kumaraparvatha") || slug.includes("kodachadri") || slug.includes("netravathi") || slug.includes("kudremukha")) {
+      return "karnataka";
+    }
+    if (slug.includes("goachala") || slug.includes("goechala") || slug.includes("brahmatal") || slug.includes("kuari") || slug.includes("sandakphu") || slug.includes("sandhakphu") || slug.includes("annapurna") || slug.includes("mardi")) {
+      return "himalayan";
+    }
+    const mount = document.getElementById("bootpaths-cancellation-policy");
+    const attrKey = (mount?.dataset.policy || document.body.dataset.policy || "kerala").toLowerCase();
+    return POLICIES[attrKey] ? attrKey : "kerala";
+  }
+
   function renderPolicySection() {
     // Avoid double rendering if already mounted
     if (document.getElementById("cancellation-policy")) return;
 
     const mount = document.getElementById("bootpaths-cancellation-policy");
-    const key = (mount?.dataset.policy || document.body.dataset.policy || "kerala").toLowerCase();
+    const key = detectTrekPolicyCategory();
     const policy = POLICIES[key] || POLICIES.kerala;
 
     const container = mount || document.createElement("section");
@@ -1609,18 +1628,41 @@
         color: #ea580c;
       }
 
-      /* Floating Share & WhatsApp Safe-Area Placement */
+      /* Floating Share & WhatsApp Safe-Area Placement + Stray Bottom-Left Cleanup */
+      .float-wa, .float-wa-btn {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
       #bootpaths-floating-share {
         bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
         left: 14px !important;
+        right: auto !important;
         z-index: 45 !important;
         pointer-events: auto !important;
       }
-      .float-wa, .floating-callback {
+      .floating-callback {
+        position: fixed !important;
         bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
         right: 14px !important;
+        left: auto !important;
         z-index: 45 !important;
+        display: flex !important;
+        align-items: center !important;
         pointer-events: auto !important;
+        text-decoration: none !important;
+      }
+      .floating-callback .floating-inner {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #16a34a;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
       }
 
       @media (max-width: 768px) {
@@ -1735,14 +1777,13 @@
           font-size: 11.5px !important;
           min-height: 44px !important;
         }
-        .float-wa {
-          width: 48px !important;
-          height: 48px !important;
-          min-width: 44px !important;
+        .floating-callback {
+          padding: 0 !important;
           min-height: 44px !important;
         }
-        .floating-callback {
-          padding: 8px 12px !important;
+        .floating-callback .floating-inner {
+          padding: 8px 14px !important;
+          font-size: 11.5px !important;
           min-height: 44px !important;
         }
       }
@@ -1866,10 +1907,263 @@
     });
   }
 
+  function removeStrayFloatingWhatsApp() {
+    document.querySelectorAll('.float-wa, .float-wa-btn, a[href*="wa.me"]').forEach(function (el) {
+      if (el.closest('nav, header, footer, #hero, section, main, .mobile-bottom-bar, #bp-minimal-batches')) {
+        return;
+      }
+      const isStrayClass = el.classList.contains('float-wa') || el.classList.contains('float-wa-btn');
+      const isFloatingCallback = el.classList.contains('floating-callback');
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      const isBottomLeft = rect && rect.left < (window.innerWidth / 2);
+
+      if (isStrayClass || !isFloatingCallback || isBottomLeft) {
+        el.remove();
+      }
+    });
+  }
+
+  function ensureFooterWhatsAppPill() {
+    const footer = document.querySelector("footer");
+    if (!footer || footer.querySelector('a[aria-label="BOOTpaths on WhatsApp"]')) return;
+    const fbLink = footer.querySelector('a[aria-label="BOOTpaths on Facebook"], a[href*="facebook.com"]');
+    if (!fbLink || !fbLink.parentElement) return;
+
+    const row = fbLink.parentElement;
+    row.style.display = "flex";
+    row.style.flexWrap = "wrap";
+    row.style.gap = "10px";
+
+    const wa = document.createElement("a");
+    wa.href = "https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks.";
+    wa.target = "_blank";
+    wa.rel = "noopener noreferrer";
+    wa.setAttribute("aria-label", "BOOTpaths on WhatsApp");
+    wa.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all";
+    wa.style.cssText = "background: #16a34a; color: #ffffff;";
+    wa.innerHTML = '<svg class="w-3.5 h-3.5 fill-current" style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg><span>WhatsApp</span>';
+    row.appendChild(wa);
+  }
+
+  function injectPolicyLinksAndModal() {
+    const defaultCategory = detectTrekPolicyCategory();
+    let activeTab = "refunds";
+    let activeCat = defaultCategory;
+
+    function buildModalHtml() {
+      const catTabs = [
+        { id: "kerala", label: "1–2 Day Kerala" },
+        { id: "karnataka", label: "Karnataka" },
+        { id: "himalayan", label: "Himalayan" },
+        { id: "international", label: "International" },
+        { id: "special", label: "Special Permit" }
+      ];
+      const pol = POLICIES[activeCat] || POLICIES.kerala;
+
+      return `
+        <div id="bp-policy-dialog" role="dialog" aria-modal="true" style="position:relative;width:100%;max-width:780px;max-height:90vh;background:#F8F8F6;border-radius:20px;border:1px solid #E7E7E4;box-shadow:0 24px 60px rgba(0,0,0,0.45);display:flex;flex-direction:column;overflow:hidden;font-family:'Open Sans',system-ui,-apple-system,sans-serif;color:#1A1A18;">
+          <div style="padding:16px 20px;background:#F8F8F6;border-bottom:1px solid #E7E7E4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#C1571F;">Official Wilderness Protocol</div>
+              <div style="font-size:17px;font-weight:800;color:#1A1A18;margin-top:2px;">
+                ${activeTab === "terms" ? "Participant Terms of Service" : activeTab === "privacy" ? "Privacy & PII Protection Policy" : "Cancellation & Refund Policy"}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" data-bp-policy-tab="terms" style="min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid #E7E7E4;font-size:12px;font-weight:700;cursor:pointer;background:${activeTab === "terms" ? "#C1571F" : "#FFFFFF"};color:${activeTab === "terms" ? "#FFFFFF" : "#52524E"};">Terms</button>
+              <button type="button" data-bp-policy-tab="privacy" style="min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid #E7E7E4;font-size:12px;font-weight:700;cursor:pointer;background:${activeTab === "privacy" ? "#C1571F" : "#FFFFFF"};color:${activeTab === "privacy" ? "#FFFFFF" : "#52524E"};">Privacy</button>
+              <button type="button" data-bp-policy-tab="refunds" style="min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid #E7E7E4;font-size:12px;font-weight:700;cursor:pointer;background:${activeTab === "refunds" ? "#C1571F" : "#FFFFFF"};color:${activeTab === "refunds" ? "#FFFFFF" : "#52524E"};">Refunds</button>
+              <button type="button" id="bp-policy-close-btn" aria-label="Close Policy Modal" style="min-height:38px;min-width:38px;padding:6px 10px;border-radius:10px;border:1px solid #E7E7E4;background:#FFFFFF;color:#1A1A18;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+            </div>
+          </div>
+
+          <div style="flex:1;overflow-y:auto;padding:20px;background:#FFFFFF;font-size:13px;line-height:1.6;color:#52524E;">
+            ${activeTab === "terms" ? `
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="padding:14px;border-radius:12px;background:#F8F8F6;border:1px solid #E7E7E4;">
+                  <strong style="color:#C1571F;text-transform:uppercase;font-size:11px;display:block;margin-bottom:4px;">Inherent Wilderness Risks</strong>
+                  Trekking, climbing, and camping organized by BOOTpaths take place in remote terrain with variable weather. Participants confirm physical fitness appropriate to the trek rating and agree to follow all expedition lead safety instructions.
+                </div>
+                <p><strong style="color:#1A1A18;">1. Medical Fitness & Vitals:</strong> Trekkers must accurately declare cardiac, respiratory, or chronic medical conditions and carry required emergency cover.</p>
+                <p><strong style="color:#1A1A18;">2. Authority & Force Majeure:</strong> Mountain leads hold full authority to alter trails or descend for group safety. Weather or government permit closures convert to valid trek credit.</p>
+                <p><strong style="color:#1A1A18;">3. Zero-Waste Protocol:</strong> Strict Leave No Trace policy applies across all BOOTpaths expeditions; narcotics and alcohol are strictly banned.</p>
+              </div>
+            ` : activeTab === "privacy" ? `
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="padding:14px;border-radius:12px;background:#F8F8F6;border:1px solid #E7E7E4;">
+                  <strong style="color:#047857;text-transform:uppercase;font-size:11px;display:block;margin-bottom:4px;">Strict PII Masking Active</strong>
+                  Government ID numbers (Aadhaar, Passport, Driving Licence) are masked (e.g. <code>XXXX-XXXX-1234</code>) in browser and dashboard views, while full official details are used strictly for Forest Department check-post permits.
+                </div>
+                <p><strong style="color:#1A1A18;">1. Information Collected:</strong> Participant name, DOB, emergency phone, dietary preferences, health assessment, and Govt ID for trail permits.</p>
+                <p><strong style="color:#1A1A18;">2. Payment & Transport Security:</strong> Checkout operates over HTTPS and PCI-DSS certified Razorpay gateways. Contact <a href="mailto:support@bootpaths.com" style="color:#C1571F;font-weight:700;">support@bootpaths.com</a> for data requests.</p>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:#1A1A18;margin-bottom:8px;">Select Regional Category (5-Tier Framework):</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${catTabs.map(c => `
+                      <button type="button" data-bp-cat-tab="${c.id}" style="min-height:40px;padding:7px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${activeCat === c.id ? "#1A1A18" : "#E7E7E4"};background:${activeCat === c.id ? "#1A1A18" : "#F8F8F6"};color:${activeCat === c.id ? "#FFFFFF" : "#52524E"};">${c.label}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div style="border-radius:14px;border:1px solid #E7E7E4;overflow:hidden;">
+                  <div style="padding:14px 18px;background:#1C1917;color:#FFFFFF;">
+                    <div style="font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#FB923C;">${pol.badge}</div>
+                    <div style="font-size:15px;font-weight:800;margin-top:2px;">${pol.title}</div>
+                  </div>
+                  <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+                    ${pol.note ? `<div style="padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:12px;font-weight:600;">⚠️ ${pol.note}</div>` : ""}
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
+                      ${pol.slabs.map(s => `
+                        <div style="padding:12px;border-radius:10px;background:#F8F8F6;border:1px solid #E7E7E4;">
+                          <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#78716C;">${s.window}</div>
+                          <div style="font-size:12.5px;font-weight:800;color:#1C1917;margin-top:4px;">${s.refund}</div>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+                  <div style="padding:14px;border-radius:12px;background:#FFF7ED;border:1px solid #FED7AA;">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#C2410C;margin-bottom:6px;">💳 BOOTpaths Wallet Money Policy (+50% Value)</div>
+                    <ul style="margin:0;padding-left:18px;font-size:12px;color:#44403C;">
+                      <li>Refund carry-forwards receive <strong>50% additional value</strong> as wallet credit.</li>
+                      <li><strong>Validity:</strong> 12 months from the cancelled trek date.</li>
+                      <li><strong>Usable For:</strong> Self or immediate family (Parents / Children / Spouse).</li>
+                    </ul>
+                  </div>
+                  <div style="padding:14px;border-radius:12px;background:#F8F8F6;border:1px solid #E7E7E4;">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#292524;margin-bottom:6px;">🔄 Participant Replacement Policy</div>
+                    <ul style="margin:0;padding-left:18px;font-size:12px;color:#44403C;">
+                      <li><strong>30+ days before trek:</strong> 100% free replacement.</li>
+                      <li><strong>15+ days (1–2 Day Treks):</strong> 10% transfer charge.</li>
+                      <li><strong>15+ days (Himalayan Treks):</strong> 25% transfer charge.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function ensurePolicyModal() {
+      let overlay = document.getElementById("bp-policy-modal");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "bp-policy-modal";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);padding:16px;";
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay || (e.target && e.target.id === "bp-policy-close-btn")) {
+            closePolicyModal();
+            return;
+          }
+          const pTab = e.target && e.target.closest ? e.target.closest("[data-bp-policy-tab]") : null;
+          if (pTab) {
+            activeTab = pTab.getAttribute("data-bp-policy-tab") || "refunds";
+            overlay.innerHTML = buildModalHtml();
+            return;
+          }
+          const cTab = e.target && e.target.closest ? e.target.closest("[data-bp-cat-tab]") : null;
+          if (cTab) {
+            activeCat = cTab.getAttribute("data-bp-cat-tab") || defaultCategory;
+            overlay.innerHTML = buildModalHtml();
+          }
+        });
+        document.body.appendChild(overlay);
+      }
+      return overlay;
+    }
+
+    function closePolicyModal() {
+      const overlay = document.getElementById("bp-policy-modal");
+      if (overlay) {
+        overlay.style.display = "none";
+      }
+      document.body.style.overflow = "";
+    }
+
+    function openBootpathsPolicy(tab) {
+      const normalized = tab === "terms" || tab === "privacy" ? tab : "refunds";
+      activeTab = normalized;
+      activeCat = detectTrekPolicyCategory();
+
+      if (window.self !== window.top) {
+        try {
+          window.parent.postMessage({
+            type: "OPEN_POLICY",
+            tab: normalized,
+            category: activeCat
+          }, "*");
+          return;
+        } catch (err) {}
+      }
+
+      const overlay = ensurePolicyModal();
+      overlay.innerHTML = buildModalHtml();
+      overlay.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+
+    if (!window.__bpPolicyEscBound) {
+      window.__bpPolicyEscBound = true;
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closePolicyModal();
+      });
+    }
+
+    window.openBootpathsPolicy = openBootpathsPolicy;
+
+    // Footer Legal Policy Bar (Terms of Service · Privacy Policy · Cancellation & Refund Policy)
+    const footer = document.querySelector("footer");
+    if (footer && !footer.querySelector("#bp-footer-policy-links")) {
+      const bar = document.createElement("div");
+      bar.id = "bp-footer-policy-links";
+      bar.style.cssText = "max-width:80rem;margin:16px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;font-size:12px;";
+      bar.innerHTML = `
+        <button type="button" data-bp-open-policy="terms" style="background:transparent;border:none;color:#d6d3d1;cursor:pointer;font-size:12px;font-weight:600;text-decoration:underline;min-height:44px;padding:4px 6px;">Terms of Service</button>
+        <span style="color:#57534e;">•</span>
+        <button type="button" data-bp-open-policy="privacy" style="background:transparent;border:none;color:#d6d3d1;cursor:pointer;font-size:12px;font-weight:600;text-decoration:underline;min-height:44px;padding:4px 6px;">Privacy Policy</button>
+        <span style="color:#57534e;">•</span>
+        <button type="button" data-bp-open-policy="refunds" style="background:transparent;border:none;color:#fb923c;cursor:pointer;font-size:12px;font-weight:700;text-decoration:underline;min-height:44px;padding:4px 6px;">Cancellation &amp; Refund Policy</button>
+      `;
+      footer.appendChild(bar);
+    }
+
+    // Inline "View Cancellation & Refund Policy" link inside FAQ / Inclusions
+    ["inclusions", "faq"].forEach(function (secId) {
+      const sec = document.getElementById(secId);
+      if (!sec || sec.querySelector("[data-bp-inline-policy-link]")) return;
+      const host = sec.querySelector(".container") || sec;
+      const wrap = document.createElement("div");
+      wrap.setAttribute("data-bp-inline-policy-link", "1");
+      wrap.style.cssText = "margin-top:20px;text-align:center;";
+      wrap.innerHTML = `<button type="button" data-bp-open-policy="refunds" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;min-height:44px;border-radius:9999px;background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation;">View Cancellation &amp; Refund Policy →</button>`;
+      host.appendChild(wrap);
+    });
+
+    if (!window.__bpPolicyClickBound) {
+      window.__bpPolicyClickBound = true;
+      document.addEventListener("click", function (e) {
+        const trigger = e.target && e.target.closest ? e.target.closest("[data-bp-open-policy]") : null;
+        if (!trigger) return;
+        e.preventDefault();
+        openBootpathsPolicy(trigger.getAttribute("data-bp-open-policy") || "refunds");
+      });
+    }
+  }
+
   function init() {
     injectMobileUxStyles();
+    removeStrayFloatingWhatsApp();
+    ensureFooterWhatsAppPill();
     initGlobalFaqAccordion();
     renderPolicySection();
+    injectPolicyLinksAndModal();
     renderFloatingSharePill();
     syncLiveBatches();
   }
