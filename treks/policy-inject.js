@@ -128,8 +128,8 @@
 
     const shareContainer = document.createElement("div");
     shareContainer.id = "bootpaths-floating-share";
-    shareContainer.className = "fixed left-4 z-[9999]";
-    shareContainer.style.cssText = "position: fixed; left: 1rem; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); z-index: 9999; pointer-events: auto;";
+    shareContainer.className = "fixed";
+    shareContainer.style.cssText = "position: fixed; left: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; pointer-events: auto;";
 
     const btn = document.createElement("button");
     btn.id = "bootpaths-share-btn";
@@ -137,7 +137,7 @@
     btn.title = "Share this trek link";
     btn.setAttribute("aria-label", "Share Trek");
     btn.className = "px-4 py-2.5 rounded-full bg-stone-900/95 hover:bg-orange-600 text-white text-xs font-semibold shadow-xl backdrop-blur-md border border-white/20 transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95 min-h-[44px]";
-    btn.style.cssText = "display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; min-height: 44px; border-radius: 9999px; background-color: rgba(28, 25, 23, 0.95); color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; transition: all 0.2s ease; outline: none;";
+    btn.style.cssText = "display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; min-height: 44px; border-radius: 9999px; background-color: rgba(28, 25, 23, 0.95); color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; touch-action: manipulation; transition: all 0.2s ease; outline: none;";
 
     btn.innerHTML = `
       <svg style="width: 16px; height: 16px; flex-shrink: 0; display: block;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1515,7 +1515,360 @@
     }
   }
 
+  function injectMobileUxStyles() {
+    if (document.getElementById("bp-mobile-ux-styles")) return;
+    const style = document.createElement("style");
+    style.id = "bp-mobile-ux-styles";
+    style.textContent = `
+      html, body {
+        max-width: 100%;
+        overflow-x: clip !important;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        padding-bottom: 84px !important;
+      }
+      footer {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      section[id], div[id], h2[id], h3[id] {
+        scroll-margin-top: 76px !important;
+      }
+      .hero-overlay {
+        pointer-events: none !important;
+      }
+
+      /* Universal Touch Targets & Tap Safety */
+      button, a, [role="button"],
+      .nav-cta, .nav-callback-btn, .btn-p, .btn-wa, .btn-g,
+      .faq-q, .faq-header, .faq-question, .fqq, [data-faq], .accordion-header, summary,
+      .bp-filter-btn, .gl-f, .gl-pill, footer button, footer a {
+        touch-action: manipulation !important;
+        -webkit-tap-highlight-color: transparent !important;
+      }
+      .nav-cta, .nav-callback-btn, .btn-p, .btn-wa, .btn-g,
+      .faq-q, .faq-header, .faq-question, .fqq, [data-faq], .accordion-header, summary,
+      .bp-filter-btn, .gl-f, .gl-pill,
+      #navbar .nav-actions a, #navbar .nav-actions button {
+        min-height: 44px !important;
+        pointer-events: auto !important;
+        cursor: pointer;
+      }
+
+      /* Universal FAQ Accordion States (handles .faq-item/.faq-card/.fqi & .open/.active) */
+      .faq-item, .faq-card, .fqi, [data-faq-item] {
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      }
+      .faq-item:not(.open):not(.active) .faq-a,
+      .faq-item:not(.open):not(.active) .faq-body,
+      .faq-card:not(.open):not(.active) .faq-a,
+      .faq-card:not(.open):not(.active) .faq-body,
+      .fqi:not(.open):not(.active) .fqa {
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+      }
+      .faq-item.open .faq-a,
+      .faq-item.active .faq-a,
+      .faq-card.open .faq-a,
+      .faq-card.active .faq-a,
+      .faq-item.open .faq-body,
+      .faq-item.active .faq-body,
+      .faq-card.open .faq-body,
+      .faq-card.active .faq-body,
+      .fqi.open .fqa,
+      .fqi.active .fqa {
+        display: block !important;
+        max-height: 2000px !important;
+        padding: 0 22px 20px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      .faq-item .faq-arrow, .faq-item .faq-arr, .faq-item .faq-icon,
+      .faq-card .faq-arrow, .faq-card .faq-arr, .faq-card .faq-icon,
+      .fqi .fqa-arr, .fqi .fqq-arr {
+        transition: transform 0.25s ease, color 0.25s ease;
+        flex-shrink: 0;
+      }
+      .faq-item.open .faq-arr, .faq-item.active .faq-arr,
+      .faq-card.open .faq-arr, .faq-card.active .faq-arr,
+      .faq-item.open .faq-icon, .faq-item.active .faq-icon,
+      .faq-card.open .faq-icon, .faq-card.active .faq-icon,
+      .faq-card.open .faq-arrow:not([data-faq-plus="1"]),
+      .faq-card.active .faq-arrow:not([data-faq-plus="1"]) {
+        transform: rotate(180deg);
+        color: #ea580c;
+      }
+      .faq-item.open [data-faq-plus="1"],
+      .faq-item.active [data-faq-plus="1"],
+      .faq-card.open [data-faq-plus="1"],
+      .faq-card.active [data-faq-plus="1"],
+      .fqi.open [data-faq-plus="1"],
+      .fqi.active [data-faq-plus="1"] {
+        transform: rotate(45deg);
+        color: #ea580c;
+      }
+
+      /* Floating Share & WhatsApp Safe-Area Placement */
+      #bootpaths-floating-share {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 14px !important;
+        z-index: 45 !important;
+        pointer-events: auto !important;
+      }
+      .float-wa, .floating-callback {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 14px !important;
+        z-index: 45 !important;
+        pointer-events: auto !important;
+      }
+
+      @media (max-width: 768px) {
+        /* Compact Sticky Navbar & Clearance */
+        nav#navbar.navbar, nav.navbar, #navbar {
+          padding: 10px 14px !important;
+        }
+        #navbar .nav-actions {
+          display: flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+        }
+        #navbar .nav-cta {
+          padding: 8px 12px !important;
+          font-size: 11px !important;
+          white-space: nowrap !important;
+        }
+
+        /* Compact, Balanced Mobile Hero */
+        section#hero.hero, section.hero, #hero {
+          min-height: auto !important;
+          height: auto !important;
+          padding: 88px 16px 28px !important;
+          background-size: cover !important;
+          background-position: center center !important;
+        }
+        #hero .hero-bg-img, .hero .hero-bg-img {
+          object-fit: cover !important;
+          object-position: center center !important;
+        }
+        #hero .hero-badge, .hero .hero-badge {
+          margin-bottom: 12px !important;
+        }
+        #hero h1, #hero .hero-title, .hero h1, .hero .hero-title {
+          font-size: clamp(1.75rem, 6.5vw, 2.5rem) !important;
+          line-height: 1.18 !important;
+          margin-bottom: 10px !important;
+        }
+        #hero .hero-sub, .hero .hero-sub {
+          font-size: 0.95rem !important;
+          line-height: 1.5 !important;
+          max-width: 95% !important;
+          margin-bottom: 16px !important;
+        }
+
+        /* Hero 2x2 Stats Grid */
+        #hero .max-w-5xl, .hero .max-w-5xl {
+          margin-top: 10px !important;
+          margin-bottom: 14px !important;
+          padding-left: 0 !important;
+          padding-right: 0 !important;
+        }
+        #hero .grid.grid-cols-2, .hero .grid.grid-cols-2 {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 10px !important;
+          padding: 12px !important;
+        }
+        #hero .grid.grid-cols-2 > *, .hero .grid.grid-cols-2 > * {
+          border-top-width: 0 !important;
+          border-left-width: 0 !important;
+          padding: 6px 4px !important;
+          margin: 0 !important;
+          gap: 8px !important;
+          min-width: 0 !important;
+          align-items: flex-start !important;
+        }
+        #hero .grid.grid-cols-2 > * > :not([hidden]) ~ :not([hidden]),
+        .hero .grid.grid-cols-2 > * > :not([hidden]) ~ :not([hidden]) {
+          margin-left: 0 !important;
+        }
+        #hero .grid.grid-cols-2 .shrink-0.rounded-xl,
+        .hero .grid.grid-cols-2 .shrink-0.rounded-xl {
+          width: 34px !important;
+          height: 34px !important;
+          padding: 6px !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+        #hero .grid.grid-cols-2 .shrink-0.rounded-xl svg,
+        .hero .grid.grid-cols-2 .shrink-0.rounded-xl svg {
+          width: 16px !important;
+          height: 16px !important;
+        }
+        #hero .grid.grid-cols-2 > * > div:not(.shrink-0),
+        .hero .grid.grid-cols-2 > * > div:not(.shrink-0) {
+          min-width: 0 !important;
+          flex: 1 1 auto !important;
+        }
+        #hero .grid.grid-cols-2 p:nth-child(2),
+        #hero .grid.grid-cols-2 span.font-black,
+        #hero .grid.grid-cols-2 span.font-bold,
+        .hero .grid.grid-cols-2 p:nth-child(2) {
+          font-size: 0.875rem !important;
+          line-height: 1.25 !important;
+          word-break: normal !important;
+          overflow-wrap: break-word !important;
+        }
+        #hero .hero-btns, .hero .hero-btns {
+          gap: 10px !important;
+          margin-top: 6px !important;
+          margin-bottom: 6px !important;
+        }
+        #hero .hero-btns a, .hero .hero-btns a {
+          padding: 10px 16px !important;
+        }
+
+        /* Compact Floating Buttons on Mobile */
+        #bootpaths-share-btn {
+          padding: 8px 14px !important;
+          font-size: 11.5px !important;
+          min-height: 44px !important;
+        }
+        .float-wa {
+          width: 48px !important;
+          height: 48px !important;
+          min-width: 44px !important;
+          min-height: 44px !important;
+        }
+        .floating-callback {
+          padding: 8px 12px !important;
+          min-height: 44px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function initGlobalFaqAccordion() {
+    const TRIGGER_SELECTOR = ".faq-q, .faq-header, .faq-question, .fqq, [data-faq], .accordion-header, summary";
+    const ITEM_SELECTOR = ".faq-item, .faq-card, .fqi, [data-faq-item], .accordion-item, details";
+    const ANSWER_SELECTOR = ".faq-a, .faq-body, .fqa, .faq-content";
+    const ARROW_SELECTOR = ".faq-arrow, .faq-arr, .faq-icon, .fqa-arr, .fqq-arr";
+
+    function syncItemVisuals(item, isOpen) {
+      if (!item) return;
+      const trigger = item.querySelector(TRIGGER_SELECTOR);
+      const answer = item.querySelector(ANSWER_SELECTOR);
+      const arrow = item.querySelector(ARROW_SELECTOR);
+
+      if (item.tagName === "DETAILS") {
+        item.open = isOpen;
+      } else {
+        item.classList.toggle("open", isOpen);
+        item.classList.toggle("active", isOpen);
+      }
+
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+
+      if (answer) {
+        if (isOpen) {
+          answer.style.display = "block";
+          answer.style.maxHeight = "2000px";
+        } else {
+          answer.style.display = "none";
+          answer.style.maxHeight = "0px";
+        }
+      }
+
+      if (arrow) {
+        const txt = (arrow.textContent || "").trim();
+        if (txt === "+" || txt === "×" || arrow.getAttribute("data-faq-plus") === "1") {
+          arrow.setAttribute("data-faq-plus", "1");
+          arrow.textContent = "+";
+        }
+      }
+    }
+
+    function bpToggleFaqItem(triggerEl) {
+      if (!triggerEl) return;
+      const item = triggerEl.closest(ITEM_SELECTOR) || triggerEl.parentElement;
+      if (!item) return;
+
+      const isCurrentlyOpen =
+        item.tagName === "DETAILS"
+          ? Boolean(item.open)
+          : item.classList.contains("open") || item.classList.contains("active");
+
+      const container =
+        item.closest(".faq-list, .faq-accordion, .faq-grid, .faq-container, .faq-wrap, #faq") ||
+        document;
+
+      const siblings = container.querySelectorAll(ITEM_SELECTOR);
+      siblings.forEach(function (sib) {
+        if (sib !== item) {
+          syncItemVisuals(sib, false);
+        }
+      });
+
+      syncItemVisuals(item, !isCurrentlyOpen);
+    }
+
+    // Normalize existing FAQ triggers and neutralize broken legacy inline handlers
+    document.querySelectorAll(TRIGGER_SELECTOR).forEach(function (trigger) {
+      trigger.style.cursor = "pointer";
+      trigger.style.touchAction = "manipulation";
+      if (!trigger.hasAttribute("role") && trigger.tagName !== "BUTTON" && trigger.tagName !== "SUMMARY") {
+        trigger.setAttribute("role", "button");
+      }
+      if (!trigger.hasAttribute("tabindex") && trigger.tagName !== "BUTTON" && trigger.tagName !== "SUMMARY") {
+        trigger.setAttribute("tabindex", "0");
+      }
+      if (trigger.hasAttribute("onclick")) {
+        trigger.removeAttribute("onclick");
+      }
+      const parentItem = trigger.closest(ITEM_SELECTOR);
+      if (parentItem) {
+        const initOpen = parentItem.classList.contains("open") || parentItem.classList.contains("active") || Boolean(parentItem.open);
+        syncItemVisuals(parentItem, initOpen);
+      }
+    });
+
+    // Replace legacy toggle helpers in case any inline/external script calls them
+    window.toggleFaq = bpToggleFaqItem;
+    window.tf = bpToggleFaqItem;
+
+    if (window.__bpFaqAccordionBound) return;
+    window.__bpFaqAccordionBound = true;
+
+    document.addEventListener("click", function (e) {
+      const trigger = e.target && e.target.closest ? e.target.closest(TRIGGER_SELECTOR) : null;
+      if (!trigger) return;
+      // Only handle FAQ / accordion items cleanly
+      const item = trigger.closest(ITEM_SELECTOR);
+      if (!item) return;
+      if (trigger.tagName === "SUMMARY") {
+        e.preventDefault();
+      }
+      bpToggleFaqItem(trigger);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const trigger = e.target && e.target.closest ? e.target.closest(TRIGGER_SELECTOR) : null;
+      if (!trigger) return;
+      const item = trigger.closest(ITEM_SELECTOR);
+      if (!item) return;
+      e.preventDefault();
+      bpToggleFaqItem(trigger);
+    });
+  }
+
   function init() {
+    injectMobileUxStyles();
+    initGlobalFaqAccordion();
     renderPolicySection();
     renderFloatingSharePill();
     syncLiveBatches();
