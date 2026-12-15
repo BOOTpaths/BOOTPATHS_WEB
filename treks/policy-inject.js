@@ -899,6 +899,125 @@
     });
   }
 
+  async function injectTrekkerStories(matchedDoc, rawSlug) {
+    try {
+      if (document.getElementById('bp-trekker-stories-section')) return;
+      const trekId = (matchedDoc && matchedDoc.id) ? matchedDoc.id : rawSlug;
+      const trekTitle = (matchedDoc && (matchedDoc.title || matchedDoc.name))
+        ? (matchedDoc.title || matchedDoc.name)
+        : (document.title ? document.title.split('|')[0].trim() : rawSlug.replace(/-/g, ' '));
+      const normSlug = String(rawSlug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normTrekId = String(trekId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      let approvedStories = [];
+      try {
+        const blogsEndpoint = 'https://firestore.googleapis.com/v1/projects/bootpaths-4b877/databases/(default)/documents/blogs?pageSize=100&key=AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
+        const resp = await fetch(blogsEndpoint);
+        if (resp.ok) {
+          const data = await resp.json();
+          const allBlogs = (data.documents || []).map(decodeFirestoreDocument);
+          approvedStories = allBlogs.filter(function (b) {
+            if (!b) return false;
+            const st = String(b.status || '').toLowerCase();
+            if (st !== 'approved' && st !== 'published') return false;
+            const bTrekId = String(b.trekId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const bTrekName = String(b.trekName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const normTitle = String(trekTitle || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            return (
+              (bTrekId && (bTrekId === normTrekId || bTrekId === normSlug)) ||
+              (bTrekName && normTitle && (bTrekName === normTitle || bTrekName.includes(normSlug)))
+            );
+          });
+        }
+      } catch (e) {
+        // Fallback gracefully to empty list + CTA
+      }
+
+      const section = document.createElement('section');
+      section.id = 'bp-trekker-stories-section';
+      section.style.cssText = 'background:#FAF8F5;padding:56px 20px;border-top:1px solid rgba(200,90,23,0.15);border-bottom:1px solid rgba(200,90,23,0.15);font-family:inherit;';
+
+      const cardsHtml = approvedStories.length > 0
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:24px;">' +
+          approvedStories.slice(0, 6).map(function (story) {
+            const role = story.authorRole === 'admin' ? 'Official Guide' : 'Trekker Story';
+            const badgeBg = story.authorRole === 'admin' ? '#C85A17' : '#059669';
+            const cover = story.coverImageUrl || story.coverUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80';
+            const rawText = story.excerpt || story.content || '';
+            const excerpt = rawText.length > 135 ? rawText.slice(0, 132).trim() + '...' : rawText;
+            const storySlug = story.slug || story.id;
+            return (
+              '<a href="/#blog/' + encodeURIComponent(storySlug) + '" data-bp-story-link="' + encodeURIComponent(storySlug) + '" style="display:flex;flex-direction:column;background:#ffffff;border:1px solid #E7E2DA;border-radius:16px;overflow:hidden;text-decoration:none;color:#1A1A18;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:transform 0.2s;">' +
+                '<div style="position:relative;height:160px;overflow:hidden;background:#F1ECE4;">' +
+                  '<img src="' + cover + '" alt="' + (story.title || 'Story').replace(/"/g, '&quot;') + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />' +
+                  '<span style="position:absolute;top:10px;left:10px;background:' + badgeBg + ';color:#ffffff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;">' + role + '</span>' +
+                '</div>' +
+                '<div style="padding:16px;display:flex;flex-direction:column;flex:1;justify-content:space-between;">' +
+                  '<div>' +
+                    '<h3 style="margin:0;font-size:16px;font-weight:800;line-height:1.3;color:#1A1A18;">' + (story.title || '') + '</h3>' +
+                    '<p style="margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#52524E;">' + excerpt + '</p>' +
+                  '</div>' +
+                  '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #EFEAE2;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6B6760;">' +
+                    '<span style="font-weight:600;">By ' + (story.authorName || story.author || 'Explorer') + '</span>' +
+                    '<span style="font-weight:800;color:#C85A17;text-transform:uppercase;">Read →</span>' +
+                  '</div>' +
+                '</div>' +
+              '</a>'
+            );
+          }).join('') +
+          '</div>'
+        : '<div style="margin-top:20px;background:#ffffff;border:1px dashed #D6CFC5;border-radius:14px;padding:22px;text-align:center;color:#52524E;font-size:13.5px;font-weight:600;">No trekker stories for this trail yet. Hiked here with BOOTpaths? Be the first to share your field notes!</div>';
+
+      section.innerHTML =
+        '<div style="max-width:1120px;margin:0 auto;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid #E7E2DA;">' +
+            '<div>' +
+              '<span style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#C85A17;">Community Field Notes</span>' +
+              '<h2 style="margin:4px 0 0;font-size:26px;font-weight:900;color:#1A1A18;">Trekker Stories from This Trail</h2>' +
+            '</div>' +
+            '<button type="button" id="bpShareStoryBtn" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:none;background:#C85A17;color:#ffffff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;box-shadow:0 4px 12px rgba(200,90,23,0.25);">' +
+              '✍ Wrote a story about ' + trekTitle + '? Share it' +
+            '</button>' +
+          '</div>' +
+          cardsHtml +
+        '</div>';
+
+      const anchorTarget = document.getElementById('bootpaths-official-policy') || document.querySelector('footer');
+      if (anchorTarget && anchorTarget.parentNode) {
+        anchorTarget.parentNode.insertBefore(section, anchorTarget);
+      } else {
+        document.body.appendChild(section);
+      }
+
+      const shareBtn = document.getElementById('bpShareStoryBtn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'OPEN_STORY_SUBMIT',
+              trekId: trekId,
+              trekName: trekTitle,
+            }, '*');
+          } else {
+            window.location.href = '/?shareStory=' + encodeURIComponent(trekId || rawSlug);
+          }
+        });
+      }
+
+      section.querySelectorAll('[data-bp-story-link]').forEach(function (linkEl) {
+        linkEl.addEventListener('click', function (ev) {
+          if (window.parent && window.parent !== window) {
+            ev.preventDefault();
+            const slug = linkEl.getAttribute('data-bp-story-link');
+            window.top.location.href = '/#blog/' + slug;
+          }
+        });
+      });
+    } catch (err) {
+      console.warn('Trekker stories sub-website notice:', err);
+    }
+  }
+
   async function syncLiveBatches() {
     try {
       const path = window.location.pathname || '';
@@ -987,6 +1106,9 @@
         if (isGalleryFeatureEnabled && matchedDoc && Array.isArray(matchedDoc.galleryImages) && matchedDoc.galleryImages.length > 0) {
           injectDynamicGallery(matchedDoc.galleryImages);
         }
+
+        // Inject Trekker Stories from This Trail & Share CTA
+        injectTrekkerStories(matchedDoc, rawSlug);
 
         const isHiddenTrek = Boolean(
           isPreviewOnlyMode ||
