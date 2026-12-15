@@ -114,7 +114,7 @@
               <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
                 <li>Participants opting to carry forward their refund receive <strong>50% additional value</strong> as wallet credit.</li>
                 <li><strong>Credit Validity:</strong> 12 months from the original cancelled trek date.</li>
-                <li><strong>Applicable For:</strong> Self participation or Immediate Family (Parents / Children / Spouse).</li>
+                <li><strong>Usage &amp; Eligibility:</strong> Not redeemable for cash. Can be used for future treks for self and immediate family (Parents / Children / Spouse).</li>
               </ul>
             </div>
 
@@ -2032,7 +2032,7 @@
                     <ul style="margin:0;padding-left:18px;font-size:12px;color:#44403C;">
                       <li>Refund carry-forwards receive <strong>50% additional value</strong> as wallet credit.</li>
                       <li><strong>Validity:</strong> 12 months from the cancelled trek date.</li>
-                      <li><strong>Usable For:</strong> Self or immediate family (Parents / Children / Spouse).</li>
+                      <li><strong>Usable For:</strong> Not redeemable for cash; usable for future treks for self and immediate family (Parents / Children / Spouse).</li>
                     </ul>
                   </div>
                   <div style="padding:14px;border-radius:12px;background:#F8F8F6;border:1px solid #E7E7E4;">
