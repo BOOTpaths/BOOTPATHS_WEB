@@ -1495,8 +1495,9 @@
                 </div>
 
                 <div style="text-align: right; flex-shrink: 0;">
-                  <div style="font-size: 13.5px; font-weight: 700; color: #1c1917;">
-                    ₹${(batch.price || packageData.price).toLocaleString('en-IN')}
+                  <div style="display: flex; align-items: baseline; justify-content: flex-end; gap: 5px;">
+                    ${(batch.originalPrice && batch.originalPrice > (batch.price || packageData.price)) ? `<span style="font-size: 11px; font-weight: 500; color: #a8a29e; text-decoration: line-through;">₹${batch.originalPrice.toLocaleString('en-IN')}</span>` : ''}
+                    <span style="font-size: 13.5px; font-weight: 700; color: #1c1917;">₹${(batch.price || packageData.price).toLocaleString('en-IN')}</span>
                   </div>
                   <div style="font-size: 11px; font-weight: 700; margin-top: 4px; color: ${isSelected ? '#ea580c' : '#a8a29e'};">
                     ${isSelected ? '✓ Selected' : (isSoldOut ? 'Unavailable' : 'Select')}
