@@ -1188,8 +1188,10 @@
             if (item && typeof item === 'object') {
               const dStr = String(item.date || item.batchDate || '').trim();
               const sNum = item.slots !== undefined ? Number(item.slots) : slotsCount;
+              const pNum = Number(item.price) > 0 ? Number(item.price) : undefined;
+              const opNum = Number(item.originalPrice) > 0 ? Number(item.originalPrice) : undefined;
               if (dStr.length > 0) {
-                return { date: dStr, slots: sNum };
+                return { date: dStr, slots: sNum, price: pNum, originalPrice: opNum };
               }
             }
             return null;
@@ -1214,8 +1216,8 @@
                 date: bObj.date,
                 slots: bSlots,
                 availableSlots: bSlots,
-                price: numPrice,
-                originalPrice: numOrigPrice,
+                price: bObj.price || numPrice,
+                originalPrice: bObj.originalPrice || numOrigPrice,
                 badge: tag
               });
             });
