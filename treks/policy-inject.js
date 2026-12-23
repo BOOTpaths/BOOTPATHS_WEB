@@ -419,7 +419,7 @@
         "Jul 18, 2026",
         "Jul 25, 2026"
       ],
-      "detailsUrl": "/treks/Meeshapulimala/index.html"
+      "detailsUrl": "/treks/meesapulimala/index.html"
     },
     "meesapulimala": {
       "id": "meeshapulimala",
@@ -1060,7 +1060,7 @@
       const match = path.match(/\/treks\/([^\/]+)/i);
       if (!match) return;
       const rawSlug = match[1].toLowerCase().trim();
-      const aliasMap = { meesapulimala: 'meeshapulimala' };
+      const aliasMap = { meesapulimala: 'meeshapulimala', silentvalley: 'silent-valley' };
       const effectiveSlug = aliasMap[rawSlug] || rawSlug;
       const normSlug = effectiveSlug.replace(/[^a-z0-9]/g, '');
       if (!normSlug) return;
@@ -1078,7 +1078,7 @@
         const maskFields = [
           'title', 'batchDates', 'dates', 'date', 'price', 'originalPrice',
           'slotsLeft', 'availableSlots', 'slots', 'tag', 'badge',
-          'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages'
+          'subWebsiteUrl', 'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages'
         ];
         const maskQuery = maskFields.map(f => 'mask.fieldPaths=' + encodeURIComponent(f)).join('&');
         const endpoint = 'https://firestore.googleapis.com/v1/projects/bootpaths-4b877/databases/(default)/documents/packages?pageSize=100&' + maskQuery + '&key=AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
@@ -1099,7 +1099,7 @@
           const docId = (doc.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
           const slug = (doc.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
           const title = (doc.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          const details = (doc.detailsUrl || doc.detailsLink || '').toLowerCase().trim();
+          const details = (doc.subWebsiteUrl || doc.detailsUrl || doc.detailsLink || '').toLowerCase().trim();
 
           return (
             docId === normSlug ||

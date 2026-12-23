@@ -1,5 +1,5 @@
-/* ==========================================
-   BOOTPATHS – MEESHAPULIMALA TREK JAVASCRIPT
+﻿/* ==========================================
+   BOOTPATHS â€“ MEESHAPULIMALA TREK JAVASCRIPT
    INTERACTIVE 3D ELEVATION TOPOGRAPHY & UX
    ========================================== */
 
@@ -235,7 +235,7 @@ const WAYPOINTS_3D = [
   { name: "Pandava Cave", alt: 2300, altFt: 7545, day: "Day 2 (5:15 AM)", o2: "78%", x: 2, y: 12.0, z: -5, labelY: 17.0, desc: "Legendary ancient granite rock shelter where the Pandavas are said to have rested during their forest exile." },
   { name: "Peak 4 Ridge", alt: 2450, altFt: 8038, day: "Day 2 (6:00 AM)", o2: "76%", x: 18, y: 15.5, z: -8, labelY: 20.5, desc: "Midway traverse across the undulating 8 tiger-whisker peaks with sweeping views of Suryanelli and Anayirankal." },
   { name: "Peak 7 Shoulder", alt: 2560, altFt: 8398, day: "Day 2 (6:30 AM)", o2: "75%", x: 32, y: 18.5, z: -10, labelY: 23.5, desc: "Steep final ridge climb bordering Kerala and Tamil Nadu, emerging directly over the boundless sea of clouds." },
-  { name: "Meeshapulimala Summit", alt: 2640, altFt: 8661, day: "Day 2 (7:00 AM Sunrise)", o2: "74%", x: 44, y: 22.0, z: -6, labelY: 27.0, desc: "The crowning peak of Meeshapulimala! South India's highest trekkable summit, famous for 'mist of Charlie' & 360° panoramas." }
+  { name: "Meeshapulimala Summit", alt: 2640, altFt: 8661, day: "Day 2 (7:00 AM Sunrise)", o2: "74%", x: 44, y: 22.0, z: -6, labelY: 27.0, desc: "The crowning peak of Meeshapulimala! South India's highest trekkable summit, famous for 'mist of Charlie' & 360Â° panoramas." }
 ];
 
 let scene3D, camera3D, renderer3D, terrainGroup, profileGroup, trailLine, beaconMesh;
@@ -646,7 +646,7 @@ function set3DMode(mode) {
 function toggle3DRotate() {
   isAutoRotating = !isAutoRotating;
   const icon = document.getElementById('rotateIcon');
-  if (icon) icon.textContent = isAutoRotating ? '⏸️' : '▶️';
+  if (icon) icon.textContent = isAutoRotating ? 'â¸ï¸' : 'â–¶ï¸';
 }
 
 function reset3DCamera() {
@@ -654,7 +654,7 @@ function reset3DCamera() {
   targetCameraDistance = 85;
   isAutoRotating = true;
   const icon = document.getElementById('rotateIcon');
-  if (icon) icon.textContent = '⏸️';
+  if (icon) icon.textContent = 'â¸ï¸';
 }
 
 function focus3DWaypoint(index) {
@@ -769,8 +769,8 @@ function addInstagramReel(e) {
   if (!linkInput || !linkInput.value.trim()) return;
 
   const raw = linkInput.value.trim();
-  const caption = captionInput.value || 'Walking above the clouds at Meeshapulimala! ☁️✨ #Meeshapulimala #Bootpaths';
-  const audio = audioInput.value || 'Original Audio – Munnar Mountain Mist';
+  const caption = captionInput.value || 'Walking above the clouds at Meeshapulimala! â˜ï¸âœ¨ #Meeshapulimala #Bootpaths';
+  const audio = audioInput.value || 'Original Audio â€“ Munnar Mountain Mist';
 
   const container = document.getElementById('reelsContainer');
   if (container) {
@@ -780,8 +780,8 @@ function addInstagramReel(e) {
 
     if (raw.includes('instagram.com')) {
       card.innerHTML = `
-        <img src="images/meeshapulimala_summit.jpg" alt="Meeshapulimala Reel" class="reel-media"/>
-        <div class="reel-play-indicator">▶</div>
+        <img src="images/meeshapulimala-summit-view.jpg" alt="Meeshapulimala Reel" class="reel-media"/>
+        <div class="reel-play-indicator">â–¶</div>
         <div class="reel-overlay">
           <div class="reel-top">
             <span class="reel-badge">
@@ -795,14 +795,14 @@ function addInstagramReel(e) {
               <span class="reel-handle">@bootpaths</span>
             </div>
             <p class="reel-caption">${caption}</p>
-            <div class="reel-sound"><span>🎵</span> <span>${audio}</span></div>
+            <div class="reel-sound"><span>ðŸŽµ</span> <span>${audio}</span></div>
           </div>
         </div>
       `;
     } else {
       card.innerHTML = `
         <video src="${raw}" class="reel-video" loop playsinline></video>
-        <div class="reel-play-indicator">▶</div>
+        <div class="reel-play-indicator">â–¶</div>
         <div class="reel-overlay">
           <div class="reel-top">
             <span class="reel-badge">Reel Preview</span>
@@ -813,7 +813,7 @@ function addInstagramReel(e) {
               <span class="reel-handle">@bootpaths</span>
             </div>
             <p class="reel-caption">${caption}</p>
-            <div class="reel-sound"><span>🎵</span> <span>${audio}</span></div>
+            <div class="reel-sound"><span>ðŸŽµ</span> <span>${audio}</span></div>
           </div>
         </div>
       `;
@@ -840,7 +840,7 @@ function handleVideoUpload(event) {
     card.onclick = function() { toggleReelPlayback(this); };
     card.innerHTML = `
       <video src="${url}" class="reel-video" autoplay loop playsinline></video>
-      <div class="reel-play-indicator">▶</div>
+      <div class="reel-play-indicator">â–¶</div>
       <div class="reel-overlay">
         <div class="reel-top">
           <span class="reel-badge">Uploaded Video</span>
@@ -851,7 +851,7 @@ function handleVideoUpload(event) {
             <span class="reel-handle">@bootpaths</span>
           </div>
           <p class="reel-caption">Uploaded: ${file.name}</p>
-          <div class="reel-sound"><span>🎵</span> <span>Original Audio</span></div>
+          <div class="reel-sound"><span>ðŸŽµ</span> <span>Original Audio</span></div>
         </div>
       </div>
     `;
@@ -914,3 +914,4 @@ if (document.readyState === 'loading') {
 } else {
   init3DAltitudeProfile();
 }
+
