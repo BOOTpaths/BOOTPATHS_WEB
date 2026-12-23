@@ -935,10 +935,10 @@
 
       const section = document.createElement('section');
       section.id = 'bp-trekker-stories-section';
-      section.style.cssText = 'background:#FAF8F5;padding:56px 20px;border-top:1px solid rgba(200,90,23,0.15);border-bottom:1px solid rgba(200,90,23,0.15);font-family:inherit;';
+      section.style.cssText = 'background:#faf9f6;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;font-family:inherit;box-sizing:border-box;';
 
       const cardsHtml = approvedStories.length > 0
-        ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:24px;">' +
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;">' +
           approvedStories.slice(0, 6).map(function (story) {
             const role = story.authorRole === 'admin' ? 'Official Guide' : 'Trekker Story';
             const badgeBg = story.authorRole === 'admin' ? '#C85A17' : '#059669';
@@ -946,37 +946,46 @@
             const rawText = story.excerpt || story.content || '';
             const excerpt = rawText.length > 135 ? rawText.slice(0, 132).trim() + '...' : rawText;
             const storySlug = story.slug || story.id;
+            const wordCount = String(story.content || rawText).trim().split(/\s+/).filter(Boolean).length;
+            const readMins = Math.max(1, Math.ceil(wordCount / 200));
             return (
-              '<a href="/#blog/' + encodeURIComponent(storySlug) + '" data-bp-story-link="' + encodeURIComponent(storySlug) + '" style="display:flex;flex-direction:column;background:#ffffff;border:1px solid #E7E2DA;border-radius:16px;overflow:hidden;text-decoration:none;color:#1A1A18;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:transform 0.2s;">' +
-                '<div style="position:relative;height:160px;overflow:hidden;background:#F1ECE4;">' +
+              '<a href="/#blog/' + encodeURIComponent(storySlug) + '" data-bp-story-link="' + encodeURIComponent(storySlug) + '" style="display:flex;flex-direction:column;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;text-decoration:none;color:#1A1A18;box-shadow:0 4px 16px rgba(15,23,42,0.05);transition:transform 0.2s;">' +
+                '<div style="position:relative;height:176px;overflow:hidden;background:#F1ECE4;">' +
                   '<img src="' + cover + '" alt="' + (story.title || 'Story').replace(/"/g, '&quot;') + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;" />' +
-                  '<span style="position:absolute;top:10px;left:10px;background:' + badgeBg + ';color:#ffffff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;">' + role + '</span>' +
+                  '<span style="position:absolute;top:12px;left:12px;background:' + badgeBg + ';color:#ffffff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;padding:4px 10px;border-radius:9999px;">' + role + '</span>' +
                 '</div>' +
-                '<div style="padding:16px;display:flex;flex-direction:column;flex:1;justify-content:space-between;">' +
+                '<div style="padding:18px;display:flex;flex-direction:column;flex:1;justify-content:space-between;">' +
                   '<div>' +
-                    '<h3 style="margin:0;font-size:16px;font-weight:800;line-height:1.3;color:#1A1A18;">' + (story.title || '') + '</h3>' +
-                    '<p style="margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#52524E;">' + excerpt + '</p>' +
+                    '<h3 style="margin:0;font-size:16.5px;font-weight:800;line-height:1.35;color:#1A1A18;">' + (story.title || '') + '</h3>' +
+                    '<p style="margin:8px 0 0;font-size:13px;line-height:1.55;color:#52524E;">' + excerpt + '</p>' +
                   '</div>' +
-                  '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #EFEAE2;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6B6760;">' +
+                  '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#64748b;">' +
                     '<span style="font-weight:600;">By ' + (story.authorName || story.author || 'Explorer') + '</span>' +
-                    '<span style="font-weight:800;color:#C85A17;text-transform:uppercase;">Read →</span>' +
+                    '<span style="font-weight:700;color:#C85A17;">' + readMins + ' min read</span>' +
                   '</div>' +
                 '</div>' +
               '</a>'
             );
           }).join('') +
           '</div>'
-        : '<div style="margin-top:20px;background:#ffffff;border:1px dashed #D6CFC5;border-radius:14px;padding:22px;text-align:center;color:#52524E;font-size:13.5px;font-weight:600;">No trekker stories for this trail yet. Hiked here with BOOTpaths? Be the first to share your field notes!</div>';
+        : '<div style="background:#ffffff;border:1.5px dashed #cbd5e1;border-radius:16px;padding:40px 24px;text-align:center;">' +
+            '<div style="width:52px;height:52px;margin:0 auto 14px;border-radius:9999px;background:#FFF4EC;border:1px solid rgba(200,90,23,0.2);display:flex;align-items:center;justify-content:center;color:#C85A17;font-size:22px;">' +
+              '🧭' +
+            '</div>' +
+            '<h3 style="margin:0;font-size:19px;font-weight:800;color:#1A1A18;">Be the first to share your story</h3>' +
+            '<p style="margin:8px auto 0;max-width:460px;font-size:13.5px;line-height:1.6;color:#64748b;">Completed this trail recently? Share your route notes, sunrise photos, and gear tips with fellow trekkers.</p>' +
+            '<button type="button" data-bp-share-story="1" style="margin-top:20px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;min-height:44px;border-radius:9999px;background:#FAF8F5;border:1px solid rgba(200,90,23,0.35);color:#C85A17;font-size:13px;font-weight:700;cursor:pointer;">Write a Story →</button>' +
+          '</div>';
 
       section.innerHTML =
-        '<div style="max-width:1120px;margin:0 auto;">' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid #E7E2DA;">' +
-            '<div>' +
-              '<span style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#C85A17;">Community Field Notes</span>' +
-              '<h2 style="margin:4px 0 0;font-size:26px;font-weight:900;color:#1A1A18;">Trekker Stories from This Trail</h2>' +
+        '<div style="max-width:1120px;margin:0 auto;padding:56px 20px;box-sizing:border-box;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;">' +
+            '<div style="min-width:220px;">' +
+              '<span style="display:block;font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#C85A17;">Community Field Notes</span>' +
+              '<h2 style="margin:4px 0 0;font-size:26px;font-weight:900;line-height:1.2;color:#1A1A18;">Trekker Stories from This Trail</h2>' +
             '</div>' +
-            '<button type="button" id="bpShareStoryBtn" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:none;background:#C85A17;color:#ffffff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;box-shadow:0 4px 12px rgba(200,90,23,0.25);">' +
-              '✍ Wrote a story about ' + trekTitle + '? Share it' +
+            '<button type="button" id="bpShareStoryBtn" data-bp-share-story="1" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 22px;white-space:normal;border-radius:9999px;border:none;background:#C85A17;color:#ffffff;font-size:13px;font-weight:700;letter-spacing:0.02em;cursor:pointer;box-shadow:0 4px 12px rgba(200,90,23,0.22);flex-shrink:0;">' +
+              '✎ Share Your Trail Story' +
             '</button>' +
           '</div>' +
           cardsHtml +
@@ -989,8 +998,7 @@
         document.body.appendChild(section);
       }
 
-      const shareBtn = document.getElementById('bpShareStoryBtn');
-      if (shareBtn) {
+      section.querySelectorAll('[data-bp-share-story]').forEach(function (shareBtn) {
         shareBtn.addEventListener('click', function () {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage({
@@ -1002,7 +1010,7 @@
             window.location.href = '/?shareStory=' + encodeURIComponent(trekId || rawSlug);
           }
         });
-      }
+      });
 
       section.querySelectorAll('[data-bp-story-link]').forEach(function (linkEl) {
         linkEl.addEventListener('click', function (ev) {
