@@ -795,9 +795,9 @@
     galleryImages.forEach((img, idx) => {
       const cat = (img.category || 'general').toLowerCase().trim();
       gridHtml += `
-        <div class="bp-gallery-card group relative rounded-2xl overflow-hidden shadow-md bg-stone-900 border border-stone-200/40 cursor-pointer transform hover:-translate-y-1 transition-all duration-300" data-category="${cat}" data-idx="${idx}">
+        <div class="bp-gallery-card gallery-item group relative rounded-2xl overflow-hidden shadow-md bg-stone-900 border border-stone-200/40 cursor-pointer transform hover:-translate-y-1 transition-all duration-300" data-category="${cat}" data-idx="${idx}">
           <div class="w-full h-64 overflow-hidden relative">
-            <img src="${img.url}" alt="${img.caption || 'Trek Photo'}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='/logo.png'" />
+            <img src="${img.url}" alt="${img.caption || 'Trek Photo'}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="const card = this.closest('.gallery-item'); if (card) card.remove();" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
             <div class="absolute bottom-0 inset-x-0 p-3.5 flex flex-col justify-end">
               ${img.category ? `<span class="text-[10px] uppercase font-bold tracking-widest text-[#EB5A0D] mb-1">${img.category}</span>` : ''}
@@ -1078,7 +1078,7 @@
         const maskFields = [
           'title', 'batchDates', 'dates', 'date', 'price', 'originalPrice',
           'slotsLeft', 'availableSlots', 'slots', 'tag', 'badge',
-          'subWebsiteUrl', 'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages'
+          'subWebsiteUrl', 'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages', 'galleryPhotos', 'galleryCount'
         ];
         const maskQuery = maskFields.map(f => 'mask.fieldPaths=' + encodeURIComponent(f)).join('&');
         const endpoint = 'https://firestore.googleapis.com/v1/projects/bootpaths-4b877/databases/(default)/documents/packages?pageSize=100&' + maskQuery + '&key=AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
@@ -1140,9 +1140,26 @@
           console.warn('Feature flag fetch notice:', flagErr);
         }
 
-        // If enabled and doc has custom galleryImages, inject dynamic gallery
-        if (isGalleryFeatureEnabled && matchedDoc && Array.isArray(matchedDoc.galleryImages) && matchedDoc.galleryImages.length > 0) {
-          injectDynamicGallery(matchedDoc.galleryImages);
+        // If enabled and doc has galleryPhotos / galleryImages / galleryCount, inject dynamic gallery
+        if (isGalleryFeatureEnabled && matchedDoc) {
+          let resolvedGallery = [];
+          if (Array.isArray(matchedDoc.galleryPhotos) && matchedDoc.galleryPhotos.length > 0) {
+            resolvedGallery = matchedDoc.galleryPhotos.filter(p => p && p.url && p.enabled !== false);
+          } else if (Array.isArray(matchedDoc.galleryImages) && matchedDoc.galleryImages.length > 0) {
+            resolvedGallery = matchedDoc.galleryImages.filter(p => p && p.url && p.enabled !== false);
+          } else if (Number(matchedDoc.galleryCount) > 0) {
+            const safeCount = Math.min(20, Math.max(1, Number(matchedDoc.galleryCount)));
+            for (let gIdx = 1; gIdx <= safeCount; gIdx++) {
+              resolvedGallery.push({
+                url: '/treks/' + encodeURIComponent(rawSlug) + '/Assets/gallery/' + gIdx + '.jpg',
+                caption: '',
+                category: ''
+              });
+            }
+          }
+          if (resolvedGallery.length > 0) {
+            injectDynamicGallery(resolvedGallery);
+          }
         }
 
         // Inject Trekker Stories from This Trail & Share CTA
