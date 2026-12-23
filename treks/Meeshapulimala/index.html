@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#f8fafc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Meesapulimala Day Trek | BOOTpaths – Walk Above the Clouds</title>
-  <meta name="description" content="Leave Aluva at midnight, ride through Munnar's tea estates before dawn, and climb from Rhodo Valley to the open ridges of Meesapulimala (~2,640 m)." />
+  <title>Meesapulimala Summit Trek | BOOTpaths – Highest Trekkable Peak in Western Ghats</title>
+  <meta name="description" content="Above the clouds, across rolling grasslands and to the top of the highest trekkable peak in the Western Ghats. 2 Days / 1 Night camping, jeep safari &amp; sunrise summit trek." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Meesapulimala Summit Trek | BOOTpaths" />
+  <meta property="og:description" content="Above the clouds, across rolling grasslands and to the top of Meesapulimala (~2,640 m / 8,661 ft)." />
+  <meta property="og:image" content="./images/meeshapulimala-hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body {
@@ -29,20 +32,8 @@
       -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 767px) {
-      .nav-menu {
-        display: none !important;
-      }
-      .nav-callback-btn {
-        display: none !important;
-      }
-      .hamburger {
-        display: none !important;
-      }
-      .nav-actions {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.5rem !important;
-      }
+      .nav-menu, .nav-callback-btn, .hamburger { display: none !important; }
+      .nav-actions { display: flex !important; align-items: center !important; gap: 0.5rem !important; }
     }
     .floating-callback {
       bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
@@ -60,7 +51,7 @@
         </div>
         <span class="logo-text font-extrabold text-xl tracking-tight"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
       </a>
-      
+
       <div class="nav-menu hidden md:flex" id="navMenu">
         <ul class="nav-links flex items-center gap-6 font-semibold text-xs md:text-sm text-[#52524E]" id="navLinks">
           <li><a href="#overview" class="hover:text-[#1A1A18] transition-colors">Overview</a></li>
@@ -70,20 +61,10 @@
           <li><a href="#inclusions" class="hover:text-[#1A1A18] transition-colors">Inclusions</a></li>
           <li><a href="#faq" class="hover:text-[#1A1A18] transition-colors">FAQ</a></li>
         </ul>
-        <div class="nav-mobile-actions md:hidden flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
-          <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Meesapulimala%20Day%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-[#10B981] text-white py-2.5 px-4 rounded-xl text-xs font-bold text-center uppercase tracking-wider">Request Callback</a>
-          <a href="/?book=meeshapulimala" class="btn-p bg-[#EB5A0D] text-white py-2.5 px-4 rounded-xl text-xs font-bold text-center uppercase tracking-wider" onclick="if (typeof closeMenu === 'function') closeMenu()">Book Now</a>
-          <a href="/" class="group flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 hover:text-stone-900 border border-stone-200 transition-all" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }">
-            <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Back</span>
-          </a>
-        </div>
       </div>
 
       <div class="nav-actions flex items-center gap-3">
-        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Meesapulimala%20Day%20Trek." target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm flex items-center gap-1.5 hidden md:inline-flex">
+        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Meesapulimala%20Summit%20Trek." target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm flex items-center gap-1.5 hidden md:inline-flex">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
           REQUEST CALLBACK
         </a>
@@ -102,118 +83,97 @@
           <span>Back</span>
         </a>
       </div>
-      <button class="hamburger hidden" id="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu">
-        <span></span><span></span><span></span>
-      </button>
     </div>
-    <div class="nav-backdrop" id="navBackdrop" onclick="toggleMenu()"></div>
   </nav>
 
   <!-- HERO -->
   <section class="hero relative flex flex-col items-center justify-center min-h-[92vh] text-center pt-28 pb-16 px-4" id="hero">
     <div class="hero-bg absolute inset-0 overflow-hidden z-0">
-      <img src="./images/meeshapulimala-hero.jpg" alt="Meesapulimala Day Trek" class="hero-bg-img w-full h-full object-cover" />
-      <div class="hero-overlay absolute inset-0 bg-black/45"></div>
+      <img src="./images/meeshapulimala-hero.jpg" alt="Meesapulimala Summit Trek" class="hero-bg-img w-full h-full object-cover" />
+      <div class="hero-overlay absolute inset-0 bg-black/50"></div>
     </div>
-    
+
     <div class="hero-content relative z-10 max-w-4xl mx-auto flex flex-col items-center">
-      <div class="hero-badge bg-white/15 backdrop-blur-md text-white/90 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 inline-block">
-        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>MUNNAR, WESTERN GHATS
+      <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-block">
+        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>MUNNAR, IDUKKI &bull; WESTERN GHATS
       </div>
-      
+
       <h1 class="hero-title font-extrabold text-4xl md:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans'] text-center">
-        Meesapulimala Day Trek
+        Meesapulimala Summit Trek
       </h1>
-      
-      <p class="hero-sub text-sm md:text-base text-white/85 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-10 font-['Open_Sans']">
-        Leave Aluva at midnight, ride through Munnar's tea estates before dawn, and climb from Rhodo Valley to the open ridges of Meesapulimala (~2,640 m).
+
+      <p class="hero-sub text-sm md:text-base text-white/90 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-8 font-['Open_Sans']">
+        Above the clouds, across rolling grasslands and to the top of the highest trekkable peak in the Western Ghats.
       </p>
-      
+
       <!-- 4-Column Stats Bar -->
-      <div class="max-w-5xl mx-auto my-8 px-4 w-full">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/60 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
-          
-          <!-- Stat 1: Summit Altitude -->
-          <div class="flex items-center space-x-3 px-3 py-2 md:py-0">
-            <div class="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
+      <div class="max-w-5xl mx-auto my-6 px-2 sm:px-4 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/65 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
             </div>
             <div>
-              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">SUMMIT ALTITUDE</p>
-              <p class="text-sm md:text-base font-bold text-white tracking-tight">~2,640 m</p>
-              <p class="text-[10px] text-stone-400">2nd Highest Peak in Western Ghats</p>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">ALTITUDE &amp; DISTANCE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">~2,640 m / 8,661 ft</p>
+              <p class="text-[10px] text-orange-300 font-semibold">~8 km Summit Trail</p>
             </div>
           </div>
 
-          <!-- Stat 2: Duration -->
-          <div class="flex items-center space-x-3 px-3 py-2 md:py-0">
-            <div class="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
             <div>
-              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">DURATION</p>
-              <p class="text-sm md:text-base font-bold text-white tracking-tight">1 Day</p>
-              <p class="text-[10px] text-stone-400">8 km Trail &bull; Midnight Start</p>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DURATION &amp; STAY</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">2 Days / 1 Night</p>
+              <p class="text-[10px] text-stone-300">One-night camping experience</p>
             </div>
           </div>
 
-          <!-- Stat 3: Difficulty -->
-          <div class="flex items-center space-x-3 px-3 py-2 md:py-0">
-            <div class="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             </div>
             <div>
-              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">DIFFICULTY</p>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DIFFICULTY &amp; SEASON</p>
               <p class="text-sm md:text-base font-bold text-white tracking-tight">Moderate</p>
-              <p class="text-[10px] text-orange-400 font-medium">Grassland Ridges &amp; Steep Summit</p>
+              <p class="text-[10px] text-orange-300 font-medium">Oct–Mar (KFDC weather permit)</p>
             </div>
           </div>
 
-          <!-- Stat 4: Pickup & Drop -->
-          <div class="flex items-center space-x-3 px-3 py-2 md:py-0">
-            <div class="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </div>
             <div>
-              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">PICKUP &amp; DROP</p>
-              <p class="text-sm md:text-base font-bold text-white tracking-tight">Aluva Railway Station</p>
-              <p class="text-[10px] text-stone-400">Via Munnar &amp; KFDC Base Camp</p>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">REPORTING POINT</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Munnar / KFDC Office</p>
+              <p class="text-[10px] text-stone-300">Meesapulimala, Munnar, Idukki</p>
             </div>
           </div>
-
         </div>
       </div>
 
       <div class="hero-btns flex flex-wrap items-center justify-center gap-4 mt-2 mb-6">
         <a href="/?book=meeshapulimala" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">Book This Trek</a>
-        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Meesapulimala%20Day%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Meesapulimala%20Summit%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
           Request a Callback
         </a>
         <a href="#itinerary" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">View Itinerary</a>
       </div>
-
     </div>
   </section>
 
-  <!-- QUICK INFO HIGHLIGHTS STRIP -->
+  <!-- QUICK INFO BAR -->
   <div class="qi-bar">
     <div class="container">
       <div class="qi-grid">
-        <div class="qi"><span>🥾</span><div><small>Trek Distance</small><strong>8 km Trail</strong></div></div>
-        <div class="qi"><span>🏔️</span><div><small>Summit Altitude</small><strong>~2,640 m</strong></div></div>
-        <div class="qi"><span>⚡</span><div><small>Difficulty</small><strong>Moderate</strong></div></div>
-        <div class="qi"><span>🚆</span><div><small>Pickup &amp; Drop</small><strong>Aluva Railway Station</strong></div></div>
-        <div class="qi"><span>💰</span><div><small>Trek Fee</small><strong>₹4,399 per person</strong></div></div>
+        <div class="qi"><span>&#129406;</span><div><small>Distance</small><strong>~8 km</strong></div></div>
+        <div class="qi"><span>&#127956;&#65039;</span><div><small>Max Altitude</small><strong>~2,640 m / 8,661 ft</strong></div></div>
+        <div class="qi"><span>&#9201;&#65039;</span><div><small>Duration</small><strong>2 Days / 1 Night</strong></div></div>
+        <div class="qi"><span>&#128205;</span><div><small>Reporting Point</small><strong>Munnar Bus Stand / KFDC Office</strong></div></div>
+        <div class="qi"><span>&#127802;</span><div><small>Best Season</small><strong>October to March</strong></div></div>
       </div>
     </div>
   </div>
@@ -224,20 +184,27 @@
       <div class="ov-layout">
         <div class="ov-text">
           <div class="stag">About the Trail</div>
-          <h2 class="stitle">Ascent of the Second Highest Peak:<br/>Rhodo Valley to the Summit</h2>
-          <p class="ov-lead">The day begins with a drive from Aluva to Munnar, followed by a jeep ride along tea-estate roads to the Kerala Forest Development Corporation (KFDC) Base Camp and onward to Rhodo Valley. From there, the trail passes rhododendron trees and pockets of shola forest before opening onto rolling high-altitude grasslands.</p>
-          <p class="ov-body">The terrain alternates between climbs and dips, with a steeper pull up to the summit ridge. Meesapulimala is the second-highest peak in the Western Ghats, after Anamudi. On a clear morning, the summit opens up views towards Munnar, Suryanelli, and the Kerala–Tamil Nadu border hills. The group descends along the same trail to Rhodo Valley, where jeeps pick us up for the ride back to Base Camp.</p>
-          <div class="ov-facts">
-            <div class="fact"><b>2,640m</b><small>Summit Elevation</small></div>
-            <div class="fact"><b>8 km</b><small>Summit Trail Loop</small></div>
-            <div class="fact"><b>Aluva</b><small>Pickup &amp; Drop Station</small></div>
+          <h2 class="stitle">Tiger's Moustache: Cloud Beds, Rhodo Valley &amp; High Shola Ridges</h2>
+          <p class="ov-lead">Located in Idukki district, Meesapulimala ('Tiger's Moustache') is the second-highest peak in the Western Ghats after Anamudi and the highest trekkable summit in the range. Your journey starts from Munnar with a thrilling 23 km off-road jeep safari passing Kannan Devan Tea Estate and Silent Valley Village to KFDC Base Camp.</p>
+          <p class="ov-body">Spend Day 1 exploring the mountain camp, optional 4 km Neelakurinji Falls walk, evening campfire, and overnight mountain camping. On Day 2 before dawn, a 5 km jeep safari carries trekkers to Rhodo Mansion before climbing ~8 km through shola forest pockets, rolling grasslands, sunrise above the cloud bed, and rare Neelakurinji/rhododendron habitats.</p>
+
+          <div class="bg-[#F8F8F6] border border-[#E7E7E4] rounded-2xl p-5 my-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#EB5A0D] mb-3">Expedition Snapshot</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-[#52524E]">
+              <div><strong class="text-[#1A1A18] block font-bold">Location:</strong> Meesapulimala, Munnar, Idukki</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Reporting Point:</strong> Munnar Bus Stand or KFDC Office</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Duration:</strong> 2 Days / 1 Night</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Difficulty:</strong> Moderate</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Stay:</strong> One-night camping experience</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Best Season:</strong> Oct to March (KFDC permit &amp; weather)</div>
+            </div>
           </div>
         </div>
         <div class="ov-vis">
           <div class="img-stack">
-            <img src="./images/meeshapulimala-shola-trail.jpg" alt="Trekkers on Rolling Shola Grassland Trail" class="si1"/>
-            <img src="./images/meeshapulimala-kfdc-basecamp.jpg" alt="KFDC Rhodo Valley Basecamp" class="si2"/>
-            <div class="img-float"><span>1</span><small>Full Day Summit</small></div>
+            <img src="./images/meeshapulimala-shola-trail.jpg" alt="Meesapulimala Shola Grasslands" class="si1"/>
+            <img src="./images/meeshapulimala-kfdc-basecamp.jpg" alt="KFDC Base Camp in Munnar" class="si2"/>
+            <div class="img-float"><span>2,640m</span><small>8,661 ft Summit</small></div>
           </div>
         </div>
       </div>
@@ -249,32 +216,32 @@
     <div class="container">
       <div class="sh center">
         <div class="stag">Why This Experience</div>
-        <h2 class="stitle">Trek Highlights</h2>
-        <p class="ssub">Stand atop the second highest pinnacle of the Western Ghats in a single action-packed day</p>
+        <h2 class="stitle">Summit Highlights</h2>
+        <p class="ssub">Off-road jeep safaris, Rhodo Valley trails, sunrise over a sea of clouds, and alpine-style ridge camping</p>
       </div>
       <div class="hl-grid">
         <div class="hlc">
-          <div class="hlc-img-w"><img src="./images/meeshapulimala-shola-trail.jpg" alt="Walk from shola to grassland" loading="lazy"/><div class="hlc-ov"></div><span class="hln">01</span></div>
-          <div class="hlc-body"><h3>Walk from shola to open grassland</h3><p>Views open dramatically as you leave sheltered patches around Rhodo Valley onto grassy ridges.</p></div>
+          <div class="hlc-img-w"><img src="./images/meeshapulimala-summit-view.jpg" alt="Chase Mountain Sunrise" loading="lazy"/><div class="hlc-ov"></div><span class="hln">01</span></div>
+          <div class="hlc-body"><h3>Chase Mountain Sunrise &amp; Cloud Bed</h3><p>Leave base camp at 5:00 AM to witness golden sunrise rays breaking above a thick carpet of clouds.</p></div>
         </div>
         <div class="hlc">
-          <div class="hlc-img-w"><img src="./images/meeshapulimala-summit-view.jpg" alt="Climb to a 2,640 m summit" loading="lazy"/><div class="hlc-ov"></div><span class="hln">02</span></div>
-          <div class="hlc-body"><h3>Climb to a 2,640 m summit</h3><p>Tackle the steep final ridge for panoramic views over Munnar and Suryanelli hills.</p></div>
+          <div class="hlc-img-w"><img src="./images/meeshapulimala-jeep-safari.jpg" alt="Off-Road Jeep Safari" loading="lazy"/><div class="hlc-ov"></div><span class="hln">02</span></div>
+          <div class="hlc-body"><h3>Adventurous Off-Road Jeep Safari</h3><p>Ride rugged tea-estate trails via Kannan Devan Estate &amp; Silent Valley Village to KFDC Base Camp &amp; Rhodo Mansion.</p></div>
         </div>
         <div class="hlc">
-          <div class="hlc-img-w"><img src="./images/meeshapulimala-neelakurinji-bloom.jpg" alt="Look for Neelakurinji" loading="lazy"/><div class="hlc-ov"></div><span class="hln">03</span></div>
-          <div class="hlc-body"><h3>Look for Neelakurinji when in bloom</h3><p>Flowering varies by slope and date—any purple patches are a seasonal bonus.</p></div>
+          <div class="hlc-img-w"><img src="./images/meeshapulimala-rhodo-valley.jpg" alt="Explore Rhodo Valley" loading="lazy"/><div class="hlc-ov"></div><span class="hln">03</span></div>
+          <div class="hlc-body"><h3>Explore Rhodo Valley &amp; Shola Grasslands</h3><p>Walk past wild rhododendron groves, Neelakurinji habitats, and sweeping shola-grassland ridges (~8 km route).</p></div>
         </div>
         <div class="hlc">
-          <div class="hlc-img-w"><img src="./images/meeshapulimala-jeep-safari.jpg" alt="Fit a summit trek into one day" loading="lazy"/><div class="hlc-ov"></div><span class="hln">04</span></div>
-          <div class="hlc-body"><h3>Fit a summit trek into one day</h3><p>Midnight departure gets you onto the trail in the morning, with return jeep transfers included.</p></div>
+          <div class="hlc-img-w"><img src="./images/meeshapulimala-kfdc-basecamp.jpg" alt="Campfire &amp; Mountain Camping" loading="lazy"/><div class="hlc-ov"></div><span class="hln">04</span></div>
+          <div class="hlc-body"><h3>Campfire &amp; Overnight Mountain Camping</h3><p>Unwind on Day 1 under clear high-range skies with campfire stories, dinner, and overnight mountain tents.</p></div>
         </div>
         <div class="hlc hlc-wide">
           <div class="hlc-wide-inner">
-            <div class="hlc-w-icon">🌄</div>
-            <h3>360&deg; Western Ghats &amp; Border Panorama</h3>
-            <p>From the wind-swept summit crest, enjoy sweeping views across Anamudi, Top Station, the emerald expanse of Munnar tea estates, and the plains of Tamil Nadu.</p>
-            <div class="mtn-tags"><span>Rhodo Valley</span><span>KFDC Base Camp</span><span>2,640m Summit</span><span>Aluva Pickup</span><span>Munnar Tea Hills</span></div>
+            <div class="hlc-w-icon">&#127956;&#65039;</div>
+            <h3>Highest Trekkable Peak in the Western Ghats (~2,640 m / 8,661 ft)</h3>
+            <p>Combine misty mountain camping, wildlife spotting (including Nilgiri Tahr terrain), Neelakurinji Falls walk, and a rewarding ridge summit return loop via alternate paths back to Rhodo Mansion.</p>
+            <div class="mtn-tags"><span>Sunrise Cloud Bed</span><span>4x4 Jeep Safari</span><span>Rhodo Valley</span><span>Shola Grasslands</span><span>~8 km Summit Route</span><span>Overnight Camping</span></div>
           </div>
         </div>
       </div>
@@ -285,88 +252,41 @@
   <section class="itinerary section" id="itinerary">
     <div class="container">
       <div class="sh center">
-        <div class="stag">Trek Plan &amp; Guide</div>
-        <h2 class="stitle">Day Itinerary Breakdown</h2>
-        <p class="ssub">Aluva &rarr; Munnar &rarr; Rhodo Valley &rarr; Meesapulimala Summit &rarr; Munnar &rarr; Aluva</p>
+        <div class="stag">Day-by-Day Plan</div>
+        <h2 class="stitle">2-Day Meesapulimala Summit Schedule</h2>
+        <p class="ssub">Day 1 Arrival, Safari &amp; Campfire &rarr; Day 2 Dawn Sunrise &amp; 2,640 m Summit Climb</p>
       </div>
 
-      <div class="itinerary-accordions">
-        <div class="main-accordion-item open" id="acc-detailed-itinerary">
-          <div class="main-accordion-header" onclick="toggleMainAccordion(this)">
-            <div class="mah-left">
-              <span class="mah-icon">🗺️</span>
-              <div class="mah-text">
-                <h3>Detailed Timeline &amp; Route</h3>
-                <p>Midnight start from Aluva to the summit and back</p>
-              </div>
-            </div>
-            <div class="mah-toggle-arrow">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </div>
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 1</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Arrival at Munnar &rarr; Transfer &rarr; Camping &amp; Campfire</h3>
           </div>
-          <div class="main-accordion-body">
-            
-            <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
-              <div class="flex items-center gap-3 mb-6">
-                <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 1</span>
-                <h3 class="text-xl md:text-2xl font-bold text-[#1A1A18]">Aluva &rarr; Munnar &rarr; Rhodo Valley &rarr; Meesapulimala &rarr; Munnar &rarr; Aluva</h3>
-              </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">11:00 AM</p><p>Assemble at Munnar Bus Stand or KFDC Office (parking available at KFDC Office).</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">11:30 AM</p><p>23 km off-road jeep ride to Meesapulimala Base Camp via Kannan Devan Tea Estate &amp; Silent Valley Village.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">2:00 PM</p><p>Check in and settle into the mountain campsite.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">3:00 PM</p><p>Visit Neelakurinji Falls with short 4 km round-trip hike (subject to min. 20 participants; carry spare clothes/towel).</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">6:00 PM</p><p>Enjoy mountain surroundings &amp; interact with fellow trekkers.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">7:00 PM</p><p>Campfire, conversations, storytelling &amp; group bonding.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">8:00 PM</p><p>Hot camp dinner and overnight mountain camping.</p></div>
+          </div>
+        </div>
 
-              <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2">
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">12:00 Midnight</p>
-                  <p class="text-sm text-stone-700">Pickup at Aluva Railway Station (arrive at 11:45 PM the previous evening). Drive to Munnar via Perumbavoor, Kothamangalam, and Adimali.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">4:00 AM</p>
-                  <p class="text-sm text-stone-700">Reach Munnar and transfer to jeeps for the drive to KFDC Base Camp.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">5:00 AM</p>
-                  <p class="text-sm text-stone-700">Breakfast and trek briefing at Base Camp.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">5:30 AM</p>
-                  <p class="text-sm text-stone-700">Take the final jeep leg to Rhodo Valley and begin the guided hike.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">9:30 AM</p>
-                  <p class="text-sm text-stone-700">Aim to reach the summit, with time for a short rest and photos if conditions allow.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">10:00 AM</p>
-                  <p class="text-sm text-stone-700">Begin the descent to Rhodo Valley.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">12:00 PM</p>
-                  <p class="text-sm text-stone-700">Return by jeep to Base Camp for lunch.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">1:00 PM</p>
-                  <p class="text-sm text-stone-700">Leave Base Camp by jeep for Munnar.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">3:00 PM</p>
-                  <p class="text-sm text-stone-700">Depart Munnar for Aluva.</p>
-                </div>
-                <div class="relative">
-                  <div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>
-                  <p class="text-xs font-bold text-orange-600 uppercase">8:00 PM</p>
-                  <p class="text-sm text-stone-700">Expected drop at Aluva Railway Station.</p>
-                </div>
-              </div>
-
-            </div>
-
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 2</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Sunrise Experience &rarr; Meesapulimala Trek &rarr; Return to Munnar</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Early Morning</p><p>Wake up early and prepare warm layers for pre-dawn chill.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">5:00 AM</p><p>5 km jeep safari from Base Camp towards Rhodo Mansion.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">5:30 AM</p><p>Safety briefing and walk towards sunrise viewpoint.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">6:30 AM</p><p>Continue trek (~8 km total route) towards Meesapulimala summit through grasslands &amp; shola forest trails; descend to Rhodo Mansion via an alternate route.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">12:00 Noon</p><p>Jeep transfer back to Base Camp for wholesome breakfast/brunch and lunch.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">1:00 PM</p><p>Board return jeep journey from Base Camp towards Munnar.</p></div>
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">2:30 PM</p><p>Expected arrival back at Munnar.</p></div>
           </div>
         </div>
       </div>
@@ -379,18 +299,17 @@
       <div class="sh center">
         <div class="stag">Trail Moments</div>
         <h2 class="stitle">Meesapulimala Gallery</h2>
-        <p class="ssub">Scenes from the rhododendron valley, mist-wrapped ridges, and open grasslands</p>
+        <p class="ssub">Scenes from Rhodo Valley, shola-grassland ridges, 4x4 tea estate tracks, and the 2,640 m summit</p>
       </div>
-
       <div class="gallery-grid">
-        <div class="gi"><img src="./images/meeshapulimala-hero.jpg" alt="Meesapulimala Peak" loading="lazy"/><div class="gi-ov"><span class="gi-cap">The undulating tiger-whisker ridge of Meesapulimala at sunrise</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-rhodo-valley.jpg" alt="Rhodo Valley" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Wild Rhododendron blossoms overlooking mountain valleys</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-shola-trail.jpg" alt="Shola Grassland" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Rolling grasslands leading towards the summit</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-summit-view.jpg" alt="Summit View" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Panoramic views over the Western Ghats from 2,640m</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-jeep-safari.jpg" alt="Jeep Safari" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Rugged 4x4 jeep ride through Munnar's tea estates</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-neelakurinji-bloom.jpg" alt="Neelakurinji Bloom" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Rare seasonal Neelakurinji wildflowers in bloom</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-nilgiri-tahr.jpg" alt="Nilgiri Tahr" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Endangered Nilgiri Tahr mountain goat on rocky cliff</span></div></div>
-        <div class="gi"><img src="./images/meeshapulimala-kfdc-basecamp.jpg" alt="KFDC Basecamp" loading="lazy"/><div class="gi-ov"><span class="gi-cap">KFDC Rhodo Valley Basecamp nestled in green hills</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-hero.jpg" alt="Meesapulimala Peak" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Sunrise cloud bed along the Meesapulimala ridge</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-rhodo-valley.jpg" alt="Rhodo Valley" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Rhododendron groves above Rhodo Mansion</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-shola-trail.jpg" alt="Shola Grassland Trail" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Undulating grasslands climbing toward the crest</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-summit-view.jpg" alt="Summit Ridge View" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Summit views at ~2,640 m / 8,661 ft</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-jeep-safari.jpg" alt="Off-Road Jeep Safari" loading="lazy"/><div class="gi-ov"><span class="gi-cap">4x4 jeep safari across Kannan Devan Tea Estate</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-neelakurinji-bloom.jpg" alt="Neelakurinji Habitat" loading="lazy"/><div class="gi-ov"><span class="gi-cap">High-altitude Neelakurinji &amp; meadow slopes</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-nilgiri-tahr.jpg" alt="Nilgiri Tahr" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Endangered Nilgiri Tahr across high shola cliffs</span></div></div>
+        <div class="gi"><img src="./images/meeshapulimala-kfdc-basecamp.jpg" alt="KFDC Base Camp" loading="lazy"/><div class="gi-ov"><span class="gi-cap">Overnight mountain base camp under clear skies</span></div></div>
       </div>
     </div>
   </section>
@@ -400,40 +319,64 @@
     <div class="container">
       <div class="sh center">
         <div class="stag">Transparent Pricing</div>
-        <h2 class="stitle">What's Included &amp; Excluded</h2>
-        <p class="ssub">All-inclusive 1-day package from Aluva Railway Station</p>
+        <h2 class="stitle">Inclusions &amp; Exclusions</h2>
+        <p class="ssub">Permits, 4x4 jeep transfers, overnight camping &amp; camp meals all included</p>
       </div>
 
       <div class="ie-grid">
-        <!-- INCLUSIONS -->
         <div class="ie-col inc">
-          <div class="ie-col-head">
-            <span class="ie-ico-h">✓</span>
-            <h3>What's Included</h3>
-          </div>
+          <div class="ie-col-head"><span class="ie-ico-h">&#10003;</span><h3>What's Included</h3></div>
           <ul class="ie-list">
-            <li><b>Aluva Pickup &amp; Drop:</b> Pickup and drop at Aluva Railway Station.</li>
-            <li><b>Road Transport:</b> Road transport between Aluva and Munnar.</li>
-            <li><b>Jeep Transfers:</b> Return jeep transfers between Munnar and Rhodo Valley via KFDC Base Camp.</li>
-            <li><b>Permits &amp; Guides:</b> KFDC trek entry and local guide.</li>
-            <li><b>Meals:</b> Breakfast and lunch.</li>
-            <li><b>Leadership:</b> Experienced BOOTpaths trek leader and first-aid support.</li>
+            <li><b>KFDC Permits:</b> Official Kerala Forest Development Corporation forest entry permits.</li>
+            <li><b>Jeep Transfers:</b> 4x4 jeep transfers (Munnar &harr; KFDC Base Camp &harr; Rhodo Mansion trailhead).</li>
+            <li><b>Meals:</b> Dinner, tea snacks, light breakfast &amp; lunch.</li>
+            <li><b>Stay:</b> One-night camping stay at the mountain campsite.</li>
+            <li><b>Guided Experience:</b> Guided trek, local KFDC guide &amp; BOOTpaths trek leader.</li>
           </ul>
         </div>
 
-        <!-- EXCLUSIONS -->
         <div class="ie-col exc">
-          <div class="ie-col-head">
-            <span class="ie-ico-h">✕</span>
-            <h3>What's Excluded</h3>
-          </div>
+          <div class="ie-col-head"><span class="ie-ico-h">&#10005;</span><h3>What's Excluded</h3></div>
           <ul class="ie-list">
-            <li><b>Personal Meals:</b> Dinner, personal snacks, and extra food/drinks en route.</li>
-            <li><b>Personal Gear:</b> Personal trekking gear (shoes, warm layers, rainwear, daypack).</li>
-            <li><b>Personal Expenses:</b> Personal expenses and optional gratuities.</li>
-            <li><b>Insurance:</b> Medical/personal travel insurance.</li>
-            <li><b>Unforeseen Expenses:</b> Expenses due to unforeseen roadblocks or extreme weather.</li>
+            <li><b>Personal Expenses:</b> Personal shopping and incidental charges.</li>
+            <li><b>Travel to Munnar:</b> Travel to and from Munnar reporting point.</li>
+            <li><b>Extra Meals:</b> Additional personal food or beverages.</li>
+            <li><b>Personal Gear:</b> Personal backpacks, trekking boots, rainwear &amp; warm layers.</li>
+            <li><b>Medical &amp; Insurance:</b> Personal medical expenses &amp; medical/travel insurance.</li>
           </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Gear Checklist</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1 mb-4">Things to Carry</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#52524E]">
+            <div>&bull; 20L day backpack</div>
+            <div>&bull; Fleece jacket (essential for pre-dawn chill)</div>
+            <div>&bull; 1L reusable water bottle (2 refill streams on trail)</div>
+            <div>&bull; ORS / electrolyte sachets</div>
+            <div>&bull; Snacks / energy bars</div>
+            <div>&bull; Trek boots / sturdy walking shoes</div>
+            <div>&bull; Trekking socks</div>
+            <div>&bull; Trekking pants (no jeans)</div>
+            <div>&bull; T-shirt / full-sleeve quick-dry layer</div>
+            <div>&bull; Sun cap &amp; sunscreen</div>
+            <div>&bull; Trekking pole (optional)</div>
+            <div>&bull; Sanitiser (for leeches)</div>
+            <div>&bull; Rain poncho / backpack rain cover</div>
+            <div>&bull; Personal hygiene kit &amp; spare clothes/towel</div>
+            <div>&bull; Valid Government Photo ID card</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm space-y-3 text-xs text-[#52524E]">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Getting There</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1">How to Reach Munnar</h3>
+          <p class="font-semibold text-[#1A1A18]">Reporting Point: Munnar Bus Stand or KFDC Office, Munnar (11:00 AM on Day 1).</p>
+          <p><strong>By Own Vehicle:</strong> Drive via NH 85 through Neriamangalam &rarr; Adimali &rarr; Munnar. Secure parking is available at the KFDC Office (check monsoon/landslide road alerts ahead of departure).</p>
+          <p><strong>By Bus:</strong> Direct KSRTC buses run from major Kerala cities, with frequent private and KSRTC connections from Aluva &amp; Ernakulam into Munnar Bus Stand.</p>
+          <p><strong>By Train:</strong> Nearest railway stations are Aluva (AWY) or Ernakulam (ERS/ERN), followed by a scenic bus or cab ride up to Munnar.</p>
         </div>
       </div>
     </div>
@@ -445,222 +388,179 @@
       <div class="sh center">
         <div class="stag">Got Questions?</div>
         <h2 class="stitle">Frequently Asked Questions</h2>
-        <p class="ssub">Everything you need to know about the Meesapulimala Day Trek</p>
+        <p class="ssub">Everything you need to know about the Meesapulimala Summit Trek</p>
       </div>
 
       <div class="faq-accordion">
-        
         <div class="faq-card open">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>Is the jeep ride included in ₹4,399?</h4>
+            <h4>Is this trek suitable for beginners?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Yes, includes jeep transfers between Munnar and Rhodo Valley via Base Camp and road transfer between Aluva and Munnar.</p>
+            <p>Yes—with a Moderate difficulty grading, fit beginners with reasonable stamina and endurance can complete the ~8 km mountain route comfortably.</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>Is this suitable for a first-time trekker?</h4>
+            <h4>What is the trekking distance?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Active beginners comfortable walking 8–10 km on hilly ground can consider it; expect repeated climbs, a steep final approach, and midnight-start fatigue.</p>
+            <p>The summit trek from Rhodo Mansion to Meesapulimala peak and back covers approximately ~8 km across rolling grasslands and shola trail ridges (plus an optional 4 km walk to Neelakurinji Falls on Day 1 if 20+ participants join).</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>Do I need to book a KFDC slot separately?</h4>
+            <h4>How high is Meesapulimala Peak?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Package covers KFDC trek entry and local guide; carry a government-issued photo ID.</p>
+            <p>Meesapulimala stands at ~2,640 m (8,661 ft), making it the second-highest peak in the Western Ghats after Anamudi and the highest trekkable peak in the range.</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>Will I see Neelakurinji or a sea of clouds?</h4>
+            <h4>Is sunrise and cloud-bed visibility guaranteed?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Both depend on seasonal cycles and morning weather; photograph any flowers from the trail without disturbing plants.</p>
+            <p>Mountain sunrise and cloud-bed panoramas depend heavily on morning weather, wind, and fog conditions on the ridge.</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>What should I carry for the early start?</h4>
+            <h4>When does the famous Neelakurinji bloom occur?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Grippy trekking shoes, warm layer for pre-dawn jeep ride/ridge, light rain jacket, headlamp, ~2L water in a reusable bottle, and personal medication.</p>
+            <p>Neelakurinji blooms once in a 12-year cycle—its last mass bloom took place in 2018, with the next mass flowering expected around 2030.</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>Does midnight pickup mean I should come the previous evening?</h4>
+            <h4>Is the off-road jeep safari included?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Yes, e.g., for a Sunday trek, reach Aluva Railway Station by 11:45 PM on Saturday.</p>
+            <p>Yes, both the 23 km Munnar &harr; KFDC Base Camp off-road jeep ride via Kannan Devan Tea Estate &amp; Silent Valley Village and the 5 km pre-dawn transfer toward Rhodo Mansion are included.</p>
           </div>
         </div>
 
         <div class="faq-card">
           <div class="faq-q" onclick="toggleFaq(this)">
-            <h4>What happens if the summit route is restricted?</h4>
+            <h4>Is overnight camping included?</h4>
             <span class="faq-arr">&#9660;</span>
           </div>
           <div class="faq-a">
-            <p>Trek leader follows KFDC access decisions and local guide instructions; weather/visibility may require an earlier turnaround.</p>
+            <p>Yes, a one-night camping experience at the Meesapulimala Base Camp along with evening campfire and dinner is included.</p>
           </div>
         </div>
 
+        <div class="faq-card">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <h4>Are KFDC forest entry permits covered?</h4>
+            <span class="faq-arr">&#9660;</span>
+          </div>
+          <div class="faq-a">
+            <p>Yes, KFDC permits, local guide fees, and BOOTpaths trek leadership are included. Carry your valid government-issued Photo ID card.</p>
+          </div>
+        </div>
+
+        <div class="faq-card">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <h4>What is the best season for Meesapulimala Summit Trek?</h4>
+            <span class="faq-arr">&#9660;</span>
+          </div>
+          <div class="faq-a">
+            <p>The ideal trekking window is October to March (subject to prevailing high-range weather and KFDC access permissions).</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- FOOTER -->
   <footer class="bg-[#0b0f17] text-stone-300 border-t border-white/10 pt-16 pb-24 px-6 sm:px-10" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom));">
-  <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-    <!-- Column 1: Brand & Social Pills (YouTube, Instagram, Facebook) -->
-    <div class="space-y-5">
-      <div class="flex items-center gap-3">
-        <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
-        <span class="text-xl font-extrabold tracking-tight text-white">
-          BOOT<span class="text-orange-500">paths</span>
-        </span>
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
+          <span class="text-xl font-extrabold tracking-tight text-white">BOOT<span class="text-orange-500">paths</span></span>
+        </div>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
+        </p>
+        <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="https://www.youtube.com/@BOOTpaths2025" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on YouTube" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Instagram" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Facebook" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks." target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on WhatsApp" style="background: #16a34a; color: #ffffff;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
       </div>
-      <p class="text-sm text-stone-400 leading-relaxed">
-        Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
-      </p>
-      <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
-        <a
-          href="https://www.youtube.com/@BOOTpaths2025"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on YouTube"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-          <span>YouTube</span>
-        </a>
-        <a
-          href="https://www.instagram.com/bootpaths/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on Instagram"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          <span>Instagram</span>
-        </a>
-        <a
-          href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on Facebook"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-          <span>Facebook</span>
-        </a>
-        <a
-          href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks."
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on WhatsApp"
-          style="background: #16a34a; color: #ffffff;"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-          <span>WhatsApp</span>
-        </a>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">NAVIGATION</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
+          <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Detailed Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Photo Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
+          <li><a href="/?book=meeshapulimala" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'meeshapulimala' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="/?trek=banasura" target="_top" class="hover:text-orange-400 transition-colors">Banasura Hill Trek</a></li>
+          <li><a href="/?trek=silent-valley" target="_top" class="hover:text-orange-400 transition-colors">Silent Valley Forest Trek</a></li>
+          <li><a href="/?trek=Brahmagiri" target="_top" class="hover:text-orange-400 transition-colors">Brahmagiri Peak Trek</a></li>
+          <li><a href="/?trek=chokkramudi" target="_top" class="hover:text-orange-400 transition-colors">Chokramudi Peak Trek</a></li>
+          <li><a href="/?trek=ebc-trek" target="_top" class="hover:text-orange-400 transition-colors">Everest Base Camp</a></li>
+          <li><a href="/?trek=kumaraparvatha" target="_top" class="hover:text-orange-400 transition-colors">Kumaraparvatha Trek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">CONTACT <span class="text-orange-500">BOOTPATHS</span></h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">&#9993;&#65039; bootpaths@gmail.com</a></li>
+          <li><a href="tel:+919446102200" class="hover:text-white transition-colors">&#128241; +91 9446102200</a></li>
+          <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9446102200</a></li>
+          <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9895452187</a></li>
+          <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 8848998470</a></li>
+          <li class="text-stone-400 pt-1">&#128338; Mon–Sat: 8:00 AM – 8:00 PM IST</li>
+        </ul>
       </div>
     </div>
 
-    <!-- Column 2: Navigation -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">NAVIGATION</h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
-        <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
-        <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Detailed Itinerary</a></li>
-        <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Photo Gallery</a></li>
-        <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
-        <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
-        <li><a href="#book" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
-      </ul>
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>&copy; 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
+      <p class="text-stone-400">Zero-Plastic Sanctuary &bull; Respect Wilderness &bull; Leave No Trace</p>
     </div>
-
-    <!-- Column 3: Other Treks (Cross-Trek Deep Links) -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="/?trek=Brahmagiri" target="_top" class="hover:text-orange-400 transition-colors">Brahmagiri Peak Trek</a></li>
-        <li><a href="/?trek=chokkramudi" target="_top" class="hover:text-orange-400 transition-colors">Chokramudi Peak Trek</a></li>
-        <li><a href="/?trek=Meeshapulimala" target="_top" class="hover:text-orange-400 transition-colors">Meesapulimala Trek</a></li>
-        <li><a href="/?trek=ebc-trek" target="_top" class="hover:text-orange-400 transition-colors">Everest Base Camp</a></li>
-        <li><a href="/?trek=annapurna-base-camp" target="_top" class="hover:text-orange-400 transition-colors">Annapurna Base Camp</a></li>
-        <li><a href="/?trek=kumaraparvatha" target="_top" class="hover:text-orange-400 transition-colors">Kumaraparvatha Trek</a></li>
-      </ul>
-    </div>
-
-    <!-- Column 4: Contact BOOTpaths -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">
-        CONTACT <span class="text-orange-500">BOOTPATHS</span>
-      </h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">✉️ bootpaths@gmail.com</a></li>
-        <li><a href="tel:+919446102200" class="hover:text-white transition-colors">📱 +91 9446102200</a></li>
-        <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 9446102200</a></li>
-        <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 9895452187</a></li>
-        <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 8848998470</a></li>
-        <li class="text-stone-400 pt-1">🕒 Mon–Sat: 8:00 AM – 8:00 PM IST</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Bottom Copyright & Eco-Stewardship Strip -->
-  <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
-    <p>© 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
-    <p class="text-stone-400">Zero-Plastic Sanctuary • Respect Wilderness • Leave No Trace</p>
-  </div>
-</footer>
+  </footer>
 
   <script src="script.js"></script>
-
-  <script>
-    // Close preview modal if clicked inside iframe
-    (function() {
-      function handleBackLinks() {
-        var links = document.querySelectorAll('a');
-        for (var i = 0; i < links.length; i++) {
-          var link = links[i];
-          if (link.textContent && link.textContent.indexOf('Back') !== -1) {
-            link.addEventListener('click', function(e) {
-              if (window.self !== window.top) {
-                e.preventDefault();
-                e.stopPropagation();
-                window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*');
-              }
-            });
-          }
-        }
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', handleBackLinks);
-      } else {
-        handleBackLinks();
-      }
-    })();
-  </script>
-  
   <script src="/treks/policy-inject.js" defer></script>
 </body>
 </html>

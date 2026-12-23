@@ -43,12 +43,12 @@
     special: {
       title: "Special Permit Treks Cancellation Policy",
       badge: "FOREST PERMIT RESTRICTED",
-      note: "Forest Department entry permits are strictly non-refundable once issued.",
+      note: "Special Permit expeditions require upfront government permit allocation and are strictly non-refundable (0% refund) upon confirmation.",
       slabs: [
-        { window: "30+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-        { window: "15+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-        { window: "7+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-        { window: "Within 7 days", refund: "No Refund" }
+        { window: "30+ days before trek", refund: "0% Refund (Non-refundable)" },
+        { window: "15+ days before trek", refund: "0% Refund (Non-refundable)" },
+        { window: "7+ days before trek", refund: "0% Refund (Non-refundable)" },
+        { window: "Within 7 days", refund: "0% Refund (Non-refundable)" }
       ]
     }
   };
@@ -299,9 +299,9 @@
     },
     "banasura": {
       "id": "banasura",
-      "title": "Banasura Hill Expedition",
-      "price": 3200,
-      "originalPrice": 4000,
+      "title": "Banasura Hill Trek",
+      "price": 2699,
+      "originalPrice": 3200,
       "slots": 10,
       "badge": "LIMITED SLOTS",
       "batchDates": [
@@ -409,17 +409,45 @@
     },
     "meeshapulimala": {
       "id": "meeshapulimala",
-      "title": "Meesapulimala Day Trek",
+      "title": "Meesapulimala Summit Trek",
       "price": 4399,
       "originalPrice": 5200,
       "slots": 8,
-      "badge": "MIDNIGHT START",
+      "badge": "SUMMIT CAMP",
       "batchDates": [
         "Jul 11, 2026",
         "Jul 18, 2026",
         "Jul 25, 2026"
       ],
       "detailsUrl": "/treks/Meeshapulimala/index.html"
+    },
+    "meesapulimala": {
+      "id": "meeshapulimala",
+      "title": "Meesapulimala Summit Trek",
+      "price": 4399,
+      "originalPrice": 5200,
+      "slots": 8,
+      "badge": "SUMMIT CAMP",
+      "batchDates": [
+        "Jul 11, 2026",
+        "Jul 18, 2026",
+        "Jul 25, 2026"
+      ],
+      "detailsUrl": "/treks/meesapulimala/index.html"
+    },
+    "silent-valley": {
+      "id": "silent-valley",
+      "title": "Silent Valley Forest Trek & Camping",
+      "price": 4000,
+      "originalPrice": 4500,
+      "slots": 12,
+      "badge": "SPECIAL PERMIT",
+      "batchDates": [
+        "Jul 11, 2026",
+        "Jul 18, 2026",
+        "Jul 25, 2026"
+      ],
+      "detailsUrl": "/treks/silent-valley/index.html"
     },
     "mt-elbrus": {
       "id": "mt-elbrus",
@@ -1032,7 +1060,9 @@
       const match = path.match(/\/treks\/([^\/]+)/i);
       if (!match) return;
       const rawSlug = match[1].toLowerCase().trim();
-      const normSlug = rawSlug.replace(/[^a-z0-9]/g, '');
+      const aliasMap = { meesapulimala: 'meeshapulimala' };
+      const effectiveSlug = aliasMap[rawSlug] || rawSlug;
+      const normSlug = effectiveSlug.replace(/[^a-z0-9]/g, '');
       if (!normSlug) return;
 
       let packageData = null;
