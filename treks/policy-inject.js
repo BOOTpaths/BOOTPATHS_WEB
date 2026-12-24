@@ -630,9 +630,9 @@
     },
     "kuari-pass": {
       "id": "kuari-pass",
-      "title": "Kuari Pass Trek",
-      "price": 9850,
-      "originalPrice": 12500,
+      "title": "Kuari Pass Winter Trek",
+      "price": 12990,
+      "originalPrice": 14990,
       "slots": 12,
       "badge": "CURZON TRAIL",
       "batchDates": [

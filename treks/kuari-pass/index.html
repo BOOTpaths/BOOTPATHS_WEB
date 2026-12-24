@@ -6,17 +6,16 @@
   <meta name="theme-color" content="#f8fafc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Kuari Pass Trek | Bootpaths – Every Step a New Story</title>
-  <meta name="description" content="Official Kuari Pass Trek participant guide by Bootpaths in Uttarakhand's Chamoli district. 6 Days / 5 Nights from Rishikesh, climbing via Karchi to Khullara and the 3,875 m (12,713 ft) pass facing Mt. Nanda Devi, Kamet & Dronagiri." />
-  
-  <!-- Google Fonts: Open Sans -->
+  <title>Kuari Pass Winter Trek | BOOTpaths – Lord Curzon's Trail</title>
+  <meta name="description" content="Walk through winter forests, snow-dusted meadows and magnificent Himalayan ridges. 6 Days / 5 Nights from Rishikesh via Karchi to Khullara and Kuari Pass (3,875 m / 12,713 ft)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kuari Pass Winter Trek | BOOTpaths" />
+  <meta property="og:description" content="Walk through winter forests, snow-dusted meadows and magnificent Himalayan ridges facing Nanda Devi, Kamet &amp; Dronagiri." />
+  <meta property="og:image" content="./images/kuari_hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-  
-  <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css" />
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body {
@@ -28,83 +27,54 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
+    .navbar, .nav-container, .nav-links, .nav-actions, .nav-links a {
+      white-space: nowrap;
+    }
     .data-table-wrapper, .spec-table-wrap, .qi-table-wrap, .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
     @media (max-width: 767px) {
-      .nav-menu {
-        display: none !important;
-      }
-      .nav-callback-btn {
-        display: none !important;
-      }
-      .hamburger {
-        display: none !important;
-      }
-      .nav-actions {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.5rem !important;
-      }
-    }
-    .floating-callback {
-      bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+      .nav-menu, .nav-callback-btn, .hamburger { display: none !important; }
+      .nav-actions { display: flex !important; align-items: center !important; gap: 0.5rem !important; }
     }
   </style>
 </head>
 <body data-policy="himalayan">
 
-  <!-- NAVBAR -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-container">
-      <a href="https://bootpaths.com/" class="nav-logo">
-        <div class="logo-icon-container">
-          <img src="images/logo.png" alt="BOOTpaths" class="logo-img" onerror="this.src='images/bootpaths_logo.png'; this.onerror=null;" />
+  <!-- NAVBAR (Single-line sticky bar matching all BOOTpaths sub-websites) -->
+  <nav class="navbar bg-white/95 backdrop-blur-md border-b border-[#E7E7E4] px-4 lg:px-6 py-3 flex items-center justify-between w-full z-50 fixed top-0 left-0 right-0" id="navbar">
+    <div class="nav-container flex items-center justify-between gap-3 w-full max-w-7xl mx-auto">
+      <a href="https://bootpaths.com/" class="nav-logo flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <div class="logo-icon-wrap">
+          <img src="/logo.png" alt="BOOTpaths" class="logo-img h-8 w-auto object-contain" onerror="this.src='./images/bootpaths_logo.png'; this.onerror=null;" />
         </div>
-        <span class="logo-text"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
+        <span class="logo-text font-extrabold text-xl tracking-tight whitespace-nowrap"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
       </a>
-      
-      <div class="nav-menu hidden md:flex" id="navMenu">
-        <ul class="nav-links" id="navLinks">
-          <li><a href="#overview">Overview</a></li>
-          <li><a href="#peaks-seasons">Peaks &amp; Seasons</a></li>
-          <li><a href="#highlights">Highlights</a></li>
-          <li><a href="#itinerary">Itinerary</a></li>
-          <li><a href="#package-camp">Package &amp; Camps</a></li>
-          <li><a href="#travel-logistics">Travel Guide</a></li>
-          <li><a href="#inclusions">Gear Checklist</a></li>
-          <li><a href="#fitness-readiness">Fitness &amp; Safety</a></li>
-          <li><a href="#gallery">Gallery</a></li>
-          <li><a href="#faq">FAQ</a></li>
+
+      <div class="nav-menu hidden md:flex items-center shrink-0" id="navMenu">
+        <ul class="nav-links flex items-center gap-4 lg:gap-5 font-semibold text-xs lg:text-sm text-[#52524E] whitespace-nowrap" id="navLinks">
+          <li><a href="#overview" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Overview</a></li>
+          <li><a href="#highlights" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">FAQ</a></li>
         </ul>
-        <div class="nav-mobile-actions">
-          <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Himalayan%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa">Request Callback</a>
-          <a href="/?book=kuari-pass" class="btn-p" onclick="if (typeof closeMenu === 'function') closeMenu(); if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'BOOK_NOW', trekSlug: 'kuari-pass' }, '*'); }">Book Now</a>
-          <a
-            href="/"
-            onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }"
-            class="group flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 hover:text-stone-900 border border-stone-200 transition-all"
-            aria-label="Back to BOOTpaths"
-          >
-            <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Back</span>
-          </a>
-        </div>
       </div>
 
-      <div class="nav-actions">
-        <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Himalayan%20Trek." target="_blank" rel="noopener noreferrer" class="nav-callback-btn hidden md:inline-flex">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+      <div class="nav-actions flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+        <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Winter%20Trek." target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm items-center gap-1.5 hidden lg:inline-flex whitespace-nowrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
           REQUEST CALLBACK
         </a>
-        <a href="/?book=kuari-pass" class="nav-cta" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'BOOK_NOW', trekSlug: 'kuari-pass' }, '*'); }">BOOK NOW</a>
+        <a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="nav-cta bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm whitespace-nowrap">
+          BOOK NOW
+        </a>
         <a
           href="/"
           onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }"
-          class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 bg-stone-100/90 hover:bg-stone-200/80 hover:text-stone-900 border border-stone-200/80 transition-all duration-200 shadow-2xs"
+          class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 bg-stone-100/90 hover:bg-stone-200/80 hover:text-stone-900 border border-stone-200/80 transition-all duration-200 shadow-2xs whitespace-nowrap"
           aria-label="Back to BOOTpaths"
         >
           <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,59 +83,86 @@
           <span>Back</span>
         </a>
       </div>
-
-      <button class="hamburger hidden" id="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
     </div>
-    <div class="nav-backdrop" id="navBackdrop" onclick="closeMenu()"></div>
   </nav>
 
-  <!-- HERO SECTION -->
-  <section class="hero" id="hero">
-    <div class="hero-bg">
-      <img src="images/kuari_hero.jpg" alt="Kuari Pass Himalayan Ridge Trek" class="hero-bg-img" />
-      <div class="hero-overlay"></div>
+  <!-- HERO (2-Column Hero & Stats Grid) -->
+  <section class="hero relative flex items-center justify-center min-h-[88vh] pt-28 pb-16 px-4 sm:px-6" id="hero">
+    <div class="hero-bg absolute inset-0 overflow-hidden z-0">
+      <img src="./images/kuari_hero.jpg" alt="Kuari Pass Winter Trek facing Mt. Nanda Devi" class="hero-bg-img w-full h-full object-cover" />
+      <div class="hero-overlay absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/45"></div>
     </div>
-    
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="bdot"></span>CHAMOLI, UTTARAKHAND &bull; LORD CURZON'S 1905 TRAIL
-      </div>
-      
-      <h1 class="hero-title">
-        Kuari Pass Trek
-      </h1>
-      
-      <p class="hero-sub">
-        Kuari Pass combines enchanted forest trails, authentic village life, and panoramic Himalayan vistas in Uttarakhand's Chamoli district. Associated with Lord Curzon's 1905 journey, the route starts at Karchi (2,286 m) and climbs through walnut, chestnut, and oak woods to Khullara's open alpine meadows and the 3,875 m (12,713 ft) pass facing Mt. Nanda Devi, Kamet, Trishul, and Dronagiri.
-      </p>
-      
-      <!-- STATS BAR -->
-      
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/60 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left my-8">
-        <div class="px-2 md:px-6 py-2 md:py-0">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold block">MAX ALTITUDE</span>
-          <span class="text-xl md:text-2xl font-black text-white block mt-0.5">3,875 m</span>
-          <span class="text-[11px] text-stone-300">12,713 ft · Summit Ridge</span>
+
+    <div class="hero-content relative z-10 max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-left">
+      <!-- Left Column: Badge, Title, Tagline, CTAs -->
+      <div class="lg:col-span-7 flex flex-col items-start">
+        <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-flex items-center">
+          <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>CHAMOLI, UTTARAKHAND &bull; LORD CURZON'S 1905 TRAIL
         </div>
-        <div class="px-2 md:px-6 py-2 md:py-0 pt-3 md:pt-0">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold block">DURATION</span>
-          <span class="text-xl md:text-2xl font-black text-white block mt-0.5">6 Days / 5 Nights</span>
-          <span class="text-[11px] text-stone-300">Ex Rishikesh</span>
-        </div>
-        <div class="px-2 md:px-6 py-2 md:py-0 pt-3 md:pt-0">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold block">DIFFICULTY</span>
-          <span class="text-xl md:text-2xl font-black text-white block mt-0.5">Easy to Moderate</span>
-          <span class="text-[11px] text-stone-300">Beginner Friendly</span>
-        </div>
-        <div class="px-2 md:px-6 py-2 md:py-0 pt-3 md:pt-0">
-          <span class="text-xs uppercase tracking-wider text-orange-400 font-bold block">DISTANCE</span>
-          <span class="text-xl md:text-2xl font-black text-white block mt-0.5">~33 km</span>
-          <span class="text-[11px] text-stone-300">Garhwal Himalayas</span>
+
+        <h1 class="hero-title font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans']">
+          Kuari Pass Winter Trek
+        </h1>
+
+        <p class="hero-sub text-base md:text-lg text-white/90 max-w-xl leading-relaxed font-normal mb-7 font-['Open_Sans']">
+          Walk through winter forests, snow-dusted meadows and magnificent Himalayan ridges.
+        </p>
+
+        <div class="hero-btns flex flex-wrap items-center gap-3.5">
+          <a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">Book This Trek</a>
+          <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Winter%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
+            Request a Callback
+          </a>
+          <a href="#itinerary" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">View Itinerary</a>
         </div>
       </div>
-    
+
+      <!-- Right Column: Glassmorphism Stats Grid -->
+      <div class="lg:col-span-5 w-full">
+        <div class="bg-stone-900/70 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">HIGHEST ALTITUDE</p>
+              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">3,875 m / 12,713 ft</p>
+              <p class="text-[11px] text-stone-300">Base: Karchi (~2,286 m)</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DURATION &amp; FEE</p>
+              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">6 Days / 5 Nights</p>
+              <p class="text-[11px] text-stone-300">&#8377;12,990 per person</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DISTANCE ON FOOT</p>
+              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">~21–24 km</p>
+              <p class="text-[11px] text-stone-300">Rishikesh &ndash; Rishikesh</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DIFFICULTY</p>
+              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">Easy to Moderate</p>
+              <p class="text-[11px] text-stone-300">Seasonal snow Oct&ndash;Mar</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-stone-200">
+            <div><strong class="text-orange-300">Stay:</strong> 2N homestays + 3N tents</div>
+            <div><strong class="text-orange-300">Offloading:</strong> Backpack offloading included</div>
+            <div class="sm:col-span-2"><strong class="text-orange-300">Transport:</strong> Group transport between Rishikesh &amp; Karchi included</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK INFO BAR -->
+  <div class="qi-bar">
+    <div class="container">
+      <div class="qi-grid">
+        <div class="qi"><span>&#129406;</span><div><small>Distance on Foot</small><strong>~21–24 km</strong></div></div>
+        <div class="qi"><span>&#127956;&#65039;</span><div><small>Highest Point</small><strong>3,875 m / 12,713 ft</strong></div></div>
+        <div class="qi"><span>&#128205;</span><div><small>Start / End &bull; Base</small><strong>Rishikesh &bull; Karchi (~2,286 m)</strong></div></div>
+        <div class="qi"><span>&#127957;&#65039;</span><div><small>Stay</small><strong>2N Homestays + 3N Tents</strong></div></div>
+        <div class="qi"><span>&#10052;&#65039;</span><div><small>Best Season</small><strong>October to March</strong></div></div>
+      </div>
     </div>
   </div>
 
@@ -173,903 +170,184 @@
   <section class="overview section" id="overview">
     <div class="container">
       <div class="ov-layout">
-        <div class="ov-content">
-          <div class="stag">Trek Overview &amp; Legacy</div>
-          <h2 class="stitle">Kuari Pass Trek – Participant Guide</h2>
-          <p class="ov-lead">
-            Kuari Pass combines forest trails, village life and wide Himalayan views in Uttarakhand’s Chamoli district. Associated with Lord Curzon’s 1905 journey, the route starts at Karchi and climbs through walnut and oak woods to Khullara’s open meadows and the 3,875 m pass.
-          </p>
-          <p class="ov-body">
-            The lower trail passes terraced farmland and mixed forests of walnut, oak and rhododendron. Higher up, birch and thinning woodland give way to alpine meadows, low shrubs and seasonal snow. Mountain views open above the forest, with exposed ridges looking across the Alaknanda and Dhauliganga valleys.
-          </p>
-          <p class="ov-body">
-            Set within the buffer zone of the legendary Nanda Devi Biosphere Reserve, our route pairs authentic village homestay hospitality in Karchi (2,286 m) with three nights of serene wilderness camping at Akhrotghetta (2,870 m) and Khullara (3,390 m).
-          </p>
-          
-          <div class="ov-facts">
-            <div class="fact"><b>3,875 m</b><small>Kuari Pass High Point</small></div>
-            <div class="fact"><b>21–24 km</b><small>Trek Distance on Foot</small></div>
-            <div class="fact"><b>550 km</b><small>Return Road Journey</small></div>
+        <div class="ov-text">
+          <div class="stag">About the Trail</div>
+          <h2 class="stitle">Lord Curzon's 1905 Trail ("The Doorway") from Karchi to Khullara &amp; Kuari Pass</h2>
+          <p class="ov-lead">Known historically as <strong>Lord Curzon's Trail ("the Doorway")</strong> after the Viceroy's 1905 expedition, the Kuari Pass Winter Trek begins at the Garhwal mountain village of <strong>Karchi (~2,286 m)</strong> and climbs steadily through enchanting forests of walnut, oak, birch, and rhododendron to the alpine snow meadows of <strong>Akhrotghetta</strong> and <strong>Khullara</strong>.</p>
+          <p class="ov-body">Located in Uttarakhand's Chamoli district overlooking the Alaknanda and Dhauliganga valleys, the high pass at <strong>3,875 m (12,713 ft)</strong> unfolds one of the grandest panoramic amphitheatres in the Indian Himalayas—pairing authentic village hospitality in Karchi (2 nights) with three nights of sheltered 4-season alpine camping.</p>
+
+          <div class="bg-[#F8F8F6] border border-[#E7E7E4] rounded-2xl p-5 my-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#EB5A0D] mb-3">Complete Trek Facts</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-[#52524E]">
+              <div><strong class="text-[#1A1A18] block font-bold">Location:</strong> Kuari Pass, Chamoli, Uttarakhand</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Start / End:</strong> Rishikesh &ndash; Rishikesh</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Base Village:</strong> Karchi (~2,286 m)</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Duration &amp; Fee:</strong> 6D / 5N &bull; &#8377;12,990/person</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Stay:</strong> 2N homestays + 3N mountain tents</div>
+              <div><strong class="text-[#1A1A18] block font-bold">Transport &amp; Gear:</strong> Rishikesh&harr;Karchi + Offloading included</div>
+            </div>
           </div>
         </div>
 
-        <div class="ov-media">
+        <div class="ov-vis">
           <div class="img-stack">
-            <img src="images/kuari_forest.jpg" alt="Enchanting Himalayan Forest Trail on Kuari Pass" class="si1"/>
-            <img src="images/kuari_nandadevi.jpg" alt="Grand Panorama of Nanda Devi and Dronagiri" class="si2"/>
-            <div class="img-float">
-              <span>360&deg;</span>
-              <small>Himalayan Giants</small>
-            </div>
+            <img src="./images/kuari_forest.jpg" alt="Walnut, Oak and Rhododendron Forests" class="si1"/>
+            <img src="./images/kuari_nandadevi.jpg" alt="Mt. Nanda Devi Himalayan Panorama" class="si2"/>
+            <div class="img-float"><span>3,875 m</span><small>12,713 ft Pass</small></div>
           </div>
         </div>
       </div>
 
-      <!-- LANDSCAPE & MOUNTAIN PEAKS + SEASONS SECTION -->
-      <div id="peaks-seasons" style="margin-top: 60px; padding-top: 30px; border-top: 1px solid var(--border);">
-        <div class="sh center" style="margin-bottom: 28px;">
+      <!-- PROMINENT HIMALAYAN PEAKS TABLE (All 8 Peaks) -->
+      <div class="mt-14 pt-8 border-t border-[#E7E7E4]">
+        <div class="sh center" style="margin-bottom: 24px;">
           <div class="stag">Himalayan Amphitheatre</div>
-          <h2 class="stitle">Landscape &amp; Prominent Mountain Views</h2>
-          <p class="ssub">Mountain views open above the forest, with exposed ridges looking across the Alaknanda and Dhauliganga valleys. Visibility depends on weather.</p>
+          <h2 class="stitle">Prominent Visible Himalayan Peaks</h2>
+          <p class="ssub">Crystal-clear ridge views spanning 6,500 m to 7,816 m summits (weather permitting)</p>
         </div>
 
-        <!-- 7 ICONIC PEAKS TABLE -->
-        <div class="data-table-wrapper overflow-x-auto">
-          <table class="data-table">
+        <div class="data-table-wrapper overflow-x-auto bg-white rounded-2xl border border-[#E7E7E4] shadow-sm">
+          <table class="data-table w-full text-left border-collapse">
             <thead>
-              <tr>
-                <th>Mountain Peak</th>
-                <th>Altitude</th>
-                <th>Recognizable Feature &amp; Regional Significance</th>
+              <tr class="bg-[#F8F8F6] border-b border-[#E7E7E4] text-xs uppercase tracking-wider text-[#52524E]">
+                <th class="py-3.5 px-5 font-bold">Himalayan Peak</th>
+                <th class="py-3.5 px-5 font-bold">Elevation</th>
+                <th class="py-3.5 px-5 font-bold">Trail Perspective &amp; Highlight</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Mt. Nanda Devi</strong></td>
-                <td><span class="table-badge table-badge-orange">7,816 m / 25,643 ft</span></td>
-                <td>India’s second-highest summit; sacred to the Garhwal region</td>
-              </tr>
-              <tr>
-                <td><strong>Mt. Kamet</strong></td>
-                <td><span class="table-badge table-badge-blue">7,756 m / 25,446 ft</span></td>
-                <td>High colossal massif near the Indo-Tibetan frontier</td>
-              </tr>
-              <tr>
-                <td><strong>Trishul</strong></td>
-                <td><span class="table-badge table-badge-blue">7,120 m / 23,360 ft</span></td>
-                <td>Distinctive three-peaked, trident-like holy mountain massif</td>
-              </tr>
-              <tr>
-                <td><strong>Chaukhamba</strong></td>
-                <td><span class="table-badge table-badge-blue">7,138 m / 23,418 ft</span></td>
-                <td>Dramatic four-pillar mountain group dominating the horizon</td>
-              </tr>
-              <tr>
-                <td><strong>Dronagiri (Dunagiri)</strong></td>
-                <td><span class="table-badge table-badge-blue">7,066 m / 23,182 ft</span></td>
-                <td>Prominent sheer pyramid peak seen directly from the Khullara approach</td>
-              </tr>
-              <tr>
-                <td><strong>Hathi Parvat / Ghoda Parvat</strong></td>
-                <td><span class="table-badge">6,727 m / 6,540 m</span></td>
-                <td>Neighboring elephant- and horse-like mountain silhouettes</td>
-              </tr>
-              <tr>
-                <td><strong>Neelkanth</strong></td>
-                <td><span class="table-badge">6,596 m / 21,640 ft</span></td>
-                <td>Striking pyramidal snow spire towering above the sacred Badrinath valley</td>
-              </tr>
+            <tbody class="divide-y divide-[#E7E7E4] text-sm text-[#1A1A18]">
+              <tr><td class="py-3 px-5 font-bold">Nanda Devi</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#EB5A0D] font-bold text-xs">7,816 m</span></td><td class="py-3 px-5 text-[#52524E]">India's second-highest peak and the revered jewel of the Garhwal horizon.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Kamet</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">7,756 m</span></td><td class="py-3 px-5 text-[#52524E]">Towering massif along the upper Indo-Tibetan watershed ridge.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Chaukhamba</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">7,138 m</span></td><td class="py-3 px-5 text-[#52524E]">Distinctive four-pinnacled snow fortress dominating the western skyline.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Trishul</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">7,120 m</span></td><td class="py-3 px-5 text-[#52524E]">Three-pronged sacred massif clearly silhouetted from Khullara and Kuari Pass.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Dronagiri (Dunagiri)</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">7,066 m</span></td><td class="py-3 px-5 text-[#52524E]">Sharp glacial pyramid rising directly across the Dhauliganga valley.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Hathi Parvat</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">6,727 m</span></td><td class="py-3 px-5 text-[#52524E]">Broad, commanding massif beside Joshimath and the Rishi Gorge rim.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Neelkanth</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">6,596 m</span></td><td class="py-3 px-5 text-[#52524E]">Dramatic snow spire towering over the sacred Badrinath valley.</td></tr>
+              <tr><td class="py-3 px-5 font-bold">Ghoda Parvat</td><td class="py-3 px-5"><span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs">6,540 m</span></td><td class="py-3 px-5 text-[#52524E]">Classic ridge neighbour flanking Hathi Parvat along the alpine skyline.</td></tr>
             </tbody>
           </table>
-        </div>
-
-        <!-- SEASONS & INDICATIVE TEMPERATURES TABLE -->
-        <div style="margin-top: 40px;">
-          <div class="sh" style="margin-bottom: 20px;">
-            <div class="stag">Climate &amp; Trail Window</div>
-            <h3 style="font-size: 1.4rem; font-weight: 800; color: #0f172a;">Seasons &amp; Indicative Temperatures</h3>
-          </div>
-
-          <div class="data-table-wrapper overflow-x-auto">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Season &amp; Months</th>
-                  <th>Day / Night Temperature</th>
-                  <th>Typical Mountain Experience</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong style="color: #EB5A0D;">Spring &bull; April–May</strong></td>
-                  <td><span class="table-badge">12–18&deg;C / 0–5&deg;C</span></td>
-                  <td>Rhododendrons in full vibrant bloom; lingering snow higher up towards the pass</td>
-                </tr>
-                <tr>
-                  <td><strong style="color: #0284c7;">Autumn &bull; October–November</strong></td>
-                  <td><span class="table-badge">8–15&deg;C / &minus;6 to &minus;2&deg;C</span></td>
-                  <td>Generally drier trails, crisp alpine air, and clearest panoramic mountain views</td>
-                </tr>
-                <tr>
-                  <td><strong style="color: #475569;">Winter &bull; December–March</strong></td>
-                  <td><span class="table-badge">0–8&deg;C / &minus;15 to &minus;5&deg;C</span></td>
-                  <td>Pure snow and ice; full winter layers, warm down jacket, and traction gear needed</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p style="font-size: 0.88rem; color: #64748b; margin-top: 10px; font-style: italic;">
-            * Temperatures vary with altitude, wind and weather; these ranges are planning guidance, not a forecast. Winter access and the pass attempt depend on current trail conditions and the leader’s assessment.
-          </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HIGHLIGHTS SECTION -->
+  <!-- HIGHLIGHTS / WHY THIS EXPERIENCE -->
   <section class="highlights section" id="highlights">
     <div class="container">
       <div class="sh center">
-        <div class="stag">Unmatched Splendor</div>
-        <h2 class="stitle">Why Kuari Pass is India's Premier Alpine Trek</h2>
-        <p class="ssub">Every turn reveals towering peaks, pristine high-altitude meadows, and timeless Garhwal wilderness.</p>
+        <div class="stag">Why This Experience</div>
+        <h2 class="stitle">Kuari Pass Winter Highlights</h2>
+        <p class="ssub">Nanda Devi vistas, ancient walnut-oak-birch woodlands, Khullara snow meadows, Lord Curzon history, and Karchi hospitality</p>
       </div>
-
       <div class="hl-grid">
-        <!-- CARD 1 -->
         <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_nandadevi.jpg" alt="Mt. Nanda Devi and Dronagiri Golden Glow" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">01</span>
-          </div>
-          <div class="hlc-body">
-            <h3>Unrivaled Views of Mt. Nanda Devi</h3>
-            <p>Stand face-to-face with India's second-highest and most revered peak (7,816 m), flanked by the massive sheer walls of Mt. Kamet, Trishul, and Dronagiri.</p>
-          </div>
+          <div class="hlc-img-w"><img src="./images/kuari_nandadevi.jpg" alt="Nanda Devi Views" loading="lazy"/><div class="hlc-ov"></div><span class="hln">01</span></div>
+          <div class="hlc-body"><h3>Grand Mt. Nanda Devi Views</h3><p>Witness uninterrupted sunrise glow across Nanda Devi (7,816 m), Dronagiri, Kamet, Trishul, and Chaukhamba.</p></div>
         </div>
-
-        <!-- CARD 2 -->
         <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_forest.jpg" alt="Ancient Himalayan Oak and Rhododendron Forests" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">02</span>
-          </div>
-          <div class="hlc-body">
-            <h3>Walnut, Chestnut &amp; Oak Canopies</h3>
-            <p>Ascend from Karchi village through terraced farmland into mixed forests of walnut, chestnut, and oak, bursting into scarlet rhododendrons in spring.</p>
-          </div>
+          <div class="hlc-img-w"><img src="./images/kuari_forest.jpg" alt="Ancient Walnut, Oak, Birch &amp; Rhododendron Forests" loading="lazy"/><div class="hlc-ov"></div><span class="hln">02</span></div>
+          <div class="hlc-body"><h3>Ancient Winter Forests</h3><p>Walk beneath snow-dusted canopies of walnut, oak, silver birch, and wild Himalayan rhododendron.</p></div>
         </div>
-
-        <!-- CARD 3 -->
         <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_camp.jpg" alt="Khullara Alpine Snow Campsite" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">03</span>
-          </div>
-          <div class="hlc-body">
-            <h3>Sheltered Camps at Akhrotghetta &amp; Khullara</h3>
-            <p>Experience peaceful wilderness camping at Akhrotghetta (2,870 m) and the vast alpine bowl of Khullara (3,390 m) under billions of glittering mountain stars.</p>
-          </div>
+          <div class="hlc-img-w"><img src="./images/kuari_camp.jpg" alt="Khullara Snow Meadows &amp; Alpine Camping" loading="lazy"/><div class="hlc-ov"></div><span class="hln">03</span></div>
+          <div class="hlc-body"><h3>Khullara Snow Meadows &amp; Camping</h3><p>Spend three crisp alpine nights in 4-season tents across Akhrotghetta and Khullara snow bugyals.</p></div>
         </div>
-
-        <!-- CARD 4 -->
         <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_talilake.jpg" alt="Exposed High Himalayan Ridges" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">04</span>
-          </div>
-          <div class="hlc-body">
-            <h3>Alaknanda &amp; Dhauliganga River Valleys</h3>
-            <p>Trek exposed ridges offering sweeping panoramas across dramatic river valleys and deep Garhwal gorges, surrounded by towering 7,000 m summits.</p>
-          </div>
+          <div class="hlc-img-w"><img src="./images/kuari_summit.jpg" alt="Kuari Pass Summit (3,875 m)" loading="lazy"/><div class="hlc-ov"></div><span class="hln">04</span></div>
+          <div class="hlc-body"><h3>Kuari Pass Summit &amp; Lord Curzon Trail</h3><p>Step onto "the Doorway" at 3,875 m along Lord Curzon's historic 1905 route, paired with warm Karchi homestays.</p></div>
         </div>
-
-        <!-- CARD 5 -->
-        <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_bugyal.jpg" alt="Karchi Village and Alpine Meadows" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">05</span>
-          </div>
-          <div class="hlc-body">
-            <h3>Authentic Village Life in Karchi (2,286 m)</h3>
-            <p>Immerse yourself in authentic Garhwali village life with warm homestay accommodation on Days 1 and 5 in Karchi, tasting local cuisine and meeting warm hosts.</p>
-          </div>
-        </div>
-
-        <!-- CARD 6 -->
-        <div class="hlc">
-          <div class="hlc-img-w">
-            <img src="images/kuari_summit.jpg" alt="Kuari Pass Summit Crest at 12,713 ft" loading="lazy"/>
-            <div class="hlc-ov"></div>
-            <span class="hln">06</span>
-          </div>
-          <div class="hlc-body">
-            <h3>The 3,875 m (12,713 ft) Kuari Pass Crest</h3>
-            <p>Conquer the legendary pass traversed by Lord Curzon in 1905, opening an awe-inspiring 360-degree spectacle of the Great Himalayan Range.</p>
-          </div>
-        </div>
-
-        <!-- WIDE BANNER: THE HIMALAYAN AMPHITHEATRE -->
-        <div class="hlc-wide">
+        <div class="hlc hlc-wide">
           <div class="hlc-wide-inner">
-            <div class="hlc-w-icon">&#127956;</div>
-            <h3>The Himalayan Amphitheatre</h3>
-            <p>No other moderate trek in the Indian Himalayas offers such an accessible, front-row view of so many legendary 7,000-meter peaks from start to finish.</p>
-            <div class="mtn-tags">
-              <span>Mt. Nanda Devi (7,816 m)</span>
-              <span>Mt. Kamet (7,756 m)</span>
-              <span>Trishul (7,120 m)</span>
-              <span>Chaukhamba (7,138 m)</span>
-              <span>Dronagiri (7,066 m)</span>
-              <span>Hathi-Ghoda Parvat (6,727 m)</span>
-              <span>Neelkanth (6,596 m)</span>
-            </div>
+            <div class="hlc-w-icon">&#127956;&#65039;</div>
+            <h3>Complete Himalayan Support &amp; Karchi Village Warmth</h3>
+            <p>Includes Rishikesh&harr;Karchi group transport, 2 nights in welcoming Karchi village homestays, 3 nights camping in insulated 4-season alpine tents, backpack offloading, and medical + SAR trek insurance.</p>
+            <div class="mtn-tags"><span>Nanda Devi (7,816 m)</span><span>Lord Curzon's 1905 Trail</span><span>Khullara Snow Meadows</span><span>3N Alpine Tents</span><span>2N Karchi Homestay</span><span>Offloading Included</span></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ITINERARY SECTION (ACCORDIONS) -->
+  <!-- ITINERARY SECTION (Days 1–6) -->
   <section class="itinerary section" id="itinerary">
     <div class="container">
       <div class="sh center">
-        <div class="stag">Route Guide</div>
-        <h2 class="stitle">Expedition Route &amp; Day-by-Day Schedule</h2>
-        <p class="ssub">Walking distances and times are approximate. Shorter early trekking days allow time for rest and acclimatization walks. Keep the afternoon walks, briefings and health checks as part of the day’s plan.</p>
+        <div class="stag">Day-by-Day Plan</div>
+        <h2 class="stitle">6-Day Kuari Pass Winter Itinerary</h2>
+        <p class="ssub">Rishikesh to Rishikesh &bull; 550 km scenic mountain drive + ~21–24 km trekking on foot</p>
       </div>
 
-      <div class="itinerary-accordions">
-
-        <!-- DROPDOWN 1: QUICK ROUTE MILESTONES -->
-        <div class="main-accordion-item open" id="acc-quick-itinerary">
-          <div class="main-accordion-header" onclick="toggleMainAccordion(this)">
-            <div class="mah-left">
-              <span class="mah-icon">&#128337;</span>
-              <div class="mah-text">
-                <h3>Quick Route Milestones &amp; Expedition Summary</h3>
-                <p>6 Days / 5 Nights &bull; Rishikesh to Rishikesh &bull; Karchi &bull; Akhrotghetta &bull; Khullara &bull; Kuari Pass</p>
-              </div>
+      <div class="max-w-4xl mx-auto space-y-5">
+        <!-- Day 1 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 1</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Rishikesh &rarr; Karchi (~2,286 m)</h3>
             </div>
-            <div class="mah-toggle">&#9662;</div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">~275 km Drive &bull; 9–10 hrs</span>
           </div>
-          <div class="main-accordion-body">
-            <div class="timeline">
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 1</span> Rishikesh to Karchi via Joshimath</h4>
-                <p><strong>Drive 275 km &bull; 9–10 hours &bull; 340 m to 2,286 m &bull; Karchi homestay</strong><br/>
-                Drive along the Alaknanda corridor through Devprayag, Rudraprayag, Karnaprayag and Nandaprayag into the Dhauliganga valley. Evening route and equipment briefing, plus baseline health checks.</p>
-              </div>
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 2</span> Karchi to Akhrotghetta</h4>
-                <p><strong>Trek 4 km &bull; 4–5 hours &bull; 2,286 m to 2,870 m &bull; Gain 584 m &bull; Tent stay</strong><br/>
-                Climb through stone village terraces and walnut, chestnut, and oak forests. Reach sheltered Akhrotghetta camp by early afternoon. Guided late-afternoon acclimatization walk.</p>
-              </div>
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 3</span> Akhrotghetta to Khullara</h4>
-                <p><strong>Trek 2.5–3 km &bull; 3–4 hours &bull; 2,870 m to 3,390 m &bull; Gain 520 m &bull; Tent stay</strong><br/>
-                Climb through oak and birch woods. As the trees thin, views of Dronagiri open onto Khullara's broad alpine meadow. Afternoon acclimatization walk and temperature preparation.</p>
-              </div>
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 4</span> Khullara to Kuari Pass and back</h4>
-                <p><strong>Trek 9 km return &bull; 6–7 hours &bull; High point 3,875 m &bull; Gain and loss 485 m &bull; Tent stay</strong><br/>
-                Pre-dawn start around 5:30 am. Climb rocky slopes and exposed ridges to Kuari Pass (3,875 m / 12,713 ft) for a 360&deg; panorama of Nanda Devi, Kamet, Trishul, and Chaukhamba. Retrace to Khullara.</p>
-              </div>
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 5</span> Khullara to Karchi</h4>
-                <p><strong>Trek 6.5–7 km &bull; 4–5 hours &bull; 3,390 m to 2,286 m &bull; Descent 1,104 m &bull; Homestay</strong><br/>
-                Descend through Akhrotghetta and forest trails to Karchi village. Controlled pace on loose gravel and stone steps. Settle into village homestay, freshen up, and celebrate the final mountain evening.</p>
-              </div>
-              <div class="t-item">
-                <div class="t-dot"></div>
-                <h4><span class="t-time">Day 6</span> Karchi to Rishikesh</h4>
-                <p><strong>Drive 275 km &bull; Approx. 9–10 hours, plus stops and delays &bull; Trek concludes</strong><br/>
-                Depart around 6 am via Joshimath, Chamoli, Karnaprayag and Srinagar. Planned arrival in Rishikesh is 6–7 pm. Mountain traffic buffer advised before onward travel.</p>
-              </div>
+          <p class="text-sm text-stone-700 leading-relaxed">Scenic mountain drive along the Alaknanda river corridor passing the sacred Panch Prayags—<strong>Devprayag, Rudraprayag, Karnaprayag, and Nandaprayag</strong>—through Joshimath up to Karchi village (~2,286 m). Evening briefing, dinner, and overnight stay in a warm <strong>village homestay</strong>.</p>
+        </div>
+
+        <!-- Day 2 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 2</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Karchi &rarr; Akhrotghetta (2,870 m)</h3>
             </div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">4 km Trek &bull; 4–5 hrs &bull; 2,286 m &rarr; 2,870 m</span>
           </div>
+          <p class="text-sm text-stone-700 leading-relaxed">Ascend past terraced fields into thick walnut, oak, and rhododendron forest trails to reach the forest clearing at <strong>Akhrotghetta (2,870 m)</strong>. Afternoon acclimatization walk, hot soup/dinner, and <strong>overnight tent stay</strong>.</p>
         </div>
 
-        <!-- DROPDOWN 2: DETAILED DAY SCHEDULE (VERBATIM FROM BROCHURE) -->
-        <div class="main-accordion-item" id="acc-detailed-schedule">
-          <div class="main-accordion-header" onclick="toggleMainAccordion(this)">
-            <div class="mah-left">
-              <span class="mah-icon">&#128197;</span>
-              <div class="mah-text">
-                <h3>Detailed Day-by-Day Schedule &amp; Activity Breakdown</h3>
-                <p>Official itinerary verbatim from the Bootpaths participant guide</p>
-              </div>
+        <!-- Day 3 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 3</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Akhrotghetta &rarr; Khullara (3,390 m)</h3>
             </div>
-            <div class="mah-toggle">&#9662;</div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">2.5–3 km Trek &bull; 3–4 hrs &bull; 2,870 m &rarr; 3,390 m</span>
           </div>
-          <div class="main-accordion-body">
-            <div class="it-day-list">
-              <!-- DAY 1 -->
-              <div class="it-day open">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 1</span>
-                    <h4>Rishikesh to Karchi via Joshimath</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Drive 275 km &bull; 9–10 hours &bull; 340 m to 2,286 m &bull; Karchi homestay</p>
-                  <p>Leave Rishikesh before dawn and follow the Alaknanda corridor through Devprayag, Rudraprayag, Karnaprayag and Nandaprayag. At Devprayag, the Bhagirathi and Alaknanda meet to form the Ganga. Beyond Joshimath, the road enters the Dhauliganga valley and reaches Karchi. Settle into the homestay, meet the team and attend the evening briefing on route, equipment, altitude and environmental practices. Baseline health checks are taken before the walking stages begin.</p>
-                </div>
-              </div>
+          <p class="text-sm text-stone-700 leading-relaxed">Climb through silver birch woods above tree-line as sweeping snowy panoramas open over <strong>Khullara alpine meadows (3,390 m)</strong>. Acclimatization hike, stargazing, dinner, and <strong>overnight tent stay</strong>.</p>
+        </div>
 
-              <!-- DAY 2 -->
-              <div class="it-day">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 2</span>
-                    <h4>Karchi to Akhrotghetta</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Trek 4 km &bull; 4–5 hours &bull; 2,286 m to 2,870 m &bull; Gain 584 m &bull; Tent stay</p>
-                  <p>Climb stone paths through village terraces before entering walnut, chestnut and oak forest. The trail follows steady uphill switchbacks and passes small streams used as rest points. Arrive at the sheltered Akhrotghetta campsite around early afternoon for lunch and rest. A guided late-afternoon acclimatization walk gains a little height before returning to camp, following the principle of climbing higher and sleeping lower.</p>
-                </div>
-              </div>
-
-              <!-- DAY 3 -->
-              <div class="it-day">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 3</span>
-                    <h4>Akhrotghetta to Khullara</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Trek 2.5–3 km &bull; 3–4 hours &bull; 2,870 m to 3,390 m &bull; Gain 520 m &bull; Tent stay</p>
-                  <p>Continue uphill through oak and birch woods, negotiating roots and occasional boulders. As the trees thin, views of Dronagiri open and the trail becomes more exposed to wind. Khullara is a broad meadow below the Kuari Pass and Pangarchulla ridges. Reach camp around midday, have lunch and rest. A short afternoon acclimatization walk returns before the temperature drops; keep warm layers ready.</p>
-                </div>
-              </div>
-
-              <!-- DAY 4 -->
-              <div class="it-day">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 4</span>
-                    <h4>Khullara to Kuari Pass and back</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Trek 9 km return &bull; 6–7 hours &bull; High point 3,875 m &bull; Gain and loss 485 m &bull; Tent stay</p>
-                  <p>Start early, usually around 5:30 am, after tea and breakfast. Climb rocky slopes and exposed ridges toward the pass; depending on the season, sections may hold packed snow or ice. Windproof layers, sunglasses and any leader-directed traction equipment are important. In clear conditions, the high point offers a broad panorama including Nanda Devi, Kamet, Trishul, Chaukhamba and Dronagiri. Spend time at the pass only as conditions allow, then retrace the route to Khullara for food and recovery.</p>
-                </div>
-              </div>
-
-              <!-- DAY 5 -->
-              <div class="it-day">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 5</span>
-                    <h4>Khullara to Karchi</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Trek 6.5–7 km &bull; 4–5 hours &bull; 3,390 m to 2,286 m &bull; Descent 1,104 m &bull; Homestay</p>
-                  <p>Pack camp and descend through Akhrotghetta, retracing the forest trail to the village. The sustained downhill walk can strain knees: shorten your stride, use poles carefully and keep a controlled pace on loose gravel and stone steps. Reach Karchi around early afternoon, freshen up, repack and enjoy the final mountain evening with the group.</p>
-                </div>
-              </div>
-
-              <!-- DAY 6 -->
-              <div class="it-day">
-                <div class="it-day-h" onclick="toggleDay(this)">
-                  <div class="it-day-left">
-                    <span class="it-tag">Day 6</span>
-                    <h4>Karchi to Rishikesh</h4>
-                  </div>
-                  <span class="it-arrow">&#9656;</span>
-                </div>
-                <div class="it-day-body">
-                  <p style="font-weight: 700; color: #EB5A0D; margin-bottom: 8px;">Drive 275 km &bull; Approx. 9–10 hours, plus stops and delays &bull; Trek concludes</p>
-                  <p>Depart around 6 am and follow the valley road through Joshimath, Chamoli, Karnaprayag and Srinagar, stopping for meals en route. The planned Rishikesh arrival window is 6–7 pm. Mountain traffic, roadblocks and weather can extend the day, so allow a buffer before onward travel.</p>
-                </div>
-              </div>
+        <!-- Day 4 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 4</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Khullara &rarr; Kuari Pass (3,875 m) &rarr; Khullara</h3>
             </div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">9 km Round Trip &bull; 6–7 hrs &bull; ~5:30 AM Start</span>
+          </div>
+          <p class="text-sm text-stone-700 leading-relaxed">Early <strong>~5:30 AM</strong> alpine start across Jhandi Dhar and snow ridges to stand atop <strong>Kuari Pass (3,875 m / 12,713 ft)</strong> facing Nanda Devi, Kamet, Trishul, Chaukhamba, and Dronagiri. Descend back to Khullara for a celebratory <strong>overnight tent stay</strong>.</p>
+        </div>
 
-            <div style="background: #fff7ed; border-left: 4px solid #EB5A0D; padding: 14px 18px; margin-top: 20px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #9a3412;">
-              <strong>Important Route Note:</strong> The trek leader may adjust camps, timings or the route, or turn the team back, for weather, trail or health reasons. Reaching Kuari Pass is subject to safe conditions.
+        <!-- Day 5 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 5</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Khullara &rarr; Karchi</h3>
             </div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">6.5–7 km Descent &bull; 4–5 hrs &bull; ~1,104 m Descent</span>
           </div>
+          <p class="text-sm text-stone-700 leading-relaxed">Enjoy a steady ~1,104 m descent back through forest clearings and Akhrotghetta to Karchi village (~2,286 m). Evening rest, warm showers, Garhwali dinner, and <strong>overnight village homestay</strong>.</p>
         </div>
 
-        <!-- DROPDOWN 3: TRAIL PROFILE & ELEVATION -->
-        <div class="main-accordion-item" id="acc-trail-profile">
-          <div class="main-accordion-header" onclick="toggleMainAccordion(this)">
-            <div class="mah-left">
-              <span class="mah-icon">&#128506;&#65039;</span>
-              <div class="mah-text">
-                <h3>Trail Profile, Elevation &amp; Terrain Metrics</h3>
-                <p>Complete statistical breakdown of elevation gain, distance, and gradient</p>
-              </div>
+        <!-- Day 6 -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 6</span>
+              <h3 class="text-base md:text-lg font-bold text-[#1A1A18]">Karchi &rarr; Rishikesh</h3>
             </div>
-            <div class="mah-toggle">&#9662;</div>
+            <span class="text-xs font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full">~275 km Drive &bull; 9–10 hrs</span>
           </div>
-          <div class="main-accordion-body">
-            <div class="profile-card">
-              <div class="profile-stats">
-                <div class="ps-item"><small>Walking Distance</small><strong>21–24 km Foot</strong></div>
-                <div class="ps-item"><small>Base &amp; Homestay</small><strong>2,286 m (Karchi)</strong></div>
-                <div class="ps-item"><small>Peak Summit Pass</small><strong>3,875 m / 12,713 ft</strong></div>
-                <div class="ps-item"><small>Road Journey</small><strong>550 km (Rishikesh Return)</strong></div>
-              </div>
-              <p style="font-size:0.95rem; color:#475569; line-height:1.7;">
-                The Kuari Pass trail combines stone village footpaths, ancient walnut and oak woods, and exposed alpine ridges. The gradient is gradual and balanced with scheduled late-afternoon acclimatization walks on Days 2 and 3 following the principle of climbing higher and sleeping lower.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- DROPDOWN 4: SAFETY & HIGH-ALTITUDE PROTOCOLS -->
-        <div class="main-accordion-item" id="acc-safety-ethics">
-          <div class="main-accordion-header" onclick="toggleMainAccordion(this)">
-            <div class="mah-left">
-              <span class="mah-icon">&#128737;&#65039;</span>
-              <div class="mah-text">
-                <h3>Safety, Altitude Awareness &amp; Evacuation</h3>
-                <p>Medical monitoring, oxygen support, AMS protocols, and evacuation chain</p>
-              </div>
-            </div>
-            <div class="mah-toggle">&#9662;</div>
-          </div>
-          <div class="main-accordion-body">
-            <div style="padding-top:16px;">
-              <ul style="display:flex; flex-direction:column; gap:12px; font-size:0.94rem; color:#475569;">
-                <li><strong style="color:#0f172a;">&#9679; Twice-Daily Vitals Monitoring:</strong> Pulse and blood-oxygen checks are conducted twice daily, alongside baseline health observations before walking stages begin.</li>
-                <li><strong style="color:#0f172a;">&#9679; Strict AMS Protocols:</strong> Do not ascend higher with symptoms of altitude illness. Resting at the same altitude or immediate descent is mandatory when indicated. Water and pain relief are never substitutes for descent.</li>
-                <li><strong style="color:#0f172a;">&#9679; Emergency Evacuation:</strong> Ground evacuation leads directly toward Karchi roadhead, followed by vehicle transfer to the Community Health Centre (CHC) in Joshimath.</li>
-                <li><strong style="color:#0f172a;">&#9679; Mandatory Trek Insurance:</strong> Full coverage for emergency medical treatment and search and rescue is mandatory and included in the package.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================
-       PACKAGE AND LIFE AT CAMP (PAGE 3 OF BROCHURE)
-       ========================================== -->
-  <section class="package-camp section" id="package-camp" style="background: #ffffff; border-top: 1px solid var(--border);">
-    <div class="container">
-      <div class="sh center">
-        <div class="stag">Transparent Package</div>
-        <h2 class="stitle">Package and Life at Camp</h2>
-        <p class="ssub">Complete details of all inclusions, exclusions, mountain stays, and campsite food &amp; water protocols.</p>
-      </div>
-
-      <!-- INCLUSIONS & EXCLUSIONS -->
-      <div class="ie-grid">
-        <!-- INCLUSIONS -->
-        <div class="iec">
-          <div class="iec-h">
-            <span>&#9989;</span>
-            <h3>What the Package Includes</h3>
-          </div>
-          <ul>
-            <li><span class="chk">&#10003;</span> <strong>Transport:</strong> Organized group transport between Rishikesh and Karchi, including the return journey.</li>
-            <li><span class="chk">&#10003;</span> <strong>Accommodation:</strong> Two nights in Karchi homestays on Days 1 and 5; three nights in twin/triple-sharing tents at Akhrotghetta and Khullara on Days 2–4.</li>
-            <li><span class="chk">&#10003;</span> <strong>Meals:</strong> Meals from Day 1 dinner through Day 6 breakfast. The stated package menu is lacto-vegetarian, with tea, soup and hot drinking water at camp.</li>
-            <li><span class="chk">&#10003;</span> <strong>Expedition Team:</strong> A qualified trek leader, local mountain guides, cook, kitchen assistants and support porters.</li>
-            <li><span class="chk">&#10003;</span> <strong>Camping Equipment:</strong> Four-season tents, sleeping bags listed as rated to &minus;10&deg;C, a common dining tent with tables and stools, and dry toilet tents.</li>
-            <li><span class="chk">&#10003;</span> <strong>Safety Equipment:</strong> Medical kits, emergency oxygen, pulse oximeters, blood pressure monitors and evacuation stretchers; routine health monitoring during the trek.</li>
-            <li><span class="chk">&#10003;</span> <strong>Mandatory Trek Insurance:</strong> Covering emergency medical treatment and search and rescue, subject to policy limits and exclusions.</li>
-            <li><span class="chk">&#10003;</span> <strong>Backpack Offloading:</strong> Porter or mule support for the main backpack up to 8 kg, as listed in the package inclusions. Carry your own 15–20 L daypack.</li>
-            <li><span class="chk">&#10003;</span> <strong>Permits:</strong> Forest entry, camping permits and applicable reserve fees for the itinerary. (Foreign-national charges confirmed separately).</li>
-          </ul>
-        </div>
-
-        <!-- EXCLUSIONS -->
-        <div class="iec">
-          <div class="iec-h">
-            <span>&#10060;</span>
-            <h3>What is Excluded</h3>
-          </div>
-          <ul>
-            <li><span class="cross">&#10005;</span> Personal clothing, trekking boots, outer layers and daypacks.</li>
-            <li><span class="cross">&#10005;</span> Tips for guides, camp staff and drivers.</li>
-            <li><span class="cross">&#10005;</span> Bottled mineral water and packaged snacks.</li>
-            <li><span class="cross">&#10005;</span> Additional lodging, meals or transport caused by landslides, roadblocks, severe weather or early exit.</li>
-            <li><span class="cross">&#10005;</span> Travel to and from Rishikesh (must be arranged separately by participants).</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- ACCOMMODATION & BATHROOMS TABLE -->
-      <div style="margin-top: 50px;">
-        <div class="sh">
-          <div class="stag">Stays &amp; Facilities</div>
-          <h3 style="font-size: 1.4rem; font-weight: 800; color: #0f172a;">Accommodation and Bathrooms</h3>
-          <p style="font-size: 0.92rem; color: #64748b; margin-top: 4px;">Expect simple mountain accommodation, shared spaces and no indoor heating at camp. Carry personal toilet paper and sanitizer. Use the designated toilet pits and cover waste as instructed; wipes and sanitary products must be packed out.</p>
-        </div>
-
-        <div class="data-table-wrapper overflow-x-auto">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Location &amp; Altitude</th>
-                <th>Stay Type</th>
-                <th>Sanitary &amp; Camp Facilities</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Karchi &bull; 2,286 m</strong></td>
-                <td><span class="table-badge table-badge-green">Village Homestay</span></td>
-                <td>Indoor running-water bathrooms; bucket hot water available</td>
-              </tr>
-              <tr>
-                <td><strong>Akhrotghetta &bull; 2,870 m</strong></td>
-                <td><span class="table-badge table-badge-blue">Shared 4-Season Dome Tents</span></td>
-                <td>Designated dry-pit toilet tents; basic wilderness facilities</td>
-              </tr>
-              <tr>
-                <td><strong>Khullara &bull; 3,390 m</strong></td>
-                <td><span class="table-badge table-badge-orange">Shared Alpine Tents</span></td>
-                <td>Designated dry-pit toilet tents; exposed, colder high campsite</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- FOOD & DRINKING WATER SPECS -->
-      <div class="spec-cards-grid" style="margin-top: 24px;">
-        <div class="spec-card">
-          <div class="spec-card-icon">&#127858;</div>
-          <h4>Nutritious Mountain Meals</h4>
-          <p>Meals emphasize filling, easily digested food. Breakfast includes porridge, upma or parathas; main meals typically feature rice, dal, roti and seasonal vegetables. Hot tea and evening soup make cold camps comfortable. Share any allergies and dietary needs in advance.</p>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-card-icon">&#128167;</div>
-          <h4>Boiled Mountain Drinking Water</h4>
-          <p>Water is drawn from pristine mountain streams and boiled thoroughly at camp. Fill your containers before walking and drink regularly according to thirst and activity. Carry a 1 L regular bottle plus a 1 L insulated flask for hot water.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================
-       TRAVEL AND PRACTICAL ARRANGEMENTS (PAGE 4 OF BROCHURE)
-       ========================================== -->
-  <section class="travel-logistics section" id="travel-logistics" style="background: #f8fafc; border-top: 1px solid var(--border);">
-    <div class="container">
-      <div class="sh center">
-        <div class="stag">Transit &amp; Planning</div>
-        <h2 class="stitle">Travel and Practical Arrangements</h2>
-        <p class="ssub">Recommended flight, railway, and buffer planning to ensure seamless arrival in Rishikesh before Day 1.</p>
-      </div>
-
-      <div class="spec-cards-grid">
-        <!-- FLIGHTS -->
-        <div class="spec-card">
-          <div class="spec-card-icon">&#9992;&#65039;</div>
-          <h4>Flights from Kochi &amp; Bengaluru</h4>
-          <p>Dehradun’s <strong>Jolly Grant Airport (DED)</strong> is the closest airport (approx. 21 km / 35–45 minutes by taxi to Rishikesh). Delhi is an alternative, followed by road or rail. Compare the full door-to-door journey, including connection times and baggage allowances.</p>
-          <div style="margin-top: 12px; font-size: 0.85rem; color: #475569; border-top: 1px solid #f1f5f9; padding-top: 8px;">
-            <strong>From Kochi:</strong> Compare Kochi–Dehradun (via Delhi) with Kochi–Delhi + ground transport.<br/>
-            <strong>From Bengaluru:</strong> Check direct and 1-stop Bengaluru–Dehradun services via Delhi.
-          </div>
-        </div>
-
-        <!-- ARRIVAL & RETURN BUFFERS -->
-        <div class="spec-card">
-          <div class="spec-card-icon">&#9200;</div>
-          <h4>Arrival and Return Buffers</h4>
-          <p>Reach Rishikesh before the early Day 1 pickup; <strong>arriving the previous day is strongly recommended</strong>. Day 6 is a long 275 km mountain drive with a planned 6–7 pm arrival. Mountain traffic and roadblocks can cause delays, so avoid tight same-evening flight or train connections.</p>
-        </div>
-
-        <!-- DOCUMENTS & PERMITS -->
-        <div class="spec-card">
-          <div class="spec-card-icon">&#128196;</div>
-          <h4>Documents &amp; Permit Preparation</h4>
-          <p>Provide a clear government photo-ID copy (Aadhaar, passport, or voter ID) and carry the original. Submit a <strong>medical fitness certificate</strong> from a registered physician for trekking above 3,500 m and the signed waiver. Foreign nationals must provide passport and valid Indian visa.</p>
-        </div>
-
-        <!-- PHONE & POWER -->
-        <div class="spec-card">
-          <div class="spec-card-icon">&#128246;</div>
-          <h4>Phone Coverage &amp; Charging</h4>
-          <p>Jio and Airtel coverage is generally good along the Rishikesh–Joshimath highway and intermittent in Karchi. <strong>No mobile reception at Akhrotghetta, Khullara or the pass</strong>. Charging is available only at Karchi homestay (Days 1 &amp; 5). Bring a 10,000–20,000 mAh power bank.</p>
-        </div>
-      </div>
-
-      <!-- RAIL OPTIONS TABLE -->
-      <div style="margin-top: 40px;">
-        <div class="sh">
-          <div class="stag">Rail Connectivity</div>
-          <h3 style="font-size: 1.3rem; font-weight: 800; color: #0f172a;">Rail Options from Kerala</h3>
-          <p style="font-size: 0.9rem; color: #64748b;">Route options guidance (Kerala rail journeys take roughly two days or more; check IRCTC for confirmed schedules):</p>
-        </div>
-
-        <div class="data-table-wrapper overflow-x-auto">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Service to Check</th>
-                <th>Connection to the Trek</th>
-                <th>Return Planning</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>TVCN–Yog Nagari Rishikesh Service</strong></td>
-                <td>Direct rail option via Kerala stations; check the Ernakulam boarding stop</td>
-                <td>Check the reverse Rishikesh–Kerala service and its operating day</td>
-              </tr>
-              <tr>
-                <td><strong>Kerala Express</strong></td>
-                <td>Travel to New Delhi, then continue to Rishikesh by train or road</td>
-                <td>Connect from Rishikesh to the southbound service at New Delhi</td>
-              </tr>
-              <tr>
-                <td><strong>Mangala Lakshadweep Express</strong></td>
-                <td>Travel to Hazrat Nizamuddin, then arrange the onward connection</td>
-                <td>Check the southbound service from Hazrat Nizamuddin</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================
-       EQUIPMENT & CLOTHING CHECKLIST (PAGE 5 OF BROCHURE)
-       ========================================== -->
-  <section class="ie-section section" id="inclusions" style="background: #ffffff; border-top: 1px solid var(--border);">
-    <div class="container">
-      <div class="sh center">
-        <div class="stag">Mandatory Gear</div>
-        <h2 class="stitle">Equipment and Clothing Checklist</h2>
-        <p class="ssub">Use quick-drying synthetic or merino layers. Cotton absorbs moisture and dries slowly, making it unsuitable for active cold-weather trekking. Pack clothing in waterproof liners and keep a dry set for camp.</p>
-      </div>
-
-      <!-- OFFICIAL 15-ITEM TABLE -->
-      <div class="data-table-wrapper overflow-x-auto">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Specification or Purpose</th>
-              <th>Quantity</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Main rucksack</strong></td><td>50–60 L with supportive straps and rain cover</td><td>1</td></tr>
-            <tr><td><strong>Daypack</strong></td><td>15–20 L for water, layers, snacks and medicines</td><td>1</td></tr>
-            <tr><td><strong>Trekking boots</strong></td><td>Waterproof; ankle support; deep-grip soles; broken in</td><td>1 pair</td></tr>
-            <tr><td><strong>Camp footwear</strong></td><td>Light sandals or slip-on shoes</td><td>1 pair</td></tr>
-            <tr><td><strong>Trekking socks</strong></td><td>Cushioned synthetic or merino wool</td><td>2–3 pairs</td></tr>
-            <tr><td><strong>Thermal base layers</strong></td><td>Moisture-wicking top and bottoms</td><td>1–2 sets</td></tr>
-            <tr><td><strong>Trekking clothes</strong></td><td>Quick-dry trousers; long-sleeved sun-protective tops</td><td>2 trousers; 2–3 tops</td></tr>
-            <tr><td><strong>Fleece and outer shell</strong></td><td>Warm fleece; hooded waterproof and windproof jacket</td><td>1 each</td></tr>
-            <tr><td><strong>Trekking poles</strong></td><td>Adjustable; practise using them on descents</td><td>1 pair</td></tr>
-            <tr><td><strong>Headwear</strong></td><td>Sun hat and warm fleece/wool beanie</td><td>1 each</td></tr>
-            <tr><td><strong>Sunglasses</strong></td><td>Strong UV protection suitable for snow glare</td><td>1 pair</td></tr>
-            <tr><td><strong>Water containers</strong></td><td>1 L refillable bottle + 1 L insulated flask</td><td>1 each</td></tr>
-            <tr><td><strong>Headlamp</strong></td><td>Around 200+ lumens; spare batteries</td><td>1</td></tr>
-            <tr><td><strong>Skin and hygiene kit</strong></td><td>SPF 50+ sunscreen, moisturizer, lip balm, soap, sanitizer, toilet paper</td><td>Personal kit</td></tr>
-            <tr><td><strong>Personal essentials</strong></td><td>Regular medicines, ID, power bank and personal waste pouch</td><td>As needed</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- INTERACTIVE PACKING CHECKLIST WIDGET -->
-      <div style="margin-top: 40px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
-          <div>
-            <h3 style="font-size:1.3rem; font-weight:800; color:#0f172a;">Interactive Packing Checklist</h3>
-            <p style="font-size:0.9rem; color:#64748b;">Tap any item to check it off as you pack your gear:</p>
-          </div>
-          <span id="clCountBadge" style="background:#EB5A0D; color:#fff; font-size:0.82rem; font-weight:800; padding:6px 14px; border-radius:9999px;">0 / 15 Packed</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Main Rucksack (50–60L)</strong><br/><small style="color:#64748b;">Supportive straps &amp; rain cover</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Daypack (15–20L)</strong><br/><small style="color:#64748b;">Water, layers, snacks &amp; medicines</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Waterproof Trekking Boots</strong><br/><small style="color:#64748b;">Ankle support, deep lugs, broken in</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Camp Footwear</strong><br/><small style="color:#64748b;">Light sandals or slip-on shoes</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Trekking Socks (2–3 Pairs)</strong><br/><small style="color:#64748b;">Cushioned synthetic or merino wool</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Thermal Base Layers (1–2 Sets)</strong><br/><small style="color:#64748b;">Moisture-wicking top and bottoms</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Quick-Dry Trekking Clothes</strong><br/><small style="color:#64748b;">2 trousers &bull; 2–3 sun-protective tops</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Fleece &amp; Waterproof Outer Shell</strong><br/><small style="color:#64748b;">Warm fleece + hooded windproof jacket</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Adjustable Trekking Poles</strong><br/><small style="color:#64748b;">1 pair; practise on descents</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Headwear (Sun Hat &amp; Beanie)</strong><br/><small style="color:#64748b;">Sun protection &amp; warm fleece/wool beanie</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>UV Protection Sunglasses</strong><br/><small style="color:#64748b;">Strong UV protection for snow glare</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Water Bottle + Insulated Flask</strong><br/><small style="color:#64748b;">1 L refillable bottle + 1 L thermal flask</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Headlamp + Spare Batteries</strong><br/><small style="color:#64748b;">200+ lumens for pre-dawn summit push</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Skin &amp; Hygiene Kit</strong><br/><small style="color:#64748b;">SPF 50+ sunscreen, lip balm, sanitizer, TP</small></div>
-          </div>
-          <div class="cl-item" onclick="toggleCheck(this)" style="background:#f8fafc; border:1px solid rgba(15,23,42,0.08); padding:14px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:12px;">
-            <div class="cl-box" style="width:20px; height:20px; border:2px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff;"></div>
-            <div><strong>Personal Essentials &amp; Waste Pouch</strong><br/><small style="color:#64748b;">Medicines, ID, power bank &amp; trash bag</small></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADDITIONAL KIT FOR WINTER DEPARTURES -->
-      <div class="winter-kit-box">
-        <div class="winter-kit-title">
-          <span>&#10052;</span>
-          <h4>Additional Kit for Winter Departures (December–March)</h4>
-        </div>
-        <p style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 14px;">In sub-zero winter conditions, additional specialized gear is required to stay safe and comfortable:</p>
-        
-        <div class="winter-kit-grid">
-          <div class="winter-kit-item">
-            <strong>Substantial Hooded Down Jacket</strong>
-            <p>Rated for sub-zero conditions (650–700 fill-power is a useful starting point; confirm complete jacket suitability with the trek leader).</p>
-          </div>
-          <div class="winter-kit-item">
-            <strong>Boot-Compatible Microspikes &amp; Gaiters</strong>
-            <p>Steel microspikes for packed snow and ice, plus waterproof high gaiters to keep snow out of boots. Follow leader instructions for use.</p>
-          </div>
-          <div class="winter-kit-item">
-            <strong>Insulated Waterproof Gloves &amp; Balaclava</strong>
-            <p>Outer waterproof gloves with fleece or wool liners; windproof balaclava for cheeks, ears, and neck protection.</p>
-          </div>
-          <div class="winter-kit-item">
-            <strong>Camp Warmth &amp; Heat Packs</strong>
-            <p>Two pairs of thick wool socks reserved exclusively for sleeping in tents, dry thermal layers, and optional hand/toe heat packs (pack out used packs).</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==========================================
-       FITNESS, READINESS & RESPONSIBLE TREKKING (PAGES 6 & 7)
-       ========================================== -->
-  <section class="fitness-readiness section" id="fitness-readiness" style="background: #f8fafc; border-top: 1px solid var(--border);">
-    <div class="container">
-      <div class="sh center">
-        <div class="stag">Physical Preparation</div>
-        <h2 class="stitle">Fitness and Readiness Framework</h2>
-        <p class="ssub">Kuari Pass needs no technical climbing experience, but its altitude, uneven ground, cold and long descents demand preparation. Begin about eight weeks ahead.</p>
-      </div>
-
-      <!-- 8-WEEK PREPARATION FRAMEWORK -->
-      <div class="fitness-phases-grid">
-        <!-- WEEKS 1-2 -->
-        <div class="fitness-phase-card">
-          <span class="fitness-phase-tag">Phase 1</span>
-          <h4>Weeks 1–2: Foundation</h4>
-          <div class="fitness-phase-detail">
-            <strong>Endurance Focus:</strong>
-            <p>Build a regular walking/jogging habit 3 days weekly. Indicative target: 5 km in under 38 minutes.</p>
-          </div>
-          <div class="fitness-phase-detail">
-            <strong>Strength &amp; Stability:</strong>
-            <p>Squats 3 &times; 10; lunges 2 &times; 10 per leg; planks 3 &times; 30 seconds.</p>
-          </div>
-        </div>
-
-        <!-- WEEKS 3-4 -->
-        <div class="fitness-phase-card">
-          <span class="fitness-phase-tag">Phase 2</span>
-          <h4>Weeks 3–4: Consistency</h4>
-          <div class="fitness-phase-detail">
-            <strong>Endurance Focus:</strong>
-            <p>Increase consistency toward 4 sessions weekly. Running target: 5 km in 32–34 minutes.</p>
-          </div>
-          <div class="fitness-phase-detail">
-            <strong>Strength &amp; Stability:</strong>
-            <p>Squats 3 &times; 15; step-ups 3 &times; 15 per leg; planks 3 &times; 45 seconds.</p>
-          </div>
-        </div>
-
-        <!-- WEEKS 5-6 -->
-        <div class="fitness-phase-card">
-          <span class="fitness-phase-tag">Phase 3</span>
-          <h4>Weeks 5–6: Stamina</h4>
-          <div class="fitness-phase-detail">
-            <strong>Endurance Focus:</strong>
-            <p>Build endurance with longer sessions and one weekly stair session. Running target: 7 km in 45–48 min.</p>
-          </div>
-          <div class="fitness-phase-detail">
-            <strong>Strength &amp; Stability:</strong>
-            <p>Progress to 4–5 kg pack for suitable exercises; lunges and side planks for stability.</p>
-          </div>
-        </div>
-
-        <!-- WEEKS 7-8 -->
-        <div class="fitness-phase-card">
-          <span class="fitness-phase-tag">Phase 4</span>
-          <h4>Weeks 7–8: Peak Conditioning</h4>
-          <div class="fitness-phase-detail">
-            <strong>Endurance Focus:</strong>
-            <p>Weekly trail walk with gradually increased pack. 10 km target: 60–65 minutes.</p>
-          </div>
-          <div class="fitness-phase-detail">
-            <strong>Strength &amp; Stability:</strong>
-            <p>Step-ups with 6–8 kg pack; calf raises 3 &times; 20; full mobility work.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- READINESS BENCHMARKS & WHO CAN JOIN -->
-      <div class="spec-cards-grid" style="margin-top: 30px;">
-        <div class="spec-card">
-          <div class="spec-card-icon">&#127939;</div>
-          <h4>Readiness Benchmarks</h4>
-          <p>Reference goals include continuous 5 km run in 30–32 mins, 30–40 flights of stairs with 6 kg pack, and 60-second wall-sit &amp; plank. You should be ready to walk for several hours on consecutive days and manage a long 1,104 m descent with a daypack.</p>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-card-icon">&#128101;</div>
-          <h4>Who Can Join?</h4>
-          <p><strong>First Himalayan Trek:</strong> Active beginners can join with preparation; no technical rope work or glacier skills needed.<br/>
-          <strong>Children &amp; Older Adults:</strong> Children from 10–11 yrs need prior hiking fitness. Fit older adults (including 65–68) are welcome after medical screening and approval.</p>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-card-icon">&#127807;</div>
-          <h4>Green Trail Practices</h4>
-          <p><strong>Zero Waste:</strong> Carry a trash pouch; wet wipes and sanitary products must be packed out.<br/>
-          <strong>Water &amp; Wildlife:</strong> Never wash utensils directly in streams. Protect fragile meadows, avoid switchback shortcuts, and respect the village life of Karchi.</p>
+          <p class="text-sm text-stone-700 leading-relaxed">Early breakfast and depart Karchi at <strong>~6:00 AM</strong> along the Alaknanda valley route, reaching Rishikesh by <strong>~6:00–7:00 PM</strong> with lifelong Himalayan memories.</p>
         </div>
       </div>
     </div>
@@ -1080,8 +358,8 @@
     <div class="container">
       <div class="sh center">
         <div class="stag">Visual Experience</div>
-        <h2 class="stitle">Kuari Pass Moments in Pictures</h2>
-        <p class="ssub">Glimpse the snowy wonderland, star-studded camps, and towering Himalayan peaks captured by our expedition photographers.</p>
+        <h2 class="stitle">Kuari Pass Winter Gallery</h2>
+        <p class="ssub">Winter forests, Khullara snow meadows, starry campsites, and the 3,875 m ridge</p>
       </div>
 
       <div class="gallery-tabs">
@@ -1091,61 +369,59 @@
         <button class="gt-btn" onclick="filterGallery('forest', this)">Forests &amp; Bugyals</button>
       </div>
 
-      <div class="gallery-grid">
-        <!-- ITEM 1 -->
+      <div class="gallery-grid" id="galleryGrid">
         <div class="gi" data-cat="peaks" onclick="openLightbox(0)">
-          <img src="images/kuari_hero.jpg" alt="Trekkers on Snowy Kuari Ridge facing Nanda Devi" loading="lazy" />
+          <img src="./images/kuari_hero.jpg" alt="Snowy Kuari Ridge facing Nanda Devi" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Trekkers on Kuari Ridge with Nanda Devi</span>
+            <span class="gi-cap">Trekkers along snowy Kuari ridge facing Nanda Devi</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
 
-        <!-- ITEM 2 -->
         <div class="gi" data-cat="camps" onclick="openLightbox(1)">
-          <img src="images/kuari_camp.jpg" alt="Khullara Alpine Snow Campsite at Dusk" loading="lazy" />
+          <img src="./images/kuari_camp.jpg" alt="Khullara Alpine Snow Campsite" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Khullara High Campsite Under Starry Twilight</span>
+            <span class="gi-cap">Khullara high campsite beneath starlit Himalayan skies</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
 
-        <!-- ITEM 3 -->
         <div class="gi" data-cat="peaks" onclick="openLightbox(2)">
-          <img src="images/kuari_nandadevi.jpg" alt="Golden Hour on Mt. Nanda Devi and Dronagiri" loading="lazy" />
+          <img src="./images/kuari_nandadevi.jpg" alt="Mt. Nanda Devi and Dronagiri" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Golden Hour over Mt. Nanda Devi (7,816 m)</span>
+            <span class="gi-cap">First light across Mt. Nanda Devi (7,816 m)</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
 
-        <!-- ITEM 4 -->
         <div class="gi" data-cat="forest" onclick="openLightbox(3)">
-          <img src="images/kuari_forest.jpg" alt="Oak and Rhododendron Forest Trail" loading="lazy" />
+          <img src="./images/kuari_forest.jpg" alt="Oak and Birch Winter Trail" loading="lazy" />
           <div class="gi-ov">
-                    <!-- ITEM 5 -->
+            <span class="gi-cap">Walnut, oak, and silver birch winter woodland</span>
+            <span class="gi-mag">&#128269;</span>
+          </div>
+        </div>
+
         <div class="gi" data-cat="peaks" onclick="openLightbox(4)">
-          <img src="images/kuari_summit.jpg" alt="Trekkers Celebrating at Kuari Pass 12,713 ft" loading="lazy" />
+          <img src="./images/kuari_summit.jpg" alt="Kuari Pass Summit (3,875 m)" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Summit Joy at Kuari Pass (3,875 m / 12,713 ft)</span>
+            <span class="gi-cap">Kuari Pass summit ridge at 3,875 m / 12,713 ft</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
 
-        <!-- ITEM 6 -->
         <div class="gi" data-cat="forest" onclick="openLightbox(5)">
-          <img src="images/kuari_bugyal.jpg" alt="Endless White Snow of Gorson Bugyal" loading="lazy" />
+          <img src="./images/kuari_bugyal.jpg" alt="Khullara &amp; Gorson Snow Meadows" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Vast Snow Meadows of Gorson Bugyal</span>
+            <span class="gi-cap">Vast snow meadows opening above tree line</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
 
-        <!-- ITEM 7 -->
         <div class="gi" data-cat="camps" onclick="openLightbox(6)">
-          <img src="images/kuari_talilake.jpg" alt="Pristine Waters of Tali Alpine Lake" loading="lazy" />
+          <img src="./images/kuari_talilake.jpg" alt="High Himalayan Trail &amp; Forest Lake" loading="lazy" />
           <div class="gi-ov">
-            <span class="gi-cap">Glacial Waters of Tali Alpine Lake</span>
+            <span class="gi-cap">High alpine route surrounded by winter pines</span>
             <span class="gi-mag">&#128269;</span>
           </div>
         </div>
@@ -1167,175 +443,264 @@
     </div>
   </div>
 
-  <!-- FAQ SECTION -->
+  <!-- INCLUSIONS, EXCLUSIONS & WINTER GEAR CHECKLIST -->
+  <section class="ie-section section" id="inclusions">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">All-Inclusive Himalayan Package</div>
+        <h2 class="stitle">Inclusions &amp; Exclusions</h2>
+        <p class="ssub">&#8377;12,990 per person (Rishikesh to Rishikesh) &bull; Transport, homestays, tents, meals, insurance &amp; offloading covered</p>
+      </div>
+
+      <div class="ie-grid">
+        <div class="ie-col inc">
+          <div class="ie-col-head"><span class="ie-ico-h">&#10003;</span><h3>What's Included</h3></div>
+          <ul class="ie-list">
+            <li><b>Group Transport:</b> Rishikesh &harr; Karchi group transport included.</li>
+            <li><b>Accommodation:</b> 2 nights Karchi village homestays + 3 nights alpine tents (Akhrotghetta &amp; Khullara).</li>
+            <li><b>All Meals &amp; Hydration:</b> Day 1 dinner to Day 6 breakfast (lacto-vegetarian), evening tea/soup &amp; boiled/hot drinking water.</li>
+            <li><b>Permits &amp; Support Team:</b> Forest permits/entry fees, certified BOOTpaths Trek Leader, local mountain guides &amp; cook/kitchen team.</li>
+            <li><b>Expedition Equipment:</b> 4-season insulated tents, high-altitude sleeping bags, dining &amp; toilet tents.</li>
+            <li><b>Safety &amp; Offloading:</b> Mandatory trek insurance (medical &amp; SAR), backpack offloading, pulse-oximeter checks, first-aid &amp; oxygen cylinder.</li>
+          </ul>
+        </div>
+
+        <div class="ie-col exc">
+          <div class="ie-col-head"><span class="ie-ico-h">&#10005;</span><h3>What's Excluded</h3></div>
+          <ul class="ie-list">
+            <li><b>Travel to Rishikesh:</b> Flights, trains, or buses to and from Rishikesh pickup point.</li>
+            <li><b>Personal Gear:</b> Personal winter clothing, waterproof boots, sunglasses, or trekking poles.</li>
+            <li><b>Staff Gratuities:</b> Optional tips for local mountain guides, kitchen crew, or porters.</li>
+            <li><b>Extra Snacks:</b> Packaged trail snacks, energy drinks, or bottled water en route.</li>
+            <li><b>Personal &amp; Unforeseen Costs:</b> Personal expenses and costs arising from severe weather or roadblock delays.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WINTER THINGS TO CARRY CHECKLIST -->
+      <div class="gear-section" style="margin-top: 56px;">
+        <div class="sh center" style="margin-bottom: 26px;">
+          <div class="stag">Winter Readiness</div>
+          <h3 class="text-2xl font-extrabold text-[#1A1A18]">Winter Things-to-Carry Checklist</h3>
+          <p class="ssub">Tap any item below to check off your winter mountain gear</p>
+          <div class="cl-badge" id="clCountBadge" style="display: inline-block; margin-top: 10px; background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; padding: 6px 16px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;">
+            0 / 12 Packed
+          </div>
+        </div>
+
+        <div class="checklist-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px; shrink: 0;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Waterproof Trekking Boots &amp; Socks</strong><small class="text-[11px] text-stone-500">High-ankle grip boots + 3–4 woollen socks</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Sub-Zero Down / Padded Jacket</strong><small class="text-[11px] text-stone-500">Rated for &minus;10&deg;C camp evenings &amp; dawn summit</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Thermal Base &amp; Fleece Mid-Layers</strong><small class="text-[11px] text-stone-500">Moisture-wicking thermals (top/bottom) + warm fleece</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Windproof / Waterproof Outer Shell</strong><small class="text-[11px] text-stone-500">Breathable rain/snow shell jacket &amp; quick-dry pants</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Winter Gloves, Woolen Cap &amp; Neck Gaiter</strong><small class="text-[11px] text-stone-500">Waterproof insulated gloves + balaclava for ridge wind</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">UV-400 Sunglasses &amp; SPF 50+ Sunscreen</strong><small class="text-[11px] text-stone-500">Snow-glare eye protection &amp; lip balm</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Main Backpack (40–50L) + Daypack (15–20L)</strong><small class="text-[11px] text-stone-500">Main bag offloaded; carry water &amp; layers in daypack</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">2 &times; 1L Water Bottles (1 Insulated Thermos)</strong><small class="text-[11px] text-stone-500">Boiled hot water provided morning &amp; camp evenings</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Headlamp + Spare Batteries</strong><small class="text-[11px] text-stone-500">Essential for 5:30 AM summit departure &amp; tents</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Microspikes / Crampons &amp; Gaiters (Winter)</strong><small class="text-[11px] text-stone-500">Traction for icy summit trails (Dec–Mar)</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Personal First-Aid, Toiletries &amp; Trash Pouch</strong><small class="text-[11px] text-stone-500">Personal meds, blister tape, tissues &amp; dry bags</small></div>
+          </div>
+          <div class="cl-item" onclick="toggleCheck(this)" style="background: #fff; border: 1px solid #E7E7E4; padding: 14px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;">
+            <div class="cl-box" style="width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px;"></div>
+            <div><strong class="text-xs font-bold text-[#1A1A18] block">Original Govt Photo ID + Medical Certificate</strong><small class="text-[11px] text-stone-500">Mandatory forest permit &amp; high-altitude clearance</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION (All 11 FAQs wired cleanly to policy-inject.js universal accordion) -->
   <section class="faq section" id="faq">
     <div class="container">
       <div class="sh center">
         <div class="stag">Got Questions?</div>
         <h2 class="stitle">Frequently Asked Questions</h2>
-        <p class="ssub">Everything you need to know about the Kuari Pass Himalayan Expedition with Bootpaths</p>
+        <p class="ssub">Everything you need to know about the Kuari Pass Winter Trek</p>
       </div>
 
       <div class="faq-list">
         <div class="faq-item open">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="true">
-            <h3>Why is Kuari Pass celebrated as India's premier beginner-friendly Himalayan trek?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="true">
+            <h3>1. Is the Kuari Pass Winter Trek suitable for beginners?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>Kuari Pass strikes the perfect balance between accessibility and jaw-dropping Himalayan grandeur. Associated with Lord Curzon’s 1905 journey, the route starts at Karchi (2,286 m) and climbs gradually through walnut and oak woods to Khullara’s open meadows and the 3,875 m (12,713 ft) pass. Trekkers enjoy front-row, unobstructed 360-degree views of colossal 7,000 m giants like Mt. Nanda Devi (7,816 m), Kamet, and Dronagiri without requiring technical mountaineering skills.</p>
+            <p>Yes—Kuari Pass is rated Easy to Moderate and requires no technical mountaineering or rope skills. Active first-time trekkers who prepare ahead with regular cardio and strength training can complete the route comfortably, though winter snow can make summit day slightly more demanding.</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>Is transport between Rishikesh and Karchi included in the package?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>2. What is the probability of seeing snow during the trek?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p><strong>Yes, organized group transport is fully included</strong> between Rishikesh and Karchi on Day 1, as well as the return journey from Karchi back to Rishikesh on Day 6 (totaling approx. 550 km of scenic mountain driving along the sacred Alaknanda corridor).</p>
+            <p>During the core winter window (December through March), trails from Akhrotghetta and Khullara up to Kuari Pass regularly receive crisp snow cover. Early autumn (October–November) offers golden-clear mountain skies with occasional early flurries; snow depth always depends on seasonal weather.</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>What is the accommodation and bathroom setup during the trek?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>3. What is the maximum altitude reached on Kuari Pass?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>On Days 1 and 5, participants stay in authentic village homestays in Karchi (2,286 m) with indoor running-water bathrooms and bucket hot water. On Days 2, 3, and 4, we camp in shared four-season dome/alpine tents at Akhrotghetta (2,870 m) and Khullara (3,390 m) with designated dry-pit toilet tents and eco-friendly waste coverage practices.</p>
+            <p>The Kuari Pass summit ridge reaches <strong>3,875 m (12,713 ft)</strong>, starting from Karchi village at ~2,286 m and camping overnight at Akhrotghetta (2,870 m) and Khullara (3,390 m).</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>Is backpack offloading provided or included?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>4. What is the total trekking distance on foot?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>Yes! Porter or mule support for your main backpack (up to 8 kg) is included as listed in the package inclusions. Participants only need to carry a lightweight 15–20 L daypack containing their drinking water, extra fleece/shell layer, headlamp, snacks, and personal medicines during the day.</p>
+            <p>The total trekking distance on foot is approximately <strong>21–24 km</strong> split thoughtfully over four hiking days: 4 km (Day 2), 2.5–3 km (Day 3), 9 km summit loop (Day 4), and 6.5–7 km descent back to Karchi (Day 5).</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>When is the best season and what are the indicative temperatures?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>5. Which Himalayan peaks are visible from the trail?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>The trek has three distinct seasonal windows:
-              <br/><strong>&bull; Spring (April–May):</strong> 12–18&deg;C day / 0–5&deg;C night. Rhododendrons in full bloom, with lingering snow higher up towards the pass.
-              <br/><strong>&bull; Autumn (October–November):</strong> 8–15&deg;C day / &minus;6 to &minus;2&deg;C night. Drier trails, crisp air, and crystal-clear mountain visibility.
-              <br/><strong>&bull; Winter (December–March):</strong> 0–8&deg;C day / &minus;15 to &minus;5&deg;C night. Pure snow and ice; winter layers, down jackets, and traction microspikes/gaiters required.</p>
+            <p>On clear days, Kuari Pass opens extraordinary views of <strong>Nanda Devi (7,816 m), Kamet (7,756 m), Chaukhamba (7,138 m), Trishul (7,120 m), Dronagiri / Dunagiri (7,066 m), Hathi Parvat (6,727 m), Neelkanth (6,596 m), and Ghoda Parvat (6,540 m)</strong>.</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>How do we handle Acute Mountain Sickness (AMS) and health emergencies?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>6. What type of accommodation is arranged at Karchi and the high camps?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>The itinerary incorporates gradual ascent stages and mandatory late-afternoon acclimatization walks on Days 2 and 3 (climbing higher, sleeping lower). The team conducts twice-daily pulse and blood-oxygen checks. If symptoms of altitude illness develop, immediate descent protocol is followed toward the Karchi roadhead and vehicle transfer to the Community Health Centre (CHC) in Joshimath. Mandatory trek insurance covering emergency medical treatment and search &amp; rescue is included.</p>
+            <p>You stay 2 nights in welcoming local village homestays in Karchi (Days 1 &amp; 5) with basic bathroom facilities, and 3 nights in sturdy 4-season alpine tents at Akhrotghetta and Khullara with insulated sleeping bags, dining tent, and bio-pit toilet tents.</p>
           </div>
         </div>
 
         <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)" role="button" tabindex="0" aria-expanded="false">
-            <h3>What documents and fitness preparations are required?</h3>
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>7. What kind of meals are served on the expedition?</h3>
             <span class="faq-arrow">&#43;</span>
           </div>
           <div class="faq-a">
-            <p>Participants must provide a government photo-ID (Aadhaar, passport, or voter ID), a signed waiver/disclaimer, and a medical fitness certificate from a registered physician for trekking above 3,500 m. We recommend following our 8-week physical preparation framework building up to a continuous 5 km run in 30–34 minutes.</p>
+            <p>Nutritious, freshly cooked lacto-vegetarian Himalayan meals (from Day 1 dinner through Day 6 breakfast) are prepared by our experienced kitchen crew—along with evening hot tea, soup, and boiled hot drinking water for hydration.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>8. How physically demanding is the summit push and descent?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Summit day (Day 4) starts around 5:30 AM and covers 9 km round trip over 6–7 hours in cold high-altitude air, while Day 5 involves a ~1,104 m descent back to Karchi. Building up to a comfortable 5 km jog in ~30–34 minutes and stair/squat endurance beforehand makes both days thoroughly enjoyable.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>9. How are altitude sickness (AMS) and emergencies managed?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Our gradual daily altitude profile, acclimatization hikes, and twice-daily pulse-oximeter screenings help catch symptoms early. Trek leaders carry medical oxygen and first-aid kits, and mandatory trek insurance (covering emergency medical treatment &amp; SAR) is included with every registration.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>10. Is backpack offloading included in ₹12,990?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Yes—backpack offloading is included in the package fee, allowing you to hike light with just your 15–20L daypack containing water bottles, warm shell/gloves, sunglasses, headlamp, and snacks.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>11. Is mobile network available on the Kuari Pass route?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Intermittent signal (primarily Jio/Airtel/BSNL) may appear near Joshimath, Karchi, or high open ridges, while camps at Akhrotghetta and Khullara usually have little to no network. Carry a cold-safe power bank for your phone/headlamp and inform family before leaving Rishikesh.</p>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- BOOKING SECTION -->
+  <!-- BOOKING SUMMARY CTA BAND -->
   <section class="booking section" id="booking">
     <div class="bk-bg">
-      <img src="images/kuari_hero.jpg" alt="Kuari Pass Himalayan Trek Booking" class="bk-bgi"/>
+      <img src="./images/kuari_hero.jpg" alt="Kuari Pass Winter Trek" class="bk-bgi" />
       <div class="bk-ov"></div>
     </div>
-
     <div class="container">
       <div class="bk-layout">
         <div class="bk-info">
-          <div class="stag light">Reserve Your Slot</div>
-          <h2 class="stitle light">Begin Your Himalayan Journey</h2>
-          <p class="bk-desc">Experience Lord Curzon’s legendary 1905 trail with certified mountain leaders, comprehensive medical monitoring, inclusive Rishikesh transport, and warm Garhwali homestay hospitality.</p>
-          
-          <!-- SINGLE ALL-INCLUSIVE PACKAGE CARD -->
+          <div class="stag light">Reserve Your Himalayan Seat</div>
+          <h2 class="stitle light">Walk Lord Curzon's Winter Trail</h2>
+          <p class="bk-desc">6 Days / 5 Nights from Rishikesh to Karchi, Akhrotghetta, Khullara, and the 3,875 m Kuari Pass ridge—with homestays, 4-season tents, Rishikesh&harr;Karchi transport, offloading, and SAR/medical trek insurance included.</p>
+
           <div class="single-pkg-card">
             <span class="spc-badge">ALL-INCLUSIVE HIMALAYAN EXPEDITION</span>
-            
             <div class="spc-price-row">
               <div class="spc-price">
                 <span class="spc-curr">&#8377;</span>
-                <span class="spc-amt">9,850</span>
-                <span class="spc-per">/ Person (Rishikesh to Rishikesh)</span>
+                <span class="spc-amt">12,990</span>
+                <span class="spc-per">/ person (Rishikesh to Rishikesh)</span>
               </div>
-              <span class="spc-duration">6 Days &bull; 5 Nights &bull; Karchi &bull; Khullara &bull; 3,875 m Pass</span>
+              <span class="spc-duration">6 Days / 5 Nights &bull; 3,875 m Pass &bull; Offloading Included</span>
             </div>
-            
+
             <div class="spc-features-grid">
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Rishikesh–Karchi Return Group Transport Included</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> 2 Nights Karchi Homestay + 3 Nights Alpine Tents</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Main Backpack Offloading up to 8 kg Included</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Mandatory Trek Medical &amp; Rescue Insurance Included</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> All Lacto-Vegetarian Meals &amp; Boiled Mountain Water</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> 4-Season Tents &amp; &minus;10&deg;C Down Sleeping Bags</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Uttarakhand Forest Entry, Camping &amp; Reserve Permits</div>
-              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Certified Mountain Guides &amp; Twice-Daily Health Checks</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Rishikesh &harr; Karchi Group Transport</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> 2N Karchi Homestays + 3N Alpine Tents</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Backpack Offloading Included</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Day 1 Dinner to Day 6 Breakfast</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> 4-Season Tents, Sleeping Bags &amp; Dining Tent</div>
+              <div class="spc-feat-item"><span class="spc-chk">&#10003;</span> Trek Insurance (Medical &amp; SAR) Included</div>
             </div>
-            
+
             <div class="spc-cta-row">
-              <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20book%20the%20Kuari%20Pass%20Himalayan%20Trek." target="_blank" rel="noopener" class="btn-p btn-spc">Book at &#8377;9,850</a>
-              <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Himalayan%20Trek." target="_blank" rel="noopener" class="btn-wa">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-                WhatsApp Expedition Desk
-              </a>
-              <a href="tel:+918848998470" class="btn-g" style="color:#0f172a; border-color:#cbd5e1; background:#f8fafc;">
-                Call: +91 8848998470
-              </a>
-            </div>
-
-            <!-- DEDICATED COORDINATORS ROW -->
-            <div style="margin-top:28px; padding-top:20px; border-top:1px solid #e2e8f0;">
-              <p style="font-size:0.85rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px;">Contact Our Trek Coordinators Directly:</p>
-              <div class="coordinators-grid">
-                <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20inquire%20about%20the%20Kuari%20Pass%20Trek." target="_blank" rel="noopener" class="coord-btn">
-                  <div class="coord-icon">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-                  </div>
-                  <div class="coord-info">
-                    <strong>+91 8848998470</strong>
-                    <span>Senior Expeditions Coordinator</span>
-                  </div>
-                </a>
-
-                <a href="https://wa.me/919895452187?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20inquire%20about%20the%20Kuari%20Pass%20Trek." target="_blank" rel="noopener" class="coord-btn">
-                  <div class="coord-icon">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-                  </div>
-                  <div class="coord-info">
-                    <strong>+91 9895452187</strong>
-                    <span>Logistics &amp; Transport</span>
-                  </div>
-                </a>
-
-                <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20inquire%20about%20the%20Kuari%20Pass%20Trek." target="_blank" rel="noopener" class="coord-btn">
-                  <div class="coord-icon">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-                  </div>
-                  <div class="coord-info">
-                    <strong>+91 9446102200</strong>
-                    <span>Guest Assistance Desk</span>
-                  </div>
-                </a>
-              </div>
+              <a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="btn-p btn-spc">Book Now at &#8377;12,990</a>
+              <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Winter%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa">WhatsApp Us</a>
             </div>
           </div>
         </div>
@@ -1343,152 +708,82 @@
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- FOOTER (Standard 4-Column BOOTpaths Footer with YouTube, Instagram, Facebook & green WhatsApp pill) -->
   <footer class="bg-[#0b0f17] text-stone-300 border-t border-white/10 pt-16 pb-24 px-6 sm:px-10" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom));">
-  <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-    <!-- Column 1: Brand & Social Pills (YouTube, Instagram, Facebook) -->
-    <div class="space-y-5">
-      <div class="flex items-center gap-3">
-        <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
-        <span class="text-xl font-extrabold tracking-tight text-white">
-          BOOT<span class="text-orange-500">paths</span>
-        </span>
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
+          <span class="text-xl font-extrabold tracking-tight text-white">BOOT<span class="text-orange-500">paths</span></span>
+        </div>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
+        </p>
+        <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="https://www.youtube.com/@BOOTpaths2025" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on YouTube" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Instagram" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Facebook" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks." target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on WhatsApp" style="background: #16a34a; color: #ffffff;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
       </div>
-      <p class="text-sm text-stone-400 leading-relaxed">
-        Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
-      </p>
-      <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
-        <a
-          href="https://www.youtube.com/@BOOTpaths2025"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on YouTube"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-          <span>YouTube</span>
-        </a>
-        <a
-          href="https://www.instagram.com/bootpaths/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on Instagram"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          <span>Instagram</span>
-        </a>
-        <a
-          href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on Facebook"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-          <span>Facebook</span>
-        </a>
-        <a
-          href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks."
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="BOOTpaths on WhatsApp"
-          style="background: #16a34a; color: #ffffff;"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all"
-        >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-          <span>WhatsApp</span>
-        </a>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">NAVIGATION</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
+          <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Detailed Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Photo Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
+          <li><a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="/?trek=ebc-trek" target="_top" class="hover:text-orange-400 transition-colors">Everest Base Camp</a></li>
+          <li><a href="/?trek=annapurna-base-camp" target="_top" class="hover:text-orange-400 transition-colors">Annapurna Base Camp</a></li>
+          <li><a href="/?trek=sandhakphu-phalut" target="_top" class="hover:text-orange-400 transition-colors">Sandakphu Phalut Trek</a></li>
+          <li><a href="/?trek=meesapulimala" target="_top" class="hover:text-orange-400 transition-colors">Meesapulimala Summit Trek</a></li>
+          <li><a href="/?trek=Banasura" target="_top" class="hover:text-orange-400 transition-colors">Banasura Hill Trek</a></li>
+          <li><a href="/?trek=silent-valley" target="_top" class="hover:text-orange-400 transition-colors">Silent Valley Forest Trek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">CONTACT <span class="text-orange-500">BOOTPATHS</span></h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">&#9993;&#65039; bootpaths@gmail.com</a></li>
+          <li><a href="tel:+919446102200" class="hover:text-white transition-colors">&#128241; +91 9446102200</a></li>
+          <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 8848998470</a></li>
+          <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9895452187</a></li>
+          <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9446102200</a></li>
+          <li class="text-stone-400 pt-1">&#128338; Mon–Sat: 8:00 AM – 8:00 PM IST</li>
+        </ul>
       </div>
     </div>
 
-    <!-- Column 2: Navigation -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">NAVIGATION</h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
-        <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
-        <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Detailed Itinerary</a></li>
-        <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Photo Gallery</a></li>
-        <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
-        <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
-        <li><a href="#book" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
-      </ul>
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>&copy; 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
+      <p class="text-stone-400">Zero-Plastic Sanctuary &bull; Respect Wilderness &bull; Leave No Trace</p>
     </div>
+  </footer>
 
-    <!-- Column 3: Other Treks (Cross-Trek Deep Links) -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="/?trek=Brahmagiri" target="_top" class="hover:text-orange-400 transition-colors">Brahmagiri Peak Trek</a></li>
-        <li><a href="/?trek=chokkramudi" target="_top" class="hover:text-orange-400 transition-colors">Chokramudi Peak Trek</a></li>
-        <li><a href="/?trek=Meeshapulimala" target="_top" class="hover:text-orange-400 transition-colors">Meesapulimala Trek</a></li>
-        <li><a href="/?trek=ebc-trek" target="_top" class="hover:text-orange-400 transition-colors">Everest Base Camp</a></li>
-        <li><a href="/?trek=annapurna-base-camp" target="_top" class="hover:text-orange-400 transition-colors">Annapurna Base Camp</a></li>
-        <li><a href="/?trek=kumaraparvatha" target="_top" class="hover:text-orange-400 transition-colors">Kumaraparvatha Trek</a></li>
-      </ul>
-    </div>
-
-    <!-- Column 4: Contact BOOTpaths -->
-    <div>
-      <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">
-        CONTACT <span class="text-orange-500">BOOTPATHS</span>
-      </h4>
-      <ul class="space-y-2.5 text-sm text-stone-400">
-        <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">✉️ bootpaths@gmail.com</a></li>
-        <li><a href="tel:+919446102200" class="hover:text-white transition-colors">📱 +91 9446102200</a></li>
-        <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 9446102200</a></li>
-        <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 9895452187</a></li>
-        <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">💬 WhatsApp: 8848998470</a></li>
-        <li class="text-stone-400 pt-1">🕒 Mon–Sat: 8:00 AM – 8:00 PM IST</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Bottom Copyright & Eco-Stewardship Strip -->
-  <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
-    <p>© 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
-    <p class="text-stone-400">Zero-Plastic Sanctuary • Respect Wilderness • Leave No Trace</p>
-  </div>
-</footer>
-
-  <!-- FLOATING WHATSAPP / CALLBACK BUTTON -->
-  <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Himalayan%20Trek." target="_blank" rel="noopener" class="floating-callback" title="Request a Callback on WhatsApp" style="bottom: calc(1rem + env(safe-area-inset-bottom));">
-    <div class="floating-pulse"></div>
-    <div class="floating-inner">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.771zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
-      <span class="floating-label">Request Callback</span>
-    </div>
-  </a>
-
-  <!-- SCRIPTS -->
   <script src="script.js"></script>
-<script>
-    // Close preview modal if clicked inside iframe
-    (function() {
-      function handleBackLinks() {
-        var links = document.querySelectorAll('a');
-        for (var i = 0; i < links.length; i++) {
-          var link = links[i];
-          if (link.textContent && link.textContent.indexOf('Back') !== -1) {
-            link.addEventListener('click', function(e) {
-              if (window.self !== window.top) {
-                e.preventDefault();
-                e.stopPropagation();
-                window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*');
-              }
-            });
-          }
-        }
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', handleBackLinks);
-      } else {
-        handleBackLinks();
-      }
-    })();
-  </script>
-  
   <script src="/treks/policy-inject.js" defer></script>
 </body>
 </html>
