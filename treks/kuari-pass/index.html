@@ -86,69 +86,83 @@
     </div>
   </nav>
 
-  <!-- HERO (2-Column Hero & Stats Grid) -->
-  <section class="hero relative flex items-center justify-center min-h-[88vh] pt-28 pb-16 px-4 sm:px-6" id="hero">
+  <!-- HERO -->
+  <section class="hero relative flex flex-col items-center justify-center min-h-[92vh] text-center pt-28 pb-16 px-4" id="hero">
     <div class="hero-bg absolute inset-0 overflow-hidden z-0">
       <img src="./images/kuari_hero.jpg" alt="Kuari Pass Winter Trek facing Mt. Nanda Devi" class="hero-bg-img w-full h-full object-cover" />
-      <div class="hero-overlay absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/45"></div>
+      <div class="hero-overlay absolute inset-0 bg-black/50"></div>
     </div>
 
-    <div class="hero-content relative z-10 max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center text-left">
-      <!-- Left Column: Badge, Title, Tagline, CTAs -->
-      <div class="lg:col-span-7 flex flex-col items-start">
-        <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-flex items-center">
-          <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>CHAMOLI, UTTARAKHAND &bull; LORD CURZON'S 1905 TRAIL
-        </div>
+    <div class="hero-content relative z-10 max-w-5xl mx-auto flex flex-col items-center w-full">
+      <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-block">
+        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>CHAMOLI, UTTARAKHAND &bull; LORD CURZON'S 1905 TRAIL
+      </div>
 
-        <h1 class="hero-title font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans']">
-          Kuari Pass Winter Trek
-        </h1>
+      <h1 class="hero-title font-extrabold text-4xl md:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans'] text-center">
+        Kuari Pass Winter Trek
+      </h1>
 
-        <p class="hero-sub text-base md:text-lg text-white/90 max-w-xl leading-relaxed font-normal mb-7 font-['Open_Sans']">
-          Walk through winter forests, snow-dusted meadows and magnificent Himalayan ridges.
-        </p>
+      <p class="hero-sub text-sm md:text-base text-white/90 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-8 font-['Open_Sans']">
+        Walk through winter forests, snow-dusted meadows and magnificent Himalayan ridges.
+      </p>
 
-        <div class="hero-btns flex flex-wrap items-center gap-3.5">
-          <a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">Book This Trek</a>
-          <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Winter%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
-            Request a Callback
-          </a>
-          <a href="#itinerary" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">View Itinerary</a>
+      <!-- 4-Column Horizontal Glassmorphic Stat Strip (2x2 on mobile < 768px) -->
+      <div class="max-w-5xl mx-auto my-6 px-2 sm:px-4 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/65 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">TREK DISTANCE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">~21–24 km</p>
+              <p class="text-[10px] text-orange-300 font-semibold">3,875 m / 12,713 ft Peak</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DURATION &amp; STAY</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">6 Days / 5 Nights</p>
+              <p class="text-[10px] text-stone-300">2N Homestay &bull; 3N Tents</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DIFFICULTY &amp; SEASON</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Easy to Moderate</p>
+              <p class="text-[10px] text-orange-300 font-medium">Oct to Mar (Seasonal Snow)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">BASE &amp; FEE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Karchi &bull; &#8377;12,990</p>
+              <p class="text-[10px] text-stone-300">Ex Rishikesh &bull; Offloading Incl.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Right Column: Glassmorphism Stats Grid -->
-      <div class="lg:col-span-5 w-full">
-        <div class="bg-stone-900/70 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">HIGHEST ALTITUDE</p>
-              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">3,875 m / 12,713 ft</p>
-              <p class="text-[11px] text-stone-300">Base: Karchi (~2,286 m)</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DURATION &amp; FEE</p>
-              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">6 Days / 5 Nights</p>
-              <p class="text-[11px] text-stone-300">&#8377;12,990 per person</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DISTANCE ON FOOT</p>
-              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">~21–24 km</p>
-              <p class="text-[11px] text-stone-300">Rishikesh &ndash; Rishikesh</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <p class="text-[10px] font-bold tracking-wider uppercase text-orange-300">DIFFICULTY</p>
-              <p class="text-base sm:text-lg font-extrabold text-white mt-0.5">Easy to Moderate</p>
-              <p class="text-[11px] text-stone-300">Seasonal snow Oct&ndash;Mar</p>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-stone-200">
-            <div><strong class="text-orange-300">Stay:</strong> 2N homestays + 3N tents</div>
-            <div><strong class="text-orange-300">Offloading:</strong> Backpack offloading included</div>
-            <div class="sm:col-span-2"><strong class="text-orange-300">Transport:</strong> Group transport between Rishikesh &amp; Karchi included</div>
-          </div>
-        </div>
+      <!-- 3 CTA Buttons in Single Horizontal Row -->
+      <div class="hero-btns flex flex-wrap items-center justify-center gap-4 mt-2 mb-6">
+        <a href="/?book=kuari-pass" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekSlug: 'kuari-pass' }, '*'); }" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">BOOK THIS TREK</a>
+        <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Kuari%20Pass%20Winter%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+          REQUEST A CALLBACK
+        </a>
+        <a href="#itinerary" onclick="event.preventDefault(); document.getElementById('itinerary')?.scrollIntoView({ behavior: 'smooth' });" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">VIEW ITINERARY</a>
       </div>
     </div>
   </section>
