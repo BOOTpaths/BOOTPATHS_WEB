@@ -655,7 +655,51 @@
         "Dec 06-12, 2026"
       ],
       "detailsUrl": "/treks/sandhakphu-phalut/index.html"
-    }
+    },
+    "test-sandbox-trek": (function () {
+      var fmt = function (offset) {
+        var d = new Date();
+        d.setDate(d.getDate() + offset);
+        return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      };
+      return {
+        "id": "test-sandbox-trek",
+        "title": "[TEST] Sandbox Booking Simulator",
+        "price": 10,
+        "originalPrice": 100,
+        "slots": 5,
+        "badge": "SANDBOX QA",
+        "batchDates": [
+          { "date": fmt(10), "slots": 5, "price": 10, "originalPrice": 100 },
+          { "date": fmt(20), "slots": 0, "price": 4200, "originalPrice": 4800 },
+          { "date": fmt(40), "slots": 10, "price": 4500, "originalPrice": 5000 },
+          { "date": fmt(150), "slots": 10, "price": 60000, "originalPrice": 65000 }
+        ],
+        "detailsUrl": "/treks/test-sandbox/index.html"
+      };
+    })(),
+    "test-sandbox": (function () {
+      var fmt = function (offset) {
+        var d = new Date();
+        d.setDate(d.getDate() + offset);
+        return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      };
+      return {
+        "id": "test-sandbox-trek",
+        "title": "[TEST] Sandbox Booking Simulator",
+        "price": 10,
+        "originalPrice": 100,
+        "slots": 5,
+        "badge": "SANDBOX QA",
+        "batchDates": [
+          { "date": fmt(10), "slots": 5, "price": 10, "originalPrice": 100 },
+          { "date": fmt(20), "slots": 0, "price": 4200, "originalPrice": 4800 },
+          { "date": fmt(40), "slots": 10, "price": 4500, "originalPrice": 5000 },
+          { "date": fmt(150), "slots": 10, "price": 60000, "originalPrice": 65000 }
+        ],
+        "detailsUrl": "/treks/test-sandbox/index.html"
+      };
+    })()
   };
 
   function injectMinimalBatchStyles() {
@@ -1060,7 +1104,12 @@
       const match = path.match(/\/treks\/([^\/]+)/i);
       if (!match) return;
       const rawSlug = match[1].toLowerCase().trim();
-      const aliasMap = { meesapulimala: 'meeshapulimala', silentvalley: 'silent-valley' };
+      const aliasMap = {
+        meesapulimala: 'meeshapulimala',
+        silentvalley: 'silent-valley',
+        'test-sandbox': 'test-sandbox-trek',
+        testsandbox: 'test-sandbox-trek'
+      };
       const effectiveSlug = aliasMap[rawSlug] || rawSlug;
       const normSlug = effectiveSlug.replace(/[^a-z0-9]/g, '');
       if (!normSlug) return;
@@ -1069,6 +1118,26 @@
       let matchingBatches = [];
       let matchedDoc = null;
       const urlSearchParams = new URLSearchParams(window.location.search || '');
+      const isAdminPreviewMode =
+        urlSearchParams.get('isAdminPreview') === 'true' ||
+        urlSearchParams.get('adminPreview') === '1';
+      let hasAdminStorage = false;
+      try {
+        hasAdminStorage = Boolean(
+          sessionStorage.getItem('isAdmin') === 'true' ||
+          sessionStorage.getItem('isDevOps') === 'true' ||
+          sessionStorage.getItem('dev_bypass') === 'true' ||
+          localStorage.getItem('bootpaths_admin_active') === 'true' ||
+          localStorage.getItem('isAdmin') === 'true'
+        );
+      } catch (e) {}
+
+      // Protect internal sandbox route from direct public visits
+      if ((rawSlug === 'test-sandbox' || rawSlug === 'test-sandbox-trek' || normSlug === 'testsandboxtrek') && !isAdminPreviewMode && !hasAdminStorage) {
+        window.location.replace('/');
+        return;
+      }
+
       let isPreviewOnlyMode = urlSearchParams.get('previewOnly') === '1' || urlSearchParams.get('hidden') === '1';
 
       // 1. Fetch live package documents from Firestore REST API with field mask
@@ -1077,8 +1146,8 @@
         const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
         const maskFields = [
           'title', 'batchDates', 'dates', 'date', 'price', 'originalPrice',
-          'slotsLeft', 'availableSlots', 'slots', 'tag', 'badge',
-          'subWebsiteUrl', 'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'status', 'available', 'isAvailable', 'galleryImages', 'galleryPhotos', 'galleryCount'
+          'slotsLeft', 'availableSlots', 'slots', 'tag', 'badge', 'category', 'emiCategory',
+          'subWebsiteUrl', 'detailsUrl', 'detailsLink', 'slug', 'isVisible', 'isHidden', 'isArchived', 'published', 'isTestOnly', 'status', 'available', 'isAvailable', 'galleryImages', 'galleryPhotos', 'galleryCount'
         ];
         const maskQuery = maskFields.map(f => 'mask.fieldPaths=' + encodeURIComponent(f)).join('&');
         const endpoint = 'https://firestore.googleapis.com/v1/projects/bootpaths-4b877/databases/(default)/documents/packages?pageSize=100&' + maskQuery + '&key=AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
@@ -1165,7 +1234,17 @@
         // Inject Trekker Stories from This Trail & Share CTA
         injectTrekkerStories(matchedDoc, rawSlug);
 
-        const isHiddenTrek = Boolean(
+        if (matchedDoc && matchedDoc.isTestOnly && !isAdminPreviewMode && !hasAdminStorage) {
+          window.location.replace('/');
+          return;
+        }
+
+        const isSandboxAdminUnlock = Boolean(
+          (isAdminPreviewMode || hasAdminStorage) &&
+          (rawSlug === 'test-sandbox' || rawSlug === 'test-sandbox-trek' || normSlug === 'testsandboxtrek' || (matchedDoc && matchedDoc.isTestOnly))
+        );
+
+        const isHiddenTrek = isSandboxAdminUnlock ? false : Boolean(
           isPreviewOnlyMode ||
           (matchedDoc && (
             matchedDoc.isVisible === false ||
@@ -1311,13 +1390,15 @@
         fallbackDates.forEach((item, idx) => {
           const dStr = typeof item === 'string' ? item : (item.date || 'Dates TBA');
           const bSlots = typeof item === 'object' && item.slots !== undefined ? Number(item.slots) : (fallback.slots || 10);
+          const bPrice = typeof item === 'object' && Number(item.price) > 0 ? Number(item.price) : packageData.price;
+          const bOrigPrice = typeof item === 'object' && Number(item.originalPrice) > 0 ? Number(item.originalPrice) : packageData.originalPrice;
           matchingBatches.push({
             id: packageData.id + '-' + idx,
             date: dStr,
             slots: bSlots,
             availableSlots: bSlots,
-            price: packageData.price,
-            originalPrice: packageData.originalPrice,
+            price: bPrice,
+            originalPrice: bOrigPrice,
             badge: fallback.badge || ''
           });
         });
