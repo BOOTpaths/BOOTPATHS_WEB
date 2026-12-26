@@ -54,7 +54,12 @@
   };
 
   function detectTrekPolicyCategory() {
-    const slug = (window.location.pathname || "").toLowerCase() + " " + (document.title || "").toLowerCase();
+    const mount = document.getElementById("bootpaths-cancellation-policy");
+    const attrKey = (mount?.dataset.policy || document.body.dataset.policy || "").toLowerCase();
+    if ((window.location.pathname || "").toLowerCase().includes("/treks/template") && POLICIES[attrKey]) {
+      return attrKey;
+    }
+    const slug = (window.location.pathname || "").toLowerCase() + " " + (window.location.search || "").toLowerCase() + " " + (document.title || "").toLowerCase();
     if (slug.includes("agastya") || slug.includes("agasthyar") || slug.includes("silent-valley") || slug.includes("silentvalley")) {
       return "special";
     }
@@ -67,8 +72,6 @@
     if (slug.includes("goachala") || slug.includes("goechala") || slug.includes("brahmatal") || slug.includes("kuari") || slug.includes("sandakphu") || slug.includes("sandhakphu") || slug.includes("annapurna") || slug.includes("mardi")) {
       return "himalayan";
     }
-    const mount = document.getElementById("bootpaths-cancellation-policy");
-    const attrKey = (mount?.dataset.policy || document.body.dataset.policy || "kerala").toLowerCase();
     return POLICIES[attrKey] ? attrKey : "kerala";
   }
 
@@ -1103,7 +1106,13 @@
       const path = window.location.pathname || '';
       const match = path.match(/\/treks\/([^\/]+)/i);
       if (!match) return;
-      const rawSlug = match[1].toLowerCase().trim();
+      const urlSearchParams = new URLSearchParams(window.location.search || '');
+      let rawSlug = match[1].toLowerCase().trim();
+      if (rawSlug === 'template') {
+        const querySlug = (urlSearchParams.get('slug') || urlSearchParams.get('trek') || '').toLowerCase().trim();
+        if (!querySlug) return;
+        rawSlug = querySlug;
+      }
       const aliasMap = {
         meesapulimala: 'meeshapulimala',
         silentvalley: 'silent-valley',
@@ -1117,7 +1126,6 @@
       let packageData = null;
       let matchingBatches = [];
       let matchedDoc = null;
-      const urlSearchParams = new URLSearchParams(window.location.search || '');
       const isAdminPreviewMode =
         urlSearchParams.get('isAdminPreview') === 'true' ||
         urlSearchParams.get('adminPreview') === '1';
@@ -1173,7 +1181,7 @@
           return (
             docId === normSlug ||
             slug === normSlug ||
-            (details && (details.includes('/' + rawSlug + '/') || details.endsWith('/' + rawSlug) || details.includes(rawSlug))) ||
+            (details && (details.includes('/' + rawSlug + '/') || details.endsWith('/' + rawSlug) || details.includes('slug=' + rawSlug) || details.includes(rawSlug))) ||
             (title && (title === normSlug || normSlug.includes(title) || title.includes(normSlug)))
           );
         });
@@ -2475,6 +2483,24 @@
     renderFloatingSharePill();
     syncLiveBatches();
   }
+
+  window.bpRefreshTemplateModules = function (slug, title, policyAttr) {
+    try {
+      if (policyAttr) {
+        document.body.setAttribute("data-policy", policyAttr);
+      }
+      const stalePolicy = document.getElementById("cancellation-policy");
+      if (stalePolicy && stalePolicy.parentNode) stalePolicy.parentNode.removeChild(stalePolicy);
+      const staleStories = document.getElementById("bp-trekker-stories-section");
+      if (staleStories && staleStories.parentNode) staleStories.parentNode.removeChild(staleStories);
+      initGlobalFaqAccordion();
+      renderPolicySection();
+      injectPolicyLinksAndModal();
+      injectTrekkerStories({ id: slug, title: title }, slug);
+    } catch (e) {
+      // Safe fallback
+    }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>BOOTpaths Guided Expedition</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/logo.png" />
+  <link rel="shortcut icon" href="/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <meta name="description" content="Explore guided trekking expeditions with BOOTpaths across the Western Ghats, Himalayas, and International trails." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .navbar, .nav-container, .nav-links, .nav-actions, .nav-links a {
+      white-space: nowrap;
+    }
+    .data-table-wrapper, .spec-table-wrap, .qi-table-wrap, .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .faq-row-warm {
+      background: #FAF7F2;
+      border: 1px solid #EDE7DC;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .faq-row-warm .faq-q {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      cursor: pointer;
+    }
+    .faq-row-warm .faq-q h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1A1A18;
+      margin: 0;
+    }
+    .faq-row-warm .faq-arrow {
+      font-size: 20px;
+      font-weight: 800;
+      color: #EB5A0D;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    @media (max-width: 767px) {
+      .nav-menu, .nav-callback-btn, .hamburger { display: none !important; }
+      .nav-actions { display: flex !important; align-items: center !important; gap: 0.5rem !important; }
+    }
+  </style>
+</head>
+<body data-policy="kerala">
+
+  <!-- 1. STICKY SINGLE-LINE NAVBAR -->
+  <nav class="navbar bg-white/95 backdrop-blur-md border-b border-[#E7E7E4] px-6 py-3 flex items-center justify-between w-full z-50 fixed top-0 left-0 right-0" id="navbar">
+    <div class="nav-container flex items-center justify-between w-full max-w-7xl mx-auto">
+      <a href="https://bootpaths.com/" class="nav-logo flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <div class="logo-icon-wrap">
+          <img src="/logo.png" alt="BOOTpaths" class="logo-img h-8 w-auto object-contain" />
+        </div>
+        <span class="logo-text font-extrabold text-xl tracking-tight whitespace-nowrap"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
+      </a>
+
+      <div class="nav-menu hidden md:flex shrink-0" id="navMenu">
+        <ul class="nav-links flex items-center gap-6 font-semibold text-xs md:text-sm text-[#52524E] whitespace-nowrap" id="navLinks">
+          <li><a href="#overview" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Overview</a></li>
+          <li><a href="#highlights" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions flex items-center gap-3 shrink-0 whitespace-nowrap">
+        <a id="tplNavCallback" href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm items-center gap-1.5 hidden md:inline-flex whitespace-nowrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+          REQUEST CALLBACK
+        </a>
+        <a id="tplNavBookNow" href="/?upcoming-treks" class="nav-cta bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm whitespace-nowrap">
+          BOOK NOW
+        </a>
+        <a
+          href="/"
+          onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }"
+          class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 bg-stone-100/90 hover:bg-stone-200/80 hover:text-stone-900 border border-stone-200/80 transition-all duration-200 shadow-2xs whitespace-nowrap"
+          aria-label="Back to BOOTpaths"
+        >
+          <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Loading Skeleton / Error Notice (hidden once hydrated) -->
+  <div id="tplLoadingBar" class="fixed top-[60px] left-0 right-0 z-40 bg-amber-50 border-b border-amber-200 text-amber-800 text-xs font-bold text-center py-2 px-4">
+    Loading expedition details...
+  </div>
+
+  <!-- 2. FULL-BLEED HERO SECTION -->
+  <section class="hero relative flex flex-col items-center justify-center min-h-[92vh] text-center pt-28 pb-16 px-4" id="hero">
+    <div class="hero-bg absolute inset-0 overflow-hidden z-0">
+      <img id="tplHeroImg" src="/treks/silent-valley/Assets/silent_valley_hero.jpg" alt="BOOTpaths Expedition" class="hero-bg-img w-full h-full object-cover" />
+      <div class="hero-overlay absolute inset-0 bg-black/50"></div>
+    </div>
+
+    <div class="hero-content relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+      <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-block">
+        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span><span id="tplEyebrow">BOOTPATHS GUIDED EXPEDITION</span>
+      </div>
+
+      <h1 id="tplTitle" class="hero-title font-extrabold text-4xl md:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans'] text-center">
+        BOOTpaths Expedition
+      </h1>
+
+      <p id="tplTagline" class="hero-sub text-sm md:text-base text-white/90 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-8 font-['Open_Sans']">
+        Into the mountains and evergreen wilderness with certified BOOTpaths leaders.
+      </p>
+
+      <!-- 4-Column Horizontal Glassmorphic Stat Strip -->
+      <div class="max-w-5xl mx-auto my-6 px-2 sm:px-4 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/65 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">TREK DISTANCE</p>
+              <p id="tplStatDistance" class="text-sm md:text-base font-bold text-white tracking-tight">~14 km</p>
+              <p id="tplStatDistanceSub" class="text-[10px] text-orange-300 font-semibold">Guided Trail</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DURATION &amp; STAY</p>
+              <p id="tplStatDuration" class="text-sm md:text-base font-bold text-white tracking-tight">2 Days / 1 Night</p>
+              <p id="tplStatDurationSub" class="text-[10px] text-stone-300">Base Campsite</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DIFFICULTY &amp; SEASON</p>
+              <p id="tplStatDifficulty" class="text-sm md:text-base font-bold text-white tracking-tight">Moderate</p>
+              <p id="tplStatDifficultySub" class="text-[10px] text-orange-300 font-medium">Oct to Mar</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">REPORTING POINT</p>
+              <p id="tplStatReporting" class="text-sm md:text-base font-bold text-white tracking-tight">Trail Checkpost</p>
+              <p id="tplStatReportingSub" class="text-[10px] text-stone-300">7:30 AM Day 1</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Centered CTA Buttons -->
+      <div class="hero-btns flex flex-wrap items-center justify-center gap-4 mt-2 mb-6">
+        <a id="tplHeroBookNow" href="/?upcoming-treks" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">BOOK THIS TREK</a>
+        <a id="tplHeroCallback" href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
+          REQUEST A CALLBACK
+        </a>
+        <a href="#itinerary" onclick="event.preventDefault(); document.getElementById('itinerary')?.scrollIntoView({ behavior: 'smooth' });" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">VIEW ITINERARY</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 5-ITEM WHITE SUMMARY BAR -->
+  <div class="qi-bar">
+    <div class="container">
+      <div class="qi-grid">
+        <div class="qi"><span>&#127807;</span><div><small>Best Season</small><strong id="tplSummarySeason">Oct to Mar</strong></div></div>
+        <div class="qi"><span>&#127957;&#65039;</span><div><small>Stay</small><strong id="tplSummaryStay">Base Campsite</strong></div></div>
+        <div class="qi"><span>&#129406;</span><div><small>Trek Distance</small><strong id="tplSummaryDistance">~14 km</strong></div></div>
+        <div class="qi"><span>&#128205;</span><div><small>Reporting</small><strong id="tplSummaryReporting">Trail Checkpost</strong></div></div>
+        <div class="qi"><span>&#128179;</span><div><small>Category / Fee</small><strong id="tplSummaryCategoryFee">1-2 Day Kerala &bull; &#8377;2,999</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. OVERVIEW SECTION -->
+  <section class="overview section" id="overview">
+    <div class="container">
+      <div class="ov-layout">
+        <div class="ov-text">
+          <div class="stag">About the Trail</div>
+          <h2 id="tplOverviewHeading" class="stitle">Guided Wilderness Expedition</h2>
+          <div id="tplOverviewBody"></div>
+          <div id="tplCalloutWrap"></div>
+        </div>
+        <div class="ov-vis">
+          <div class="img-stack">
+            <img id="tplCollage1" src="/treks/silent-valley/Assets/rainforest_canopy.jpg" alt="Trail Canopy" class="si1"/>
+            <img id="tplCollage2" src="/treks/silent-valley/Assets/kunthi_river.jpg" alt="Trail View" class="si2"/>
+            <div class="img-float"><span id="tplFloatVal">360&deg;</span><small id="tplFloatLabel">Panoramic Views</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHY THIS EXPERIENCE / HIGHLIGHTS -->
+  <section class="highlights section" id="highlights">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Why This Experience</div>
+        <h2 class="stitle">Trail Highlights</h2>
+        <p id="tplHighlightsSub" class="ssub">Curated nature experiences guided by certified BOOTpaths trail leaders</p>
+      </div>
+      <div class="hl-grid" id="tplHighlightsGrid"></div>
+    </div>
+  </section>
+
+  <!-- 6. DAY-BY-DAY ITINERARY TIMELINE -->
+  <section class="itinerary section" id="itinerary">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Day-by-Day Plan</div>
+        <h2 class="stitle">Detailed Expedition Itinerary</h2>
+        <p id="tplItinerarySub" class="ssub">Schedule and camp milestones from reporting to departure</p>
+      </div>
+      <div class="max-w-4xl mx-auto space-y-6" id="tplItineraryList"></div>
+    </div>
+  </section>
+
+  <!-- 7. PHOTO GALLERY GRID + LIGHTBOX -->
+  <section class="gallery section" id="gallery">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Trail Moments</div>
+        <h2 id="tplGalleryTitle" class="stitle">Photo Gallery</h2>
+        <p class="ssub">Visual highlights captured on the expedition trail</p>
+      </div>
+      <div class="gallery-grid" id="tplGalleryGrid"></div>
+    </div>
+  </section>
+
+  <div class="gallery-lightbox" id="galleryLightbox" onclick="if (event.target === this) closeLightbox()">
+    <div class="lightbox-content">
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close Lightbox">&times;</button>
+      <button class="lightbox-prev" onclick="changeLightbox(-1)" aria-label="Previous image">&#10094;</button>
+      <button class="lightbox-next" onclick="changeLightbox(1)" aria-label="Next image">&#10095;</button>
+      <img src="" alt="" id="lightboxImg" />
+      <div class="lightbox-info">
+        <span id="lightboxCaption"></span>
+        <span id="lightboxIndex"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. INCLUSIONS & EXCLUSIONS + 9. THINGS TO CARRY & HOW TO REACH -->
+  <section class="ie-section section" id="inclusions">
+    <div class="container">
+      <div class="sh center">
+        <div id="tplPackageEyebrow" class="stag">Package Details</div>
+        <h2 class="stitle">Inclusions &amp; Exclusions</h2>
+        <p class="ssub">Permits, meals, trail leadership, and transparent exclusions</p>
+      </div>
+
+      <div class="ie-grid">
+        <div class="iec inc-card">
+          <div class="iec-h"><span>&#9989;</span><h3>What is Included</h3></div>
+          <ul id="tplInclusionsList"></ul>
+        </div>
+
+        <div class="iec exc-card">
+          <div class="iec-h"><span>&#10060;</span><h3>What is Excluded</h3></div>
+          <ul id="tplExclusionsList"></ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Gear Checklist</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1 mb-4">Things to Carry</h3>
+          <div id="tplCarryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#52524E]"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm space-y-3 text-xs text-[#52524E]">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Getting There</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1">How to Reach</h3>
+          <p id="tplStartingPointNote" class="font-semibold text-[#1A1A18]"></p>
+          <p><strong>By Own Vehicle:</strong> <span id="tplReachVehicle"></span></p>
+          <p><strong>By Bus:</strong> <span id="tplReachBus"></span></p>
+          <p><strong>By Train:</strong> <span id="tplReachTrain"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FREQUENTLY ASKED QUESTIONS -->
+  <section class="faq section" id="faq">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Got Questions?</div>
+        <h2 class="stitle font-bold">Frequently Asked Questions</h2>
+        <p id="tplFaqSub" class="ssub">Everything you need to know before your departure</p>
+      </div>
+      <div class="faq-list max-w-4xl mx-auto" id="tplFaqList"></div>
+    </div>
+  </section>
+
+  <!-- 12. 4-COLUMN DARK NAVY FOOTER + BOTTOM LEGAL BAR -->
+  <footer class="bg-[#0b0f17] text-stone-300 border-t border-white/10 pt-16 pb-24 px-6 sm:px-10" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom));">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
+          <span class="text-xl font-extrabold tracking-tight text-white">BOOT<span class="text-orange-500">paths</span></span>
+        </div>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
+        </p>
+        <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="https://www.youtube.com/@BOOTpaths2025" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on YouTube" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Instagram" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Facebook" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks." target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on WhatsApp" style="background: #16a34a; color: #ffffff;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">QUICK LINKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
+          <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
+          <li><a id="tplFooterBookNow" href="/?upcoming-treks" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="/?trek=silent-valley" target="_top" class="hover:text-orange-400 transition-colors">Silent Valley Forest Trek</a></li>
+          <li><a href="/?trek=Banasura" target="_top" class="hover:text-orange-400 transition-colors">Banasura Hill Trek</a></li>
+          <li><a href="/?trek=meesapulimala" target="_top" class="hover:text-orange-400 transition-colors">Meesapulimala Summit Trek</a></li>
+          <li><a href="/?trek=kuari-pass" target="_top" class="hover:text-orange-400 transition-colors">Kuari Pass Winter Trek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">CONTACT <span class="text-orange-500">BOOTPATHS</span></h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">&#9993;&#65039; bootpaths@gmail.com</a></li>
+          <li><a href="tel:+919446102200" class="hover:text-white transition-colors">&#128241; +91 9446102200</a></li>
+          <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: +91 9446102200</a></li>
+          <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: +91 9895452187</a></li>
+          <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: +91 8848998470</a></li>
+          <li class="text-stone-400 pt-1">&#128338; Mon–Sat: 8:00 AM – 8:00 PM IST</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>&copy; 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
+      <p class="text-stone-400">Zero-Plastic Sanctuary &bull; Respect Wilderness</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var FIREBASE_KEY = 'AIzaSyDjzFMBlwAoN3y6KOUPWHbAD7w4xZEJGq8';
+      var PROJECT_ID = 'bootpaths-4b877';
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function decodeVal(val) {
+        if (!val || typeof val !== 'object') return undefined;
+        if ('stringValue' in val) return val.stringValue;
+        if ('integerValue' in val) return Number(val.integerValue);
+        if ('doubleValue' in val) return Number(val.doubleValue);
+        if ('booleanValue' in val) return val.booleanValue;
+        if ('nullValue' in val) return null;
+        if ('arrayValue' in val) {
+          return (val.arrayValue.values || []).map(decodeVal);
+        }
+        if ('mapValue' in val) {
+          var out = {};
+          var mf = (val.mapValue && val.mapValue.fields) || {};
+          Object.keys(mf).forEach(function (k) {
+            out[k] = decodeVal(mf[k]);
+          });
+          return out;
+        }
+        return undefined;
+      }
+
+      function decodeDoc(rawDoc) {
+        if (!rawDoc || !rawDoc.fields) return null;
+        var out = {};
+        if (rawDoc.name) {
+          var parts = rawDoc.name.split('/');
+          out.id = parts[parts.length - 1];
+        }
+        Object.keys(rawDoc.fields).forEach(function (k) {
+          out[k] = decodeVal(rawDoc.fields[k]);
+        });
+        return out;
+      }
+
+      function mapPolicyAttr(cat) {
+        var low = String(cat || '').toLowerCase();
+        if (low.includes('special')) return 'special';
+        if (low.includes('international')) return 'international';
+        if (low.includes('himalay')) return 'himalayan';
+        if (low.includes('karnataka')) return 'karnataka';
+        return 'kerala';
+      }
+
+      async function fetchFirestoreDoc(col, docId) {
+        try {
+          var url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents/' + col + '/' + encodeURIComponent(docId) + '?key=' + FIREBASE_KEY;
+          var resp = await fetch(url);
+          if (!resp.ok) return null;
+          var json = await resp.json();
+          return decodeDoc(json);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function synthesizeFromPackage(pkg, slug) {
+        var title = pkg.title || pkg.name || slug;
+        var offer = Number(pkg.offerPrice || pkg.price || 0);
+        var actual = Number(pkg.originalPrice || 0);
+        return {
+          title: title,
+          slug: slug,
+          eyebrow: (pkg.badge || pkg.tag || 'GUIDED EXPEDITION') + ' • ' + (pkg.location || 'BOOTPATHS'),
+          tagline: pkg.description || 'Explore wild mountain trails with certified BOOTpaths trek leaders.',
+          policyCategory: pkg.policyCategory || pkg.category || '1-2 Day Kerala',
+          heroBannerUrl: pkg.image || pkg.imageUrl || pkg.bannerImage || '/treks/silent-valley/Assets/silent_valley_hero.jpg',
+          offerPrice: offer,
+          actualPrice: actual,
+          statDistance: pkg.altitude || '~12 km Guided Trek',
+          statDistanceSub: pkg.location || 'Scenic Wilderness Route',
+          statDuration: pkg.duration || '2 Days / 1 Night',
+          statDurationSub: 'Camp / Base Stay',
+          statDifficulty: pkg.difficulty || 'Moderate',
+          statDifficultySub: 'Seasonal Departures',
+          statReporting: pkg.location || 'Trailhead Checkpost',
+          statReportingSub: 'Morning Reporting',
+          bestSeason: 'Oct to Mar',
+          overviewHeading: title,
+          overviewNarrative: pkg.description || 'Guided wilderness trek led by certified BOOTpaths leaders.',
+          collageImage1: pkg.image || '/treks/silent-valley/Assets/rainforest_canopy.jpg',
+          collageImage2: '/treks/silent-valley/Assets/kunthi_river.jpg',
+          floatingBadgeValue: pkg.altitude || 'Guided',
+          floatingBadgeLabel: pkg.duration || 'Expedition',
+          highlights: [
+            { title: 'Guided Scenic Trail', description: pkg.description || 'Explore scenic forest and mountain viewpoints with experienced trek leaders.', imageUrl: pkg.image || '' }
+          ],
+          calloutEnabled: false,
+          itineraryDays: [],
+          galleryCount: pkg.galleryCount || 6,
+          galleryPhotos: Array.isArray(pkg.galleryPhotos) ? pkg.galleryPhotos : [],
+          inclusions: Array.isArray(pkg.inclusion) ? pkg.inclusion : ['Forest Entry Permits', 'Certified BOOTpaths Lead', 'Meals & Stay'],
+          exclusions: ['Personal trekking gear', 'Travel to starting point'],
+          thingsToCarry: ['Day backpack (20L)', 'Sturdy trekking shoes', '1.5L water bottle', 'Rain jacket & valid Photo ID'],
+          startingPointNote: pkg.location || 'Trailhead reporting point shared post booking.',
+          reachByVehicle: 'Connected by surfaced highway routes.',
+          reachByBus: 'State buses operate to the nearest base town.',
+          reachByTrain: 'Reach the nearest railhead followed by cab/bus.',
+          faqs: []
+        };
+      }
+
+      function renderTemplate(tpl, slug) {
+        var loadingBar = document.getElementById('tplLoadingBar');
+        if (loadingBar) loadingBar.style.display = 'none';
+
+        var title = tpl.title || slug.replace(/-/g, ' ');
+        var policyAttr = mapPolicyAttr(tpl.policyCategory);
+        document.body.setAttribute('data-policy', policyAttr);
+        document.title = title + ' | BOOTpaths';
+
+        var heroImg = document.getElementById('tplHeroImg');
+        if (heroImg && tpl.heroBannerUrl) {
+          heroImg.src = tpl.heroBannerUrl;
+          heroImg.alt = title;
+        }
+
+        document.getElementById('tplEyebrow').textContent = tpl.eyebrow || 'BOOTPATHS EXPEDITION';
+        document.getElementById('tplTitle').textContent = title;
+        document.getElementById('tplTagline').textContent = tpl.tagline || '';
+
+        document.getElementById('tplStatDistance').textContent = tpl.statDistance || '';
+        document.getElementById('tplStatDistanceSub').textContent = tpl.statDistanceSub || '';
+        document.getElementById('tplStatDuration').textContent = tpl.statDuration || '';
+        document.getElementById('tplStatDurationSub').textContent = tpl.statDurationSub || '';
+        document.getElementById('tplStatDifficulty').textContent = tpl.statDifficulty || '';
+        document.getElementById('tplStatDifficultySub').textContent = tpl.statDifficultySub || '';
+        document.getElementById('tplStatReporting').textContent = tpl.statReporting || '';
+        document.getElementById('tplStatReportingSub').textContent = tpl.statReportingSub || '';
+
+        document.getElementById('tplSummarySeason').textContent = tpl.bestSeason || tpl.statDifficultySub || 'Seasonal';
+        document.getElementById('tplSummaryStay').textContent = tpl.statDurationSub || tpl.statDuration || 'Camp Stay';
+        document.getElementById('tplSummaryDistance').textContent = tpl.statDistance || '';
+        document.getElementById('tplSummaryReporting').textContent = tpl.statReporting || '';
+
+        var feeText = Number(tpl.offerPrice) > 0
+          ? (tpl.policyCategory || 'Trek') + ' • ₹' + Number(tpl.offerPrice).toLocaleString('en-IN')
+          : (tpl.policyCategory || 'Guided Trek');
+        document.getElementById('tplSummaryCategoryFee').textContent = feeText;
+
+        // Wire Booking & WhatsApp CTAs
+        var waMsg = encodeURIComponent('Hi Bootpaths, I would like to request a callback regarding ' + title + '.');
+        var waHref = 'https://wa.me/919446102200?text=' + waMsg;
+        document.getElementById('tplNavCallback').href = waHref;
+        document.getElementById('tplHeroCallback').href = waHref;
+
+        function bindBookTrigger(el) {
+          if (!el) return;
+          el.href = '/?book=' + encodeURIComponent(slug);
+          el.onclick = function (e) {
+            if (window.self !== window.top) {
+              e.preventDefault();
+              window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: slug, trekSlug: slug }, '*');
+            }
+          };
+        }
+        bindBookTrigger(document.getElementById('tplNavBookNow'));
+        bindBookTrigger(document.getElementById('tplHeroBookNow'));
+        bindBookTrigger(document.getElementById('tplFooterBookNow'));
+
+        // Overview + Collage
+        document.getElementById('tplOverviewHeading').textContent = tpl.overviewHeading || title;
+        var paras = String(tpl.overviewNarrative || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
+        document.getElementById('tplOverviewBody').innerHTML = paras
+          .map(function (p, i) { return '<p class="' + (i === 0 ? 'ov-lead' : 'ov-body') + '">' + esc(p.trim()) + '</p>'; })
+          .join('');
+
+        var calloutWrap = document.getElementById('tplCalloutWrap');
+        if (tpl.calloutEnabled && (tpl.calloutTitle || tpl.calloutBody)) {
+          calloutWrap.innerHTML =
+            '<div class="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-5 sm:p-6 my-6 shadow-xs">' +
+              '<div class="flex items-start gap-3.5">' +
+                '<div class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-xl shrink-0">&#127795;</div>' +
+                '<div>' +
+                  '<span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-800 block">' + esc(tpl.calloutEyebrow || 'Special Highlight Session') + '</span>' +
+                  '<h4 class="text-base sm:text-lg font-black text-[#1A1A18] mt-0.5">' + esc(tpl.calloutTitle) + '</h4>' +
+                  '<p class="text-xs sm:text-sm text-stone-700 leading-relaxed mt-2">' + esc(tpl.calloutBody) + '</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          calloutWrap.innerHTML = '';
+        }
+
+        if (tpl.collageImage1) document.getElementById('tplCollage1').src = tpl.collageImage1;
+        if (tpl.collageImage2) document.getElementById('tplCollage2').src = tpl.collageImage2;
+        document.getElementById('tplFloatVal').textContent = tpl.floatingBadgeValue || '360°';
+        document.getElementById('tplFloatLabel').textContent = tpl.floatingBadgeLabel || 'Highlights';
+
+        // Highlights
+        document.getElementById('tplHighlightsSub').textContent = tpl.tagline || '';
+        var hlList = Array.isArray(tpl.highlights) ? tpl.highlights : [];
+        document.getElementById('tplHighlightsGrid').innerHTML = hlList.map(function (h, idx) {
+          var imgPart = h.imageUrl
+            ? '<div class="hlc-img-w"><img src="' + esc(h.imageUrl) + '" alt="' + esc(h.title) + '" loading="lazy"/><div class="hlc-ov"></div><span class="hln">' + String(idx + 1).padStart(2, '0') + '</span></div>'
+            : '';
+          return '<div class="hlc">' + imgPart + '<div class="hlc-body"><h3>' + esc(h.title) + '</h3><p>' + esc(h.description) + '</p></div></div>';
+        }).join('');
+
+        // Itinerary
+        document.getElementById('tplItinerarySub').textContent = (tpl.statDuration || '') + (tpl.statReporting ? ' • Reporting at ' + tpl.statReporting : '');
+        var daysList = Array.isArray(tpl.itineraryDays) ? tpl.itineraryDays : [];
+        document.getElementById('tplItineraryList').innerHTML = daysList.map(function (day, idx) {
+          var slotsHtml = (Array.isArray(day.slots) ? day.slots : []).map(function (s) {
+            return '<div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div>' +
+              '<p class="text-xs font-bold text-orange-600 uppercase">' + esc(s.time) + '</p>' +
+              '<p>' + esc(s.description) + '</p></div>';
+          }).join('');
+          return '<div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">' +
+            '<div class="flex items-center gap-3 mb-5">' +
+              '<span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">' + esc(day.dayLabel || ('DAY ' + (idx + 1))) + '</span>' +
+              '<h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">' + esc(day.title) + '</h3>' +
+            '</div>' +
+            '<div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">' + slotsHtml + '</div>' +
+          '</div>';
+        }).join('');
+
+        // Gallery (local numbered paths or custom list)
+        document.getElementById('tplGalleryTitle').textContent = title + ' Gallery';
+        var photos = Array.isArray(tpl.galleryPhotos) && tpl.galleryPhotos.length > 0 ? tpl.galleryPhotos : [];
+        if (photos.length === 0 && Number(tpl.galleryCount) > 0) {
+          var folder = tpl.galleryFolder || ('/treks/' + encodeURIComponent(slug) + '/Assets/gallery/');
+          if (!folder.endsWith('/')) folder += '/';
+          var ext = tpl.galleryExt || '.jpg';
+          for (var g = 1; g <= Math.min(20, Number(tpl.galleryCount)); g++) {
+            photos.push({ url: folder + g + ext, caption: '' });
+          }
+        }
+        var galleryGrid = document.getElementById('tplGalleryGrid');
+        galleryGrid.innerHTML = photos.filter(function (p) { return p && p.url; }).map(function (p, idx) {
+          return '<div class="gi" data-idx="' + idx + '" style="cursor:pointer;"><img src="' + esc(p.url) + '" alt="' + esc(p.caption || title) + '" loading="lazy" onerror="this.closest(\'.gi\')?.remove()"/>' +
+            (p.caption ? '<div class="gi-ov"><span class="gi-cap">' + esc(p.caption) + '</span></div>' : '') + '</div>';
+        }).join('');
+        galleryGrid.querySelectorAll('.gi').forEach(function (card) {
+          card.addEventListener('click', function () {
+            if (typeof window.openLightbox === 'function') {
+              var vis = Array.from(galleryGrid.querySelectorAll('.gi'));
+              window.openLightbox(vis.indexOf(card));
+            }
+          });
+        });
+
+        // Inclusions / Exclusions
+        document.getElementById('tplPackageEyebrow').textContent = tpl.policyCategory || 'Package Details';
+        document.getElementById('tplInclusionsList').innerHTML = (Array.isArray(tpl.inclusions) ? tpl.inclusions : [])
+          .filter(Boolean)
+          .map(function (item) { return '<li><span class="chk">&#10003;</span><span>' + esc(item) + '</span></li>'; })
+          .join('');
+        document.getElementById('tplExclusionsList').innerHTML = (Array.isArray(tpl.exclusions) ? tpl.exclusions : [])
+          .filter(Boolean)
+          .map(function (item) { return '<li><span class="crs">&#10005;</span><span>' + esc(item) + '</span></li>'; })
+          .join('');
+
+        // Things to Carry & How to Reach
+        document.getElementById('tplCarryGrid').innerHTML = (Array.isArray(tpl.thingsToCarry) ? tpl.thingsToCarry : [])
+          .filter(Boolean)
+          .map(function (item) { return '<div>&bull; ' + esc(item) + '</div>'; })
+          .join('');
+        document.getElementById('tplStartingPointNote').textContent = tpl.startingPointNote || '';
+        document.getElementById('tplReachVehicle').textContent = tpl.reachByVehicle || '';
+        document.getElementById('tplReachBus').textContent = tpl.reachByBus || '';
+        document.getElementById('tplReachTrain').textContent = tpl.reachByTrain || '';
+
+        // FAQs (warm-tinted rows + orange '+' toggle wired to policy-inject.js)
+        document.getElementById('tplFaqSub').textContent = 'Everything you need to know about ' + title;
+        var faqs = Array.isArray(tpl.faqs) ? tpl.faqs : [];
+        document.getElementById('tplFaqList').innerHTML = faqs.map(function (f, idx) {
+          return '<div class="faq-item faq-row-warm' + (idx === 0 ? ' open' : '') + '">' +
+            '<div class="faq-q" role="button" tabindex="0" aria-expanded="' + (idx === 0 ? 'true' : 'false') + '">' +
+              '<h4>' + esc(f.question) + '</h4>' +
+              '<span class="faq-arrow" data-faq-plus="1">+</span>' +
+            '</div>' +
+            '<div class="faq-a" style="padding: 0 22px 18px; font-size: 14px; color: #52524E; line-height: 1.65;">' +
+              '<p>' + esc(f.answer) + '</p>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        if (typeof window.bpRefreshTemplateModules === 'function') {
+          window.bpRefreshTemplateModules(slug, title, policyAttr);
+        }
+      }
+
+      async function bootstrapTemplate() {
+        var params = new URLSearchParams(window.location.search || '');
+        var rawSlug = (params.get('slug') || params.get('trek') || '').trim();
+        var loadingBar = document.getElementById('tplLoadingBar');
+
+        if (!rawSlug) {
+          if (loadingBar) {
+            loadingBar.textContent = 'No ?slug= parameter supplied. Append ?slug=<your-trek-slug> to preview a published DevOps template.';
+          }
+          return;
+        }
+
+        var results = await Promise.all([
+          fetchFirestoreDoc('subWebsitePages', rawSlug),
+          fetchFirestoreDoc('packages', rawSlug)
+        ]);
+        var pageDoc = results[0];
+        var pkgDoc = results[1];
+
+        var tplData = pageDoc || (pkgDoc && pkgDoc.subWebsiteTemplate) || (pkgDoc ? synthesizeFromPackage(pkgDoc, rawSlug) : null);
+
+        if (!tplData) {
+          if (loadingBar) {
+            loadingBar.className = 'fixed top-[60px] left-0 right-0 z-40 bg-rose-50 border-b border-rose-200 text-rose-800 text-xs font-bold text-center py-2 px-4';
+            loadingBar.textContent = 'No published sub-website template found for slug "' + rawSlug + '". Publish it from #devops -> Sub-Website Builder.';
+          }
+          return;
+        }
+
+        renderTemplate(tplData, rawSlug);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrapTemplate);
+      } else {
+        bootstrapTemplate();
+      }
+    })();
+  </script>
+  <script src="/treks/policy-inject.js" defer></script>
+</body>
+</html>
