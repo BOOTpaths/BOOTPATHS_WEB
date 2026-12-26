@@ -2337,7 +2337,53 @@
     }
   }
 
+  function ensureRootFavicon() {
+    const head = document.head || document.getElementsByTagName("head")[0];
+    if (!head) return;
+
+    const existingIcons = Array.from(head.querySelectorAll('link[rel*="icon"]'));
+    let hasValidRootIcon = false;
+    let hasAppleTouchIcon = false;
+
+    existingIcons.forEach(function (linkEl) {
+      const href = (linkEl.getAttribute("href") || "").trim();
+      const rel = (linkEl.getAttribute("rel") || "").toLowerCase();
+      const isAbsoluteOrRoot = href.startsWith("/") || href.startsWith("http://") || href.startsWith("https://") || href.startsWith("data:");
+      if (!href || !isAbsoluteOrRoot) {
+        linkEl.parentNode.removeChild(linkEl);
+        return;
+      }
+      if (href === "/logo.png") {
+        if (rel.includes("apple-touch-icon")) hasAppleTouchIcon = true;
+        else if (rel.includes("icon")) hasValidRootIcon = true;
+      }
+    });
+
+    if (!hasValidRootIcon) {
+      [
+        { rel: "icon", type: "image/png", sizes: "192x192", href: "/logo.png" },
+        { rel: "icon", type: "image/png", sizes: "48x48", href: "/logo.png" },
+        { rel: "shortcut icon", href: "/logo.png" }
+      ].forEach(function (attrs) {
+        const el = document.createElement("link");
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+        head.appendChild(el);
+      });
+    }
+
+    if (!hasAppleTouchIcon) {
+      const appleEl = document.createElement("link");
+      appleEl.setAttribute("rel", "apple-touch-icon");
+      appleEl.setAttribute("sizes", "180x180");
+      appleEl.setAttribute("href", "/logo.png");
+      head.appendChild(appleEl);
+    }
+  }
+
+  ensureRootFavicon();
+
   function init() {
+    ensureRootFavicon();
     injectMobileUxStyles();
     removeStrayFloatingWhatsApp();
     ensureFooterWhatsAppPill();
