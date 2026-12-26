@@ -1627,23 +1627,23 @@
                   <span>Enquire via WhatsApp</span>
                 </button>
 
-                <button type="button" id="bp-book-now-bar-btn" style="
-                  background-color: #ea580c;
-                  color: #ffffff;
+                <button type="button" id="bp-book-now-bar-btn" ${(Number(currentSelected.slots) <= 0) ? 'disabled' : ''} style="
+                  background-color: ${(Number(currentSelected.slots) <= 0) ? '#d6d3d1' : '#ea580c'};
+                  color: ${(Number(currentSelected.slots) <= 0) ? '#57534e' : '#ffffff'};
                   font-weight: 700;
                   font-size: 13.5px;
                   padding: 9.5px 22px;
                   border-radius: 12px;
                   border: none;
-                  cursor: pointer;
+                  cursor: ${(Number(currentSelected.slots) <= 0) ? 'not-allowed' : 'pointer'};
                   display: inline-flex;
                   align-items: center;
                   gap: 6px;
                   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
                   transition: all 0.2s ease;
                 ">
-                  <span>Book Now</span>
-                  <span style="font-size: 14px;">→</span>
+                  <span>${(Number(currentSelected.slots) <= 0) ? 'Batch Sold Out' : 'Book Now'}</span>
+                  ${(Number(currentSelected.slots) <= 0) ? '' : '<span style="font-size: 14px;">→</span>'}
                 </button>
               </div>
             </div>
@@ -1681,6 +1681,7 @@
             e.preventDefault();
             e.stopPropagation();
             const chosen = matchingBatches.find(b => b.id === selectedBatchId) || matchingBatches[0];
+            if (!chosen || Number(chosen.slots) <= 0) return;
             if (window.self !== window.top) {
               window.parent.postMessage({
                 type: 'OPEN_BOOKING',
