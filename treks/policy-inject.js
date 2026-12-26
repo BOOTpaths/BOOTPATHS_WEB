@@ -1341,11 +1341,24 @@
 
           if (parsedBatches.length > 0) {
             const firstActive = parsedBatches.find(b => b.slots > 0) || parsedBatches[0];
+            const openBatches = parsedBatches.filter(b => b.slots > 0);
+            const pricePool = openBatches.length > 0 ? openBatches : parsedBatches;
+            let derivedPrice = numPrice;
+            let derivedOrigPrice = numOrigPrice;
+            let minBatchOffer = 0;
+            pricePool.forEach(function (b) {
+              const p = Number(b.price) > 0 ? Number(b.price) : numPrice;
+              if (p > 0 && (minBatchOffer === 0 || p < minBatchOffer)) {
+                minBatchOffer = p;
+                derivedPrice = p;
+                derivedOrigPrice = Number(b.originalPrice) > 0 ? Number(b.originalPrice) : (numOrigPrice > p ? numOrigPrice : p);
+              }
+            });
             packageData = {
               id: docId,
               title,
-              price: numPrice,
-              originalPrice: numOrigPrice,
+              price: derivedPrice,
+              originalPrice: derivedOrigPrice,
               slots: firstActive ? firstActive.slots : slotsCount,
               availableSlots: firstActive ? firstActive.slots : slotsCount,
               badge: tag
@@ -1353,13 +1366,14 @@
 
             parsedBatches.forEach((bObj, idx) => {
               const bSlots = bObj.slots !== undefined ? Number(bObj.slots) : slotsCount;
+              const resolvedBatchPrice = bObj.price || derivedPrice;
               matchingBatches.push({
                 id: docId + '-' + idx,
                 date: bObj.date,
                 slots: bSlots,
                 availableSlots: bSlots,
-                price: bObj.price || numPrice,
-                originalPrice: bObj.originalPrice || numOrigPrice,
+                price: resolvedBatchPrice,
+                originalPrice: bObj.originalPrice || resolvedBatchPrice || derivedOrigPrice,
                 badge: tag
               });
             });
