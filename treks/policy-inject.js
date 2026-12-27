@@ -1515,12 +1515,6 @@
               strong.textContent = primaryBatch.date;
             }
           }
-          if (small && /trek\s*fee|price|fee|cost/i.test(small.textContent || '') && packageData.price > 0) {
-            const strong = item.querySelector('strong, span.value, p');
-            if (strong && !item.closest('#bp-minimal-batch-bar') && !item.closest('#live-upcoming-batches')) {
-              strong.textContent = '₹' + packageData.price.toLocaleString('en-IN') + ' per person';
-            }
-          }
         });
 
         // Update Duration batch subtext (e.g. "... Batch")

@@ -208,7 +208,7 @@
         <div class="qi"><span>&#127957;&#65039;</span><div><small>Stay</small><strong id="tplSummaryStay">Base Campsite</strong></div></div>
         <div class="qi"><span>&#129406;</span><div><small>Trek Distance</small><strong id="tplSummaryDistance">~14 km</strong></div></div>
         <div class="qi"><span>&#128205;</span><div><small>Reporting</small><strong id="tplSummaryReporting">Trail Checkpost</strong></div></div>
-        <div class="qi"><span>&#128179;</span><div><small>Category / Fee</small><strong id="tplSummaryCategoryFee">1-2 Day Kerala &bull; &#8377;2,999</strong></div></div>
+        <div class="qi"><span>&#9889;</span><div><small>Difficulty</small><strong id="tplSummaryDifficulty">Moderate</strong></div></div>
       </div>
     </div>
   </div>
@@ -557,10 +557,10 @@
         document.getElementById('tplSummaryDistance').textContent = tpl.statDistance || '';
         document.getElementById('tplSummaryReporting').textContent = tpl.statReporting || '';
 
-        var feeText = Number(tpl.offerPrice) > 0
-          ? (tpl.policyCategory || 'Trek') + ' • ₹' + Number(tpl.offerPrice).toLocaleString('en-IN')
-          : (tpl.policyCategory || 'Guided Trek');
-        document.getElementById('tplSummaryCategoryFee').textContent = feeText;
+        var diffSummaryEl = document.getElementById('tplSummaryDifficulty');
+        if (diffSummaryEl) {
+          diffSummaryEl.textContent = tpl.statDifficulty || 'Moderate';
+        }
 
         // Wire Booking & WhatsApp CTAs
         var waMsg = encodeURIComponent('Hi Bootpaths, I would like to request a callback regarding ' + title + '.');
