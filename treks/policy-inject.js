@@ -69,7 +69,7 @@
     if (slug.includes("brahmagiri") || slug.includes("kumaraparvatha") || slug.includes("kodachadri") || slug.includes("netravathi") || slug.includes("kudremukha")) {
       return "karnataka";
     }
-    if (slug.includes("goachala") || slug.includes("goechala") || slug.includes("brahmatal") || slug.includes("kuari") || slug.includes("sandakphu") || slug.includes("sandhakphu") || slug.includes("annapurna") || slug.includes("mardi")) {
+    if (slug.includes("goachala") || slug.includes("goechala") || slug.includes("brahmatal") || slug.includes("pangarchulla") || slug.includes("roopkund") || slug.includes("kuari") || slug.includes("sandakphu") || slug.includes("sandhakphu") || slug.includes("annapurna") || slug.includes("mardi")) {
       return "himalayan";
     }
     return POLICIES[attrKey] ? attrKey : "kerala";
@@ -658,6 +658,72 @@
         "Dec 06-12, 2026"
       ],
       "detailsUrl": "/treks/sandhakphu-phalut/index.html"
+    },
+    "pangarchulla": {
+      "id": "pangarchulla",
+      "title": "Pangarchulla Summit Trek",
+      "price": 16500,
+      "originalPrice": 19500,
+      "slots": 10,
+      "badge": "SUMMIT EXPEDITION",
+      "batchDates": [
+        { "date": "Mar 13, 2027", "slots": 10, "price": 16500, "originalPrice": 19500 },
+        { "date": "Apr 03, 2027", "slots": 10, "price": 16500, "originalPrice": 19500 }
+      ],
+      "detailsUrl": "/treks/pangarchulla/index.html"
+    },
+    "brahmatal": {
+      "id": "brahmatal",
+      "title": "Brahmatal Trek",
+      "price": 13990,
+      "originalPrice": 15990,
+      "slots": 12,
+      "badge": "ALPINE LAKES",
+      "batchDates": [
+        { "date": "Jan 09, 2027", "slots": 12, "price": 13990, "originalPrice": 15990 },
+        { "date": "Feb 13, 2027", "slots": 12, "price": 13990, "originalPrice": 15990 },
+        { "date": "Mar 13, 2027", "slots": 12, "price": 13990, "originalPrice": 15990 }
+      ],
+      "detailsUrl": "/treks/brahmatal/index.html"
+    },
+    "roopkund": {
+      "id": "roopkund",
+      "title": "Roopkund Trek",
+      "price": 18500,
+      "originalPrice": 22000,
+      "slots": 8,
+      "badge": "SKELETON LAKE",
+      "batchDates": [
+        { "date": "May 15, 2027", "slots": 8, "price": 18500, "originalPrice": 22000 },
+        { "date": "Jun 05, 2027", "slots": 8, "price": 18500, "originalPrice": 22000 }
+      ],
+      "detailsUrl": "/treks/roopkund/index.html"
+    },
+    "maruthamchodu": {
+      "id": "maruthamchodu",
+      "title": "Maruthamchodu Riverbed Trek",
+      "price": 1499,
+      "originalPrice": 1999,
+      "slots": 14,
+      "badge": "RIVERBED TRAIL",
+      "batchDates": [
+        { "date": "Jan 10, 2027", "slots": 14, "price": 1499, "originalPrice": 1999 },
+        { "date": "Feb 07, 2027", "slots": 14, "price": 1499, "originalPrice": 1999 }
+      ],
+      "detailsUrl": "/treks/maruthamchodu/index.html"
+    },
+    "athirapally-nadukani": {
+      "id": "athirapally-nadukani",
+      "title": "Athirapally Nadukani Trek",
+      "price": 1799,
+      "originalPrice": 2299,
+      "slots": 12,
+      "badge": "HORNBILL TRAIL",
+      "batchDates": [
+        { "date": "Jan 17, 2027", "slots": 12, "price": 1799, "originalPrice": 2299 },
+        { "date": "Feb 14, 2027", "slots": 12, "price": 1799, "originalPrice": 2299 }
+      ],
+      "detailsUrl": "/treks/athirapally-nadukani/index.html"
     },
     "test-sandbox-trek": (function () {
       var fmt = function (offset) {
