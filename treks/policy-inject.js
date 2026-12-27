@@ -1907,6 +1907,37 @@
         pointer-events: none !important;
       }
 
+      /* Overview Collage Floating Pill Badge (prevents rigid circle overflow) */
+      .img-stack .img-float {
+        width: max-content !important;
+        height: auto !important;
+        min-width: 120px !important;
+        max-width: min(250px, 88%) !important;
+        border-radius: 16px !important;
+        padding: 12px 20px !important;
+        text-align: center !important;
+        border: 4px solid #ffffff !important;
+        box-shadow: 0 10px 25px -5px rgba(235, 90, 13, 0.42), 0 8px 10px -6px rgba(0, 0, 0, 0.16) !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+      }
+      .img-stack .img-float span {
+        display: block !important;
+        font-size: clamp(1.15rem, 2.2vw, 1.45rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+      }
+      .img-stack .img-float small {
+        display: block !important;
+        font-size: clamp(10px, 1.1vw, 12px) !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        margin-top: 4px !important;
+        text-align: center !important;
+        white-space: normal !important;
+      }
+
       /* Universal Touch Targets & Tap Safety */
       button, a, [role="button"],
       .nav-cta, .nav-callback-btn, .btn-p, .btn-wa, .btn-g,
