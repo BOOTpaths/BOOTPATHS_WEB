@@ -1042,7 +1042,14 @@
 
   async function injectTrekkerStories(matchedDoc, rawSlug) {
     try {
-      if (document.getElementById('bp-trekker-stories-section')) return;
+      const existingStoriesEl = document.getElementById('bp-trekker-stories-section');
+      if (existingStoriesEl) {
+        if (existingStoriesEl.getAttribute('data-bp-fallback') === '1') {
+          existingStoriesEl.remove();
+        } else {
+          return;
+        }
+      }
       const trekId = (matchedDoc && matchedDoc.id) ? matchedDoc.id : rawSlug;
       const trekTitle = (matchedDoc && (matchedDoc.title || matchedDoc.name))
         ? (matchedDoc.title || matchedDoc.name)
