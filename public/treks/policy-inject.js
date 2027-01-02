@@ -1,4 +1,54 @@
 (function () {
+  function applySubWebsiteClientProtection() {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    const host = (window.location.hostname || "").toLowerCase();
+    const isLocalDev = host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0";
+    if (isLocalDev) return;
+
+    if (!window.__bpClientProtectionBound) {
+      window.__bpClientProtectionBound = true;
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      });
+      document.addEventListener("keydown", function (e) {
+        const key = String(e.key || "").toUpperCase();
+        const isF12 = e.key === "F12" || e.keyCode === 123;
+        const isCtrlShiftCombo = e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C");
+        const isMacOptionCombo = e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U");
+        const isMacShiftCombo = e.metaKey && e.shiftKey && (key === "I" || key === "J" || key === "C");
+        const isViewSource = (e.ctrlKey || e.metaKey) && !e.shiftKey && key === "U";
+
+        if (isF12 || isCtrlShiftCombo || isMacOptionCombo || isMacShiftCombo || isViewSource) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      });
+    }
+
+    if (window.self === window.top && !window.__bpConsoleWarningPrinted) {
+      window.__bpConsoleWarningPrinted = true;
+      try {
+        const con = window.console;
+        if (con) {
+          if (typeof con.clear === "function") con.clear();
+          if (typeof con.log === "function") {
+            con.log(
+              "%cSTOP!",
+              "color: #ea580c; font-size: 42px; font-weight: 900; -webkit-text-stroke: 1px #7c2d12;"
+            );
+            con.log(
+              "%cThis browser feature is intended for developers. Unauthorized inspection, copying, or tampering with BOOTpaths code is prohibited.",
+              "font-size: 14px; color: #374151;"
+            );
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  applySubWebsiteClientProtection();
+
   const POLICIES = {
     kerala: {
       title: "1-Day / 2-Day Kerala Treks Cancellation Policy",
@@ -1170,7 +1220,10 @@
         });
       });
     } catch (err) {
-      console.warn('Trekker stories sub-website notice:', err);
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1') {
+        console.warn('Trekker stories sub-website notice:', err);
+      }
     }
   }
 
@@ -1287,7 +1340,10 @@
             }
           }
         } catch (flagErr) {
-          console.warn('Feature flag fetch notice:', flagErr);
+          const host = (window.location.hostname || '').toLowerCase();
+          if (host === 'localhost' || host === '127.0.0.1') {
+            console.warn('Feature flag fetch notice:', flagErr);
+          }
         }
 
         // If enabled and doc has galleryPhotos / galleryImages / galleryCount, inject dynamic gallery

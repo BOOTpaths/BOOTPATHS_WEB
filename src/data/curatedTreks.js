@@ -479,7 +479,7 @@ export const CURATED_TREKS = [
     tagColor: 'bg-autumn-amber/20 text-autumn-amber border-autumn-amber/40',
     detailsUrl: '/treks/annapurna-base-camp/index.html',
     description: 'Walk past terraced Gurung villages in Ghandruk, climb the stone stairways of Chhomrong, and spend the night at Annapurna Base Camp (4,130 m).',
-    image: '/treks/annapurna-base-camp/images/abc-hero.jpg',
+    image: '/treks/annapurna-base-camp/images/abc-sanctuary-hero.jpg',
     inclusion: ['Pokhara Transfers', 'Teahouse Lodging', 'ACAP Permits'],
     batchDates: ['Apr 03, 2027', 'Apr 17, 2027', 'May 01, 2027'],
     isVisible: true
@@ -543,7 +543,7 @@ export const CURATED_TREKS = [
     detailsUrl: '/treks/kumaraparvatha/index.html',
     detailsLink: '/treks/kumaraparvatha/index.html',
     description: '14 km through the forests of Pushpagiri, a night at a local homestay, and a summit worth every uphill step.',
-    image: '/treks/kumaraparvatha/images/kp_hero.jpg',
+    image: '/treks/kumaraparvatha/images/hero.jpeg',
     inclusion: ['Mangaluru Transfers', 'Forest Permits & Guide', 'Homestay Stay', 'All Meals'],
     batchDates: ['Jan 09-10, 2027'],
     date: 'Jan 9, 2027',

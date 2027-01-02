@@ -697,7 +697,9 @@ export function normalizeTrekSubsitePath(rawPath) {
     .replace(/\/treks\/meeshapulimala\//gi, '/treks/meesapulimala/')
     .replace(/\/treks\/silent-valley\/silent\s+valley\//gi, '/treks/silent-valley/')
     .replace(/\/treks\/silentvalley\//gi, '/treks/silent-valley/')
-    .replace(/\/treks\/banasura\//g, '/treks/Banasura/');
+    .replace(/\/treks\/banasura\//g, '/treks/Banasura/')
+    .replace(/\/treks\/kumaraparvatha\/images\/kp_hero\.jpg/gi, '/treks/kumaraparvatha/images/hero.jpeg')
+    .replace(/\/treks\/annapurna-base-camp\/images\/abc-hero\.jpg/gi, '/treks/annapurna-base-camp/images/abc-sanctuary-hero.jpg');
 }
 
 /**

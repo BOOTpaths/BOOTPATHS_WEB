@@ -160,5 +160,3 @@ document.querySelectorAll('.flag').forEach((flag, i) => {
   flag.style.animationDelay = (i * 0.15) + 's';
   flag.style.animationDuration = (2.5 + Math.random() * 1.5) + 's';
 });
-
-console.log('🏔️ Bootpaths EBC Trek Page Loaded');

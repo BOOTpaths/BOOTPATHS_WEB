@@ -12,6 +12,7 @@ export default defineConfig({
     terserOptions: {
       compress: {
         drop_debugger: true,
+        pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
       },
       mangle: true,
       format: {

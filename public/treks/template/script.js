@@ -5,6 +5,31 @@
 
 'use strict';
 
+(function initTemplateClientProtection() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const host = (window.location.hostname || '').toLowerCase();
+  if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') return;
+  if (!window.__bpClientProtectionBound) {
+    window.__bpClientProtectionBound = true;
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    document.addEventListener('keydown', function (e) {
+      const key = String(e.key || '').toUpperCase();
+      const isF12 = e.key === 'F12' || e.keyCode === 123;
+      const isCtrlShiftCombo = e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C');
+      const isMacOptionCombo = e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'C' || key === 'U');
+      const isMacShiftCombo = e.metaKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C');
+      const isViewSource = (e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'U';
+      if (isF12 || isCtrlShiftCombo || isMacOptionCombo || isMacShiftCombo || isViewSource) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    });
+  }
+})();
+
 // -------------------------------------------------------------
 // 1. MOBILE NAVIGATION & BACKDROP
 // -------------------------------------------------------------
