@@ -367,5 +367,3 @@ function handleMediaSubmit(event) {
   closeMediaUploadModal();
   alert('✨ Success! Your media has been added to the Chokkramudi gallery feed.');
 }
-
-console.log('🏔️ Bootpaths Chokkramudi Trek Page Initialized');
