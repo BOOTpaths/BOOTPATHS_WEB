@@ -66,7 +66,15 @@ export default function Footer({ onOpenPolicy, isCareersEnabled = true }) {
         
         {/* Brand Info */}
         <div className="lg:col-span-2 space-y-6">
-          <a href="#" className="flex items-center">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center"
+          >
             <img 
               src="/logo.png" 
               alt="BOOTpaths" 

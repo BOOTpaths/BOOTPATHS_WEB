@@ -1,17 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Heart } from 'lucide-react';
+import {
+  normalizeBatches,
+  getNextUpcomingBatch,
+  getNextBatchInMonth,
+  isTrekHiddenOrDraft,
+  getTrekDisplayPriceInfo,
+} from '../utils/trekHelpers';
 
-export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBookNow }) {
+export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBookNow, selectedMonth = null }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [imgSrc, setImgSrc] = useState(trek.image || trek.coverImage || trek.thumbnail || '/placeholder-trek.jpg');
 
-  const isHidden = trek.isVisible === false || trek.isHidden === true || trek.status === 'draft' || trek.status === 'hidden';
+  useEffect(() => {
+    setImgSrc(trek.image || trek.coverImage || trek.thumbnail || '/placeholder-trek.jpg');
+  }, [trek.image, trek.coverImage, trek.thumbnail]);
+
+  const isHidden = isTrekHiddenOrDraft(trek);
 
   const handleDetailsClick = (e) => {
     if (e) e.stopPropagation();
-    if (isHidden) {
-      return;
-    }
 
     if (onOpenTrekPreview) {
       onOpenTrekPreview(trek);
@@ -24,24 +32,31 @@ export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBook
     }
   };
 
-  // Multi-batch support & earliest upcoming active batch
-  const allDates = trek.batchDates && Array.isArray(trek.batchDates) && trek.batchDates.length > 0 
-    ? trek.batchDates 
-    : (trek.dates ? (Array.isArray(trek.dates) ? trek.dates : [trek.dates]) : (trek.date ? [trek.date] : []));
-  const activeBatchDate = allDates.length > 0 ? allDates[0] : (trek.date || null);
-  const slotsCount = Number(trek.availableSlots ?? trek.slotsLeft ?? trek.slots ?? 0);
+  // Multi-batch support & earliest upcoming active batch (chronologically >= today)
+  const normalizedBatches = normalizeBatches(trek);
+  const upcomingMatch =
+    selectedMonth !== null && selectedMonth !== undefined
+      ? getNextBatchInMonth(trek, selectedMonth) || getNextUpcomingBatch(trek)
+      : getNextUpcomingBatch(trek);
+  const activeBatchObj =
+    upcomingMatch ||
+    normalizedBatches.find(b => b.slots > 0) ||
+    normalizedBatches[0];
+  const activeBatchDate = activeBatchObj ? activeBatchObj.date : (trek.nextBatchDate || trek.date || null);
+  const slotsCount = activeBatchObj ? activeBatchObj.slots : Number(trek.availableSlots ?? trek.slotsLeft ?? trek.slots ?? 0);
 
   const handleBookClick = (e) => {
     if (e) e.stopPropagation();
     if (isHidden) {
+      handleDetailsClick(e);
       return;
     }
 
     if (slotsCount <= 0) {
-      // Check if there is another upcoming batch date
-      const alternativeBatch = (allDates.length > 1) ? allDates[1] : null;
+      // Check if there is another upcoming batch date with available slots
+      const alternativeBatch = normalizedBatches.find(b => b.slots > 0);
       if (alternativeBatch && onBookNow) {
-        onBookNow(trek, alternativeBatch);
+        onBookNow(trek, alternativeBatch.date);
         return;
       }
       // If completely full, trigger request callback
@@ -59,11 +74,12 @@ export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBook
 
   const tagText = trek.tag || (slotsCount !== undefined && Number(slotsCount) <= 5 && Number(slotsCount) > 0 ? 'LIMITED SLOTS' : null);
   const trekName = trek.name || trek.title || 'Wilderness Trail';
+  const priceInfo = getTrekDisplayPriceInfo(trek);
 
   return (
     <div 
       onClick={handleDetailsClick}
-      className={`group bg-white border border-[#E7E7E4] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full ${isHidden ? 'bg-slate-50/40 cursor-default' : 'cursor-pointer'}`}
+      className={`group bg-white border border-[#E7E7E4] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between h-full cursor-pointer ${isHidden ? 'bg-slate-50/40' : ''}`}
     >
       {/* Top Image Container */}
       <div className="relative w-full aspect-[16/10] overflow-hidden bg-slate-100 rounded-t-xl">
@@ -154,13 +170,22 @@ export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBook
 
       {/* Card Body */}
       <div className="flex flex-col flex-1">
-        {/* Compact Metadata Line */}
-        <div className="px-4 pt-3 pb-1 flex items-center flex-wrap gap-1.5 text-[11px] text-[#6B7280] font-medium font-['Open_Sans']">
-          <span>{trek.duration || "3 Days"}</span>
-          <span>•</span>
-          <span>{trek.difficulty || "Moderate"}</span>
-          <span>•</span>
-          <span>{trek.altitude || "2,383m"}</span>
+        {/* Compact Metadata Line + Dynamic Batch Price */}
+        <div className="px-4 pt-3 pb-1 flex items-center justify-between gap-2 text-[11px] text-[#6B7280] font-medium font-['Open_Sans']">
+          <div className="flex items-center flex-wrap gap-1.5 min-w-0">
+            <span>{trek.duration || "3 Days"}</span>
+            <span>•</span>
+            <span>{trek.difficulty || "Moderate"}</span>
+            <span>•</span>
+            <span>{trek.altitude || "2,383m"}</span>
+          </div>
+          {priceInfo.minPrice > 0 && (
+            <div className="shrink-0 flex items-baseline gap-1 text-right">
+              <span className="font-extrabold text-xs text-[#C85A17]">
+                {priceInfo.label}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Trek Title */}
@@ -183,19 +208,11 @@ export default function TrekCard({ trek, onGetDetails, onOpenTrekPreview, onBook
           <div className="w-full">
             <button
               type="button"
-              disabled
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center justify-center gap-1.5 opacity-90 select-none font-['Open_Sans']"
-              title="This expedition is currently closed or in draft mode"
+              onClick={handleDetailsClick}
+              className="w-full py-2.5 min-h-[44px] px-3 rounded-lg bg-[#221d1a] hover:bg-[#EB5A0D] text-white font-bold text-xs uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5 transition-colors font-['Open_Sans'] shadow-sm border-none"
             >
-              <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-              </svg>
-              <span>Currently Unavailable</span>
+              <span>VIEW TREK DETAILS</span>
             </button>
-            <p className="text-[10px] text-center text-slate-400 mt-1 font-medium font-['Open_Sans']">
-              Trail registrations temporarily suspended
-            </p>
           </div>
         ) : (
           <>

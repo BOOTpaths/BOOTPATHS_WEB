@@ -23,9 +23,11 @@ import {
   Compass
 } from 'lucide-react';
 import { db, auth } from '../config/firebase';
-import { maskGovtId, maskGovtIdCard } from '../utils/masking';
-import { isTrekCompleted } from '../utils/dateUtils';
+import { maskGovtId, maskGovtIdCard, isMasked, isTrekCompleted, computeAgeFromDob, getMaxDobDateString, formatBookingDateTime } from '../utils/trekHelpers';
+import { calculateRefundPreview, formatEmiDateDisplay } from '../utils/emiCalculator';
 import { collection, query, where, onSnapshot, doc, setDoc } from 'firebase/firestore';
+
+const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
 
 const HEALTH_ASSESSMENT_OPTIONS = [
   "Fit and prepared for high-altitude trek",
@@ -55,6 +57,7 @@ export default function UserDashboard({
   walletBalance,
   walletTransactions,
   onConfirmCancellation,
+  onPayNextEmi,
   profileData,
   setProfileData,
   isSavingProfile,
@@ -83,9 +86,9 @@ export default function UserDashboard({
   );
 
   let currentIdType = profileData.idType;
-  let currentIdNumber = profileData.idNumber;
+  let currentIdNumber = profileData.idNumber !== undefined ? profileData.idNumber : profileData.govtId;
   if (!currentIdType || currentIdNumber === undefined) {
-    const rawCard = profileData.idCardNumber || '';
+    const rawCard = profileData.idCardNumber || profileData.govtId || '';
     let found = false;
     for (const t of ID_TYPE_OPTIONS) {
       if (rawCard.toLowerCase().startsWith(t.toLowerCase() + ':')) {
@@ -103,15 +106,30 @@ export default function UserDashboard({
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    if (!auth.currentUser) return;
-    
+    const activeUid = auth.currentUser?.uid || user?.uid;
+    if (!activeUid || activeUid.startsWith('guest-')) {
+      const authErr = 'Please sign in with a valid account to save your hiker credentials.';
+      console.error(authErr);
+      setErrorMessage(authErr);
+      return;
+    }
+
     setIsSaving(true);
     setSuccessMessage("");
     setErrorMessage("");
 
     try {
-      const userRef = doc(db, "users", auth.currentUser.uid);
-      
+      const dobValue = (profileData.dob || "").trim();
+      const computedAge = computeAgeFromDob(dobValue, profileData.age);
+      if (!dobValue) {
+        throw new Error("Please select your Date of Birth (DOB).");
+      }
+      if (!computedAge || Number(computedAge) < 10 || Number(computedAge) > 90) {
+        throw new Error("Participant must be between 10 and 90 years old based on DOB.");
+      }
+
+      const userRef = doc(db, "users", activeUid);
+
       const selectedHealth = profileData.healthAssessment || currentHealth || "Fit and prepared for high-altitude trek";
       const selectedHealthOther = profileData.healthOtherDetails !== undefined ? profileData.healthOtherDetails : currentHealthOther;
       const resolvedFitness = selectedHealth === "Other:" && selectedHealthOther?.trim()
@@ -119,14 +137,22 @@ export default function UserDashboard({
         : selectedHealth;
 
       const selectedIdType = profileData.idType || currentIdType || "Aadhaar Card";
-      const rawIdNum = (profileData.idNumber !== undefined ? profileData.idNumber : (currentIdNumber || profileData.idCardNumber || "")).trim();
+      const rawIdInput = (profileData.idNumber !== undefined ? profileData.idNumber : (currentIdNumber || profileData.govtId || profileData.idCardNumber || "")).trim();
+      const rawIdNum = rawIdInput.includes(":") ? rawIdInput.slice(rawIdInput.indexOf(":") + 1).trim() : rawIdInput;
+
+      if (!rawIdNum) {
+        throw new Error("Please enter your Government ID number.");
+      }
+
+      // Strictly mask Aadhaar / Govt ID before saving to Firestore (never store raw 12-digit Aadhaar)
       const maskedIdNum = maskGovtId(selectedIdType, rawIdNum);
       const formattedIdCard = `${selectedIdType}: ${maskedIdNum}`;
 
       const profileDataToSave = {
-        fullName: (profileData.fullName || user.name || "").trim(),
-        email: (profileData.email || user.email || "").trim(),
-        age: Number(profileData.age) || 0,
+        fullName: (profileData.fullName || user?.name || "").trim(),
+        email: (profileData.email || user?.email || "").trim(),
+        dob: dobValue,
+        age: Number(computedAge) || 0,
         gender: profileData.gender || "",
         whatsapp: (profileData.whatsapp || profileData.mobile || "").trim(),
         mobile: (profileData.whatsapp || profileData.mobile || "").trim(),
@@ -136,22 +162,23 @@ export default function UserDashboard({
         healthOtherDetails: selectedHealthOther?.trim() || "",
         fitnessLevel: resolvedFitness,
         idType: selectedIdType,
+        govtId: maskedIdNum,
         idNumber: maskedIdNum,
         idCardNumber: formattedIdCard,
         emergencyName: (profileData.emergencyName || profileData.emergencyContact || "").trim(),
         emergencyContact: (profileData.emergencyName || profileData.emergencyContact || "").trim(),
         emergencyPhone: (profileData.emergencyPhone || "").trim(),
         isProfileComplete: Boolean(
-          (profileData.fullName || user.name)?.trim() &&
-          profileData.age &&
-          Number(profileData.age) >= 10 &&
+          (profileData.fullName || user?.name)?.trim() &&
+          dobValue &&
+          Number(computedAge) >= 10 &&
           profileData.gender &&
           (profileData.whatsapp || profileData.mobile)?.trim() &&
           profileData.hometown?.trim() &&
           profileData.dietary &&
           selectedHealth &&
           (selectedHealth !== "Other:" || selectedHealthOther?.trim()) &&
-          selectedIdNum &&
+          maskedIdNum &&
           (profileData.emergencyName || profileData.emergencyContact)?.trim() &&
           profileData.emergencyPhone?.trim()
         ),
@@ -163,35 +190,73 @@ export default function UserDashboard({
         delete profileDataToSave.role;
       }
 
-      // Merge update into Firestore
+      // 1. Create or merge user document in Firestore (strictly masked PII)
       await setDoc(userRef, {
         ...profileDataToSave,
         profile: profileDataToSave,
-        name: profileDataToSave.fullName || user.name
+        name: profileDataToSave.fullName || user?.name || ""
       }, { merge: true });
 
-      // Cache in localStorage for instant checkout access
+      // 2. Cache strictly masked profile in localStorage for instant checkout access
       try {
         localStorage.setItem("bootpaths_hiker_profile", JSON.stringify(profileDataToSave));
+        if (!isMasked(rawIdNum)) {
+          sessionStorage.setItem("bootpaths_hiker_raw_id", JSON.stringify({
+            idType: selectedIdType,
+            idNumber: rawIdNum
+          }));
+        }
       } catch (cacheErr) {
-        console.warn("Could not cache profile in localStorage:", cacheErr);
+        console.warn("Could not cache profile in browser storage:", cacheErr);
       }
 
       if (setProfileData) {
         setProfileData(prev => ({ ...prev, ...profileDataToSave }));
       }
 
-      // Visual Feedback
+      // 3. Visual Feedback immediately after Firestore succeeds
       setSuccessMessage("Hiker Vital Credentials saved successfully!");
       setIsSaved(true);
       setTimeout(() => {
         setIsSaved(false);
       }, 2500);
-    } catch (error) {
-      if (!import.meta.env.PROD) {
-        console.error("Error updating profile credentials:", error);
+
+      // 4. Separate non-blocking Google Sheets webhook POST (carries unmasked Aadhaar only when entered)
+      try {
+        const unmaskedForSheets = !isMasked(rawIdNum) ? rawIdNum : maskedIdNum;
+        const sheetsIdCard = `${selectedIdType}: ${unmaskedForSheets}`;
+        await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "HIKER_PROFILE",
+            timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+            userId: activeUid,
+            fullName: profileDataToSave.fullName,
+            email: profileDataToSave.email,
+            dob: dobValue,
+            age: Number(computedAge),
+            gender: profileDataToSave.gender,
+            whatsapp: profileDataToSave.whatsapp,
+            hometown: profileDataToSave.hometown,
+            dietary: profileDataToSave.dietary,
+            healthAssessment: resolvedFitness,
+            fitnessLevel: resolvedFitness,
+            idType: selectedIdType,
+            govtId: unmaskedForSheets,
+            idNumber: unmaskedForSheets ? `'${unmaskedForSheets}` : "N/A",
+            idCardNumber: sheetsIdCard,
+            emergencyName: profileDataToSave.emergencyName,
+            emergencyPhone: profileDataToSave.emergencyPhone
+          })
+        });
+      } catch (webhookErr) {
+        console.warn("Google Sheets Hiker Registry webhook notice (Firestore save succeeded):", webhookErr);
       }
-      setErrorMessage("Failed to save credentials. Please check your network or try again.");
+    } catch (error) {
+      console.error("Error updating profile credentials:", error);
+      setErrorMessage(error?.message || "Failed to save credentials. Please check your network or try again.");
     } finally {
       setIsSaving(false);
     }
@@ -206,8 +271,16 @@ export default function UserDashboard({
       snapshot.forEach((doc) => {
         docs.push({ id: doc.id, ...doc.data() });
       });
-      // Sort bookings by date descending
-      docs.sort((a, b) => new Date(b.date) - new Date(a.date));
+      // Sort bookings by bookedAt / createdAt / date descending
+      const toMs = (rec) => {
+        const v = rec?.bookedAt || rec?.createdAt || rec?.date || rec?.batchDate;
+        if (!v) return 0;
+        if (typeof v?.toMillis === 'function') return v.toMillis();
+        if (typeof v?.seconds === 'number') return v.seconds * 1000;
+        const ms = new Date(v).getTime();
+        return Number.isNaN(ms) ? 0 : ms;
+      };
+      docs.sort((a, b) => toMs(b) - toMs(a));
       setUserBookings(docs);
     }, (err) => {
       console.warn('User bookings subscription error:', err);
@@ -218,48 +291,19 @@ export default function UserDashboard({
 
   if (!isOpen || !user) return null;
 
-  // Calculate cancellation details when a booking is selected
+  // Calculate live cancellation & refund breakdown via BOOTpaths 5-tier policy engine
   const getCancelDetails = (booking) => {
     if (!booking) return null;
-    
-    // Calculate days remaining before trek
-    const trekDate = new Date(booking.date);
-    const today = new Date();
-    const diffTime = trekDate - today;
-    const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    let refundPercentage = 50; // default for 15-30 days
-    let tierLabel = '15–30 Days (50% Refund Tier)';
-
-    if (daysRemaining > 30) {
-      refundPercentage = 90;
-      tierLabel = '> 30 Days (90% Refund Tier)';
-    } else if (daysRemaining >= 15) {
-      refundPercentage = 50;
-      tierLabel = '15–30 Days (50% Refund Tier)';
-    } else {
-      refundPercentage = 20; // 1 day before / short notice minimum tier
-      tierLabel = '< 15 Days (20% Minimum Refund Tier)';
-    }
-
-    const baseRefundAmount = Math.round(booking.price * (refundPercentage / 100));
-    const bonusCreditAmount = Math.round(baseRefundAmount * 1.5);
-    const extraBonusValue = bonusCreditAmount - baseRefundAmount;
-
-    // Calculate 12-month expiry date
-    const expiryDate = new Date();
-    expiryDate.setFullYear(expiryDate.getFullYear() + 1);
-    const formattedExpiry = expiryDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-
-    return {
-      daysRemaining: Math.max(1, daysRemaining),
-      refundPercentage,
-      tierLabel,
-      baseRefundAmount,
-      bonusCreditAmount,
-      extraBonusValue,
-      formattedExpiry
-    };
+    const rawBatchDate = booking.batchDate || booking.date || booking.selectedDate || '';
+    const totalFee = Number(booking.totalAmount ?? booking.totalPrice ?? booking.price ?? 0) || 0;
+    const paidAmount = Number(booking.amountPaid ?? booking.price ?? totalFee) || 0;
+    return calculateRefundPreview({
+      trek: booking,
+      trekCategory: booking.trekCategory || booking.category || booking.title,
+      totalAmount: totalFee,
+      amountPaid: paidAmount,
+      batchDate: rawBatchDate,
+    });
   };
 
   const cancelDetails = getCancelDetails(selectedBookingForCancel);
@@ -267,38 +311,50 @@ export default function UserDashboard({
   const handleProcessCancellation = () => {
     if (!selectedBookingForCancel || !cancelDetails) return;
     const targetBooking = selectedBookingForCancel;
+    const targetBatchDate = targetBooking.batchDate || targetBooking.date || targetBooking.selectedDate || '';
 
-    if (isTrekCompleted(targetBooking.batchDate || targetBooking.date || targetBooking.selectedDate)) {
+    if (isTrekCompleted(targetBatchDate)) {
       alert("This expedition date has already passed and can no longer be cancelled.");
       setSelectedBookingForCancel(null);
       return;
     }
 
-    // Dispatch webhook POST request to Google Apps Script URL
-    try {
-      const webhookUrl = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
-      fetch(webhookUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "UPDATE_STATUS",
-          bookingId: targetBooking.id || targetBooking.bookingId || targetBooking.displayId,
-          newStatus: "CANCELLED",
-          status: "CANCELLED",
-          cancelledBy: "user"
-        })
-      }).catch((err) => console.error("Dashboard Cancellation Webhook Notice:", err));
-    } catch (err) {
-      console.warn("Webhook dispatch notice:", err);
-    }
+    const cancelledAt = new Date().toISOString();
 
     if (onConfirmCancellation) {
       onConfirmCancellation({
         booking: targetBooking,
         refundOption: selectedRefundOption,
-        cancelDetails
+        cancelDetails,
+        cancelledAt
       });
+    } else {
+      // Fallback webhook dispatch when used standalone
+      try {
+        const rawDest = targetBooking.trekDestination || targetBooking.trekTitle || targetBooking.trekName || targetBooking.title || 'Unassigned_Treks';
+        const isTestBk = Boolean(targetBooking.isTestBooking || targetBooking.trekId === 'test-sandbox-trek' || /sandbox booking simulator/i.test(rawDest));
+        const trekDest = (isTestBk && !rawDest.startsWith('[TEST]')) ? `[TEST] ${rawDest}` : rawDest;
+        fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "UPDATE_STATUS",
+            bookingId: targetBooking.bookingId || targetBooking.displayId || targetBooking.id,
+            trekDestination: trekDest,
+            trekTitle: trekDest,
+            isTestBooking: isTestBk,
+            batchDate: targetBatchDate,
+            bookedAt: targetBooking.bookedAt || (typeof targetBooking.createdAt === 'string' ? targetBooking.createdAt : ''),
+            newStatus: "CANCELLED",
+            status: "CANCELLED",
+            cancelledAt,
+            cancelledBy: "user"
+          })
+        }).catch((err) => console.error("Dashboard Cancellation Webhook Notice:", err));
+      } catch (err) {
+        console.warn("Webhook dispatch notice:", err);
+      }
     }
     setSelectedBookingForCancel(null);
   };
@@ -364,7 +420,7 @@ export default function UserDashboard({
               }`}
             >
               <Wallet className="h-4 w-4" />
-              <span>Trail Wallet</span>
+              <span>BOOTPATHS WALLET</span>
               {walletBalance > 0 && (
                 <span className="ml-auto inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#C1571F] text-white">
                   ₹{walletBalance.toLocaleString('en-IN')}
@@ -475,19 +531,26 @@ export default function UserDashboard({
                     const isCancelled = statusUpper === 'CANCELLED';
                     const rawDate = record.batchDate || record.date || record.selectedDate;
                     const completed = !isCancelled && (statusUpper === 'CONFIRMED' || statusUpper === 'COMPLETED') && isTrekCompleted(rawDate);
-                    const isConfirmed = !isCancelled && !completed && (statusUpper === 'CONFIRMED');
+                    const totalAmt = Number(record.totalAmount ?? record.totalPrice ?? record.price ?? 0) || 0;
+                    const amountPaid = Number(record.amountPaid ?? record.price ?? totalAmt) || 0;
+                    const balanceDue = Number(record.balanceDue ?? Math.max(0, totalAmt - amountPaid)) || 0;
+                    const emiList = Array.isArray(record.emiSchedule) ? record.emiSchedule : [];
+                    const paidEmiCount = emiList.filter((i) => String(i.status || '').toUpperCase() === 'PAID').length;
+                    const nextPendingEmi = emiList.find((i) => String(i.status || '').toUpperCase() !== 'PAID') || (balanceDue > 0 ? { installmentNumber: paidEmiCount + 1, amount: balanceDue, dueDate: rawDate } : null);
+                    const emiPct = totalAmt > 0 ? Math.min(100, Math.round((amountPaid / totalAmt) * 100)) : 100;
 
                     return (
                       <div 
                         key={record.id} 
-                        className={`flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-2xl border transition-all ${
+                        className={`flex flex-col p-5 rounded-2xl border transition-all gap-4 ${
                           isCancelled 
                             ? 'border-[#E7E7E4] bg-[#FFFFFF] opacity-75 shadow-sm' 
                             : 'border-[#E7E7E4] bg-[#FFFFFF] hover:border-[#C1571F]/40 shadow-sm'
                         }`}
                       >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
                             <span className="text-xxs font-mono text-[#52524E] bg-[#F8F8F6] px-2 py-0.5 rounded border border-[#E7E7E4] font-bold">
                               {record.id}
                             </span>
@@ -506,46 +569,112 @@ export default function UserDashboard({
                                 Confirmed
                               </span>
                             )}
+                            {record.paymentPlan && record.paymentPlan !== 'FULL' && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#FFF4EC] text-[#C1571F] border border-[#C1571F]/25">
+                                {record.paymentPlan}
+                              </span>
+                            )}
                           </div>
-                          <h4 className="font-outfit text-lg font-bold text-[#1A1A18] mt-1">{record.title}</h4>
+                          <h4 className="font-outfit text-lg font-bold text-[#1A1A18] mt-1">{record.title || record.trekTitle || record.trekName}</h4>
                           <span className="text-xs text-[#52524E] flex items-center gap-2 mt-0.5">
                             <Calendar className="h-3.5 w-3.5 text-[#C1571F]" />
                             {rawDate && !isNaN(new Date(rawDate).getTime())
                               ? new Date(rawDate).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
                               : (rawDate || 'Scheduled Batch')}
                           </span>
+                          {(() => {
+                            const bookedDisplay = formatBookingDateTime(record.bookedAt || record.createdAt || record.timestamp);
+                            const cancelledDisplay = formatBookingDateTime(record.cancelledAt);
+                            return (
+                              <div className="flex flex-col gap-0.5 mt-1 text-[11px] text-[#718096]">
+                                {bookedDisplay && (
+                                  <span>
+                                    <span className="font-semibold text-[#52524E]">Booked On:</span> {bookedDisplay}
+                                  </span>
+                                )}
+                                {isCancelled && cancelledDisplay && (
+                                  <span className="text-[#8C2B2A]">
+                                    <span className="font-semibold">Cancelled On:</span> {cancelledDisplay}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
 
-                        <div className="mt-4 sm:mt-0 flex flex-col items-start sm:items-end justify-between border-t sm:border-t-0 border-[#E7E7E4] pt-3 sm:pt-0 gap-2">
-                          <div className="text-right">
+                        <div className="mt-2 sm:mt-0 flex flex-col items-start sm:items-end justify-between border-t sm:border-t-0 border-[#E7E7E4] pt-3 sm:pt-0 gap-2">
+                          <div className="text-left sm:text-right">
                             <span className="text-xs text-[#52524E] block">{record.trekkers} Explorer{record.trekkers > 1 ? 's' : ''}</span>
-                            <span className="font-outfit text-xl font-black text-[#C1571F]">₹{Number(record.price || 0).toLocaleString('en-IN')}</span>
+                            <span className="font-outfit text-xl font-black text-[#C1571F]">₹{totalAmt.toLocaleString('en-IN')}</span>
+                            {balanceDue > 0 && !isCancelled && (
+                              <span className="text-[11px] font-bold text-amber-700 block">
+                                Paid ₹{amountPaid.toLocaleString('en-IN')} · Due ₹{balanceDue.toLocaleString('en-IN')}
+                              </span>
+                            )}
                           </div>
 
                           {/* ACTION BUTTONS */}
-                          {isCancelled ? (
-                            <span className="text-[10px] font-bold text-[#8C2B2A] uppercase tracking-wider bg-[#8C2B2A]/10 px-2.5 py-1 rounded-md">
-                              Cancelled & Processed
-                            </span>
-                          ) : completed ? (
-                            <span className="inline-block px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg select-none">
-                              Expedition Completed
-                            </span>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                if (isTrekCompleted(rawDate)) {
-                                  alert("This expedition date has already passed and can no longer be cancelled.");
-                                  return;
-                                }
-                                setSelectedBookingForCancel(record);
-                              }}
-                              className="border border-[#8C2B2A] text-[#8C2B2A] hover:bg-[#8C2B2A] hover:text-white rounded-lg px-3.5 py-2 min-h-[44px] text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs cursor-pointer"
-                            >
-                              Cancel Booking
-                            </button>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {!isCancelled && !completed && balanceDue > 0 && nextPendingEmi && onPayNextEmi && (
+                              <button
+                                type="button"
+                                onClick={() => onPayNextEmi(record, nextPendingEmi)}
+                                className="rounded-lg bg-[#C1571F] hover:bg-[#A84310] text-white px-3.5 py-2 min-h-[44px] text-xs font-extrabold uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+                              >
+                                PAY NEXT EMI (₹{Number(nextPendingEmi.amount || 0).toLocaleString('en-IN')})
+                              </button>
+                            )}
+
+                            {isCancelled ? (
+                              <span className="text-[10px] font-bold text-[#8C2B2A] uppercase tracking-wider bg-[#8C2B2A]/10 px-2.5 py-1 rounded-md">
+                                Cancelled & Processed
+                              </span>
+                            ) : completed ? (
+                              <span className="inline-block px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg select-none">
+                                Expedition Completed
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isTrekCompleted(rawDate)) {
+                                    alert("This expedition date has already passed and can no longer be cancelled.");
+                                    return;
+                                  }
+                                  setSelectedBookingForCancel(record);
+                                }}
+                                className="border border-[#8C2B2A] text-[#8C2B2A] hover:bg-[#8C2B2A] hover:text-white rounded-lg px-3.5 py-2 min-h-[44px] text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                              >
+                                Cancel Booking
+                              </button>
+                            )}
+                          </div>
                         </div>
+                        </div>
+
+                        {/* EMI Progress Bar for Active Partial-EMI Bookings */}
+                        {!isCancelled && balanceDue > 0 && (
+                          <div className="rounded-xl bg-[#FAF8F5] border border-[#C1571F]/20 p-3.5 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="font-bold text-[#1A1A18]">
+                                {emiList.length > 0
+                                  ? `${paidEmiCount} of ${emiList.length} EMIs Paid • ₹${amountPaid.toLocaleString('en-IN')} / ₹${totalAmt.toLocaleString('en-IN')}`
+                                  : `Paid ₹${amountPaid.toLocaleString('en-IN')} / ₹${totalAmt.toLocaleString('en-IN')}`}
+                              </span>
+                              {nextPendingEmi && (
+                                <span className="text-[11px] font-bold text-[#C1571F]">
+                                  Next due: {formatEmiDateDisplay(nextPendingEmi.dueDate)}
+                                </span>
+                              )}
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-[#E7E2DA] overflow-hidden">
+                              <div
+                                className="h-full bg-[#C1571F] rounded-full transition-all duration-300"
+                                style={{ width: `${emiPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   });
@@ -603,20 +732,29 @@ export default function UserDashboard({
                     />
                   </div>
 
-                  {/* Row 2: Age | Gender */}
+                  {/* Row 2: DOB (computes Age dynamically) | Gender */}
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-[#52524E] mb-1.5">
-                      Age <span className="text-red-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-[10px] font-bold uppercase tracking-widest text-[#52524E]">
+                        DOB <span className="text-red-500">*</span>
+                      </label>
+                      {profileData.dob && computeAgeFromDob(profileData.dob) !== '' && (
+                        <span className="text-[10px] font-bold text-[#C1571F] bg-[#FFF2EA] px-2 py-0.5 rounded-full">
+                          Age: {computeAgeFromDob(profileData.dob)} yrs
+                        </span>
+                      )}
+                    </div>
                     <input 
-                      type="number"
-                      min="10"
-                      max="80"
+                      type="date"
+                      max={getMaxDobDateString(10)}
                       required
-                      value={profileData.age || ''}
-                      onChange={(e) => setProfileData({...profileData, age: e.target.value})}
-                      className="w-full h-11 px-4 rounded-xl border border-[#E7E7E4] bg-[#FFFFFF] text-xs text-[#1A1A18] placeholder-[#52524E]/50 focus:outline-none focus:border-[#C1571F] transition-all"
-                      placeholder="Age (10–80 years)"
+                      value={profileData.dob || ''}
+                      onChange={(e) => {
+                        const nextDob = e.target.value;
+                        const nextAge = computeAgeFromDob(nextDob, profileData.age);
+                        setProfileData({...profileData, dob: nextDob, age: nextAge});
+                      }}
+                      className="w-full h-11 px-4 rounded-xl border border-[#E7E7E4] bg-[#FFFFFF] text-xs text-[#1A1A18] focus:outline-none focus:border-[#C1571F] transition-all"
                     />
                   </div>
 
@@ -870,13 +1008,13 @@ export default function UserDashboard({
             </div>
           )}
 
-          {/* TAB 3: TRAIL WALLET & CREDITS */}
+          {/* TAB 3: BOOTPATHS WALLET & CREDITS */}
           {dashboardTab === 'wallet' && (
             <div className="animate-in fade-in slide-in-from-right-4 duration-300 space-y-6">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#C1571F]">Future Trek Credits</span>
-                <h2 className="font-outfit text-2xl font-black text-[#1A1A18] tracking-tight">Trail Wallet</h2>
-                <p className="text-xs text-[#52524E] mt-0.5">Manage your bonus cancellation credits and auto-redeem them during checkout.</p>
+                <h2 className="font-outfit text-2xl font-black text-[#1A1A18] tracking-tight">BOOTpaths Wallet</h2>
+                <p className="text-xs text-[#52524E] mt-0.5">Manage your bonus cancellation credits and apply them toward future treks during checkout.</p>
               </div>
 
               {/* Main Balance Display Card */}
@@ -897,7 +1035,7 @@ export default function UserDashboard({
                   </div>
                   <p className="text-xs text-[#52524E] flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    Available for instant checkout redemption on all Western Ghats & Himalayan treks.
+                    Available for future trek bookings across all Western Ghats & Himalayan treks (non-redeemable for cash).
                   </p>
                 </div>
 
@@ -907,7 +1045,7 @@ export default function UserDashboard({
                     <Clock className="h-3.5 w-3.5" />
                     12 Months Validity
                   </div>
-                  <div className="text-[11px] text-[#52524E]">Redeemable by trekker or immediate family.</div>
+                  <div className="text-[11px] text-[#52524E]">Not redeemable for cash. Can be used for future treks for self and immediate family.</div>
                 </div>
               </div>
 
@@ -984,26 +1122,44 @@ export default function UserDashboard({
               </button>
             </div>
 
-            {/* Target Booking Info Card */}
-            <div className="rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] p-4 text-xs space-y-1.5">
+            {/* Target Booking Info Card & Live Refund Breakdown */}
+            <div className="rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] p-4 text-xs space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#1A1A18]">{selectedBookingForCancel.title}</span>
+                <span className="font-bold text-[#1A1A18]">{selectedBookingForCancel.title || selectedBookingForCancel.trekName}</span>
                 <span className="font-mono text-[10px] bg-[#FFFFFF] border border-[#E7E7E4] px-2 py-0.5 rounded font-bold">{selectedBookingForCancel.id}</span>
               </div>
               <div className="flex items-center justify-between text-[#52524E] text-[11px]">
-                <span>Trek Date: {selectedBookingForCancel.date}</span>
-                <span className="font-bold text-[#C1571F]">Paid: ₹{selectedBookingForCancel.price.toLocaleString('en-IN')}</span>
+                <span>Trek Date: {selectedBookingForCancel.batchDate || selectedBookingForCancel.date}</span>
+                <span className="font-bold text-[#52524E]">{cancelDetails.categoryLabel}</span>
+              </div>
+              <div className="pt-2 border-t border-[#E7E7E4] space-y-1 text-[11px]">
+                <div className="flex justify-between">
+                  <span className="text-[#52524E]">Total Trek Fee:</span>
+                  <span className="font-bold text-[#1A1A18]">₹{cancelDetails.totalAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#52524E]">Total Paid So Far:</span>
+                  <span className="font-bold text-emerald-700">₹{cancelDetails.amountPaid.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#8C2B2A]">Cancellation Charge ({cancelDetails.feePercent}% on Total Fee):</span>
+                  <span className="font-bold text-[#8C2B2A]">-₹{cancelDetails.cancellationCharge.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between pt-1 border-t border-[#E7E7E4] font-extrabold text-xs">
+                  <span className="text-[#1A1A18]">Net Cash Refundable:</span>
+                  <span className="text-[#C1571F]">₹{cancelDetails.refundableAmount.toLocaleString('en-IN')}</span>
+                </div>
               </div>
             </div>
 
             {/* Policy Tier Calculation Notice */}
             <div className="rounded-xl bg-[#C1571F]/10 border border-[#C1571F]/20 p-3.5 text-xs space-y-1">
-              <div className="flex items-center justify-between font-bold text-[#C1571F]">
-                <span>Policy Calculator Status</span>
+              <div className="flex items-center justify-between gap-2 font-bold text-[#C1571F] flex-wrap">
+                <span>Policy Slab Applied</span>
                 <span className="bg-[#C1571F] text-white px-2 py-0.5 rounded text-[10px] uppercase">{cancelDetails.tierLabel}</span>
               </div>
               <p className="text-[11px] text-[#52524E]">
-                Based on your cancellation window ({cancelDetails.daysRemaining} days prior to departure).
+                Based on your cancellation window ({cancelDetails.daysRemaining} days prior to departure). Charges apply on the total trek fee and are deducted from payments made so far.
               </p>
             </div>
 
@@ -1059,7 +1215,7 @@ export default function UserDashboard({
                       className="accent-[#C1571F]" 
                     />
                     <div>
-                      <span className="font-extrabold text-xs text-[#C1571F] block">Option B: 50% Bonus Trail Wallet Credit</span>
+                      <span className="font-extrabold text-xs text-[#C1571F] block">Option B: 50% Bonus BOOTpaths Wallet Credit</span>
                       <span className="bg-[#C1571F] text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block mt-0.5">
                         RECOMMENDED +50% BONUS
                       </span>
@@ -1073,7 +1229,7 @@ export default function UserDashboard({
                   </div>
                 </div>
                 <p className="text-[11px] text-[#52524E] mt-2 pl-5 leading-relaxed">
-                  Applies base refund + <strong>50% extra bonus credit</strong> directly to your Trail Wallet. Available instantly for checkout redemption.
+                  Applies base refund + <strong>50% extra bonus credit</strong> directly to your BOOTpaths Wallet. Can be used for future treks (not redeemable for cash).
                 </p>
               </div>
             </div>
@@ -1082,7 +1238,7 @@ export default function UserDashboard({
             <div className="rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] p-3.5 text-[11px] text-[#52524E] leading-relaxed flex items-start gap-2">
               <Info className="h-4 w-4 text-[#C1571F] shrink-0 mt-0.5" />
               <span>
-                Credits remain valid for 12 months from original cancelled trek date ({cancelDetails.formattedExpiry}) and can be redeemed for future treks or transferred to immediate family members.
+                Credits remain valid for 12 months from original cancelled trek date ({cancelDetails.formattedExpiry}), are not redeemable for cash, and can be used for future treks for self and immediate family.
               </span>
             </div>
 

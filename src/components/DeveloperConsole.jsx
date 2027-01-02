@@ -41,13 +41,15 @@ import {
   Wifi,
   Sparkles,
   Zap,
-  Power
+  Power,
+  LayoutTemplate
 } from 'lucide-react';
+import SubWebsiteBuilder from './SubWebsiteBuilder';
 
 export default function DeveloperConsole({ user, onExit }) {
   const { currentUser, userData, userRole } = useAuth();
   
-  // Tab Management: 'maintenance' | 'system_health' | 'inventory' | 'bookings'
+  // Tab Management: 'maintenance' | 'system_health' | 'inventory' | 'bookings' | 'subwebsite_builder'
   const [activeTab, setActiveTab] = useState('maintenance');
 
   // DevOps / Admin Bypass state
@@ -121,7 +123,8 @@ export default function DeveloperConsole({ user, onExit }) {
       enableSocialFeeds: false,
       enableCommunityBlogs: false,
       enableMaintenanceMode: false,
-      maintenanceMode: false
+      maintenanceMode: false,
+      dynamicPhotoGallery: true
     };
   });
   const [isUpdating, setIsUpdating] = useState(false);
@@ -146,7 +149,8 @@ export default function DeveloperConsole({ user, onExit }) {
           enableSocialFeeds: !!data.enableSocialFeeds,
           enableCommunityBlogs: !!data.enableCommunityBlogs,
           enableMaintenanceMode: !!(data.enableMaintenanceMode || data.maintenanceMode),
-          maintenanceMode: !!(data.enableMaintenanceMode || data.maintenanceMode)
+          maintenanceMode: !!(data.enableMaintenanceMode || data.maintenanceMode),
+          dynamicPhotoGallery: data.dynamicPhotoGallery !== undefined ? !!data.dynamicPhotoGallery : true
         };
         setFeatureFlags(merged);
         if (typeof window !== 'undefined') {
@@ -172,7 +176,10 @@ export default function DeveloperConsole({ user, onExit }) {
         if (!snap.empty) {
           const CANONICAL_IDS = new Set(CURATED_TREKS.map(t => t.id));
           const list = snap.docs
-            .filter(d => CANONICAL_IDS.has(d.id))
+            .filter(d => {
+              const data = d.data() || {};
+              return CANONICAL_IDS.has(d.id) || Boolean(data.subWebsiteTemplate) || String(data.subWebsiteUrl || data.detailsUrl || '').includes('/treks/template');
+            })
             .map(d => ({ id: d.id, ...d.data() }));
           setInventoryList(list.length > 0 ? list : CURATED_TREKS);
         } else {
@@ -596,42 +603,51 @@ export default function DeveloperConsole({ user, onExit }) {
       title: 'Maintenance Mode System',
       description: 'Places public site under maintenance screen for visitors while bypassing for administrators.',
       badge: 'System Guard'
+    },
+    {
+      key: 'dynamicPhotoGallery',
+      title: 'DYNAMIC PHOTO GALLERY MANAGEMENT',
+      description: 'Enables live photo gallery overrides from the Admin Console across all 27 trek sub-websites.',
+      badge: 'MEDIA ENGINE'
     }
   ];
 
   return (
-    <div className="min-h-screen bg-[#0F1115] text-[#E4E6EB] font-sans py-10 px-4 md:px-10">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0F1115] text-[#E4E6EB] font-sans py-6 sm:py-10 px-3 sm:px-6 md:px-10">
+      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6 min-w-0">
         
         {/* Main DevOps Navigation Bar & Header */}
-        <div className="bg-[#161B22] border border-[#30363D] p-6 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <a href="/#" className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity">
-              <div className="w-10 h-10 rounded-xl bg-white border border-[#30363D] shadow-sm flex items-center justify-center overflow-hidden p-1">
+        <div className="bg-[#161B22] border border-[#30363D] p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 min-w-0">
+            <a href="/#" className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#30363D] shadow-sm flex items-center justify-center overflow-hidden p-1 shrink-0">
                 <img src="/logo.png" alt="BOOTpaths" className="w-full h-full object-contain" />
               </div>
-              <span className="text-2xl font-black tracking-tight select-none">
+              <span className="text-xl sm:text-2xl font-black tracking-tight select-none whitespace-nowrap">
                 <span className="text-[#FF6B00]">BOOT</span>
                 <span className="text-[#8B2626]">paths</span>
               </span>
             </a>
-            <div className="h-6 w-px bg-[#30363D] hidden sm:block"></div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-outfit text-base md:text-lg font-black uppercase tracking-wider text-white">
+            <div className="h-6 w-px bg-[#30363D] hidden sm:block shrink-0"></div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <h1 className="font-outfit text-sm sm:text-base md:text-lg font-black uppercase tracking-wider text-white break-words leading-snug">
                   DevOps Infrastructure Console
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-mono font-bold flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] font-mono font-bold flex items-center gap-1 shrink-0">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
                 </span>
               </div>
-              <span className="text-[10px] font-mono tracking-wider text-[#8B949E] flex items-center gap-1.5 mt-0.5">
-                <Shield className="h-3 w-3 text-[#FF7A3D]" /> Authenticated: <strong className="text-white">{activeUser?.email || 'vzentura2026@gmail.com'}</strong> ({activeUser?.role || 'Superadmin'})
-              </span>
+              <div className="text-[11px] font-mono tracking-normal sm:tracking-wider text-[#8B949E] flex items-start sm:items-center gap-1.5 mt-1 min-w-0">
+                <Shield className="h-3.5 w-3.5 text-[#FF7A3D] shrink-0 mt-0.5 sm:mt-0" />
+                <span className="break-all min-w-0">
+                  Authenticated: <strong className="text-white break-all">{activeUser?.email || 'vzentura2026@gmail.com'}</strong> ({activeUser?.role || 'Superadmin'})
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto shrink-0">
             {actionNotice && (
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-3 py-1.5 rounded-xl bg-[#C1571F]/20 text-[#FF7A3D] border border-[#C1571F]/40 animate-pulse">
                 {actionNotice}
@@ -648,69 +664,82 @@ export default function DeveloperConsole({ user, onExit }) {
             
             <button
               onClick={() => { window.location.hash = '#admin'; window.location.reload(); }}
-              className="h-9 px-3.5 rounded-xl border border-[#30363D] bg-[#21262D] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#30363D] transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="min-h-[44px] sm:h-9 sm:min-h-0 px-3.5 rounded-xl border border-[#30363D] bg-[#21262D] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#30363D] transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer flex-1 sm:flex-initial touch-manipulation"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#FF7A3D]" /> Admin Portal (Treks & Bookings)
+              <ExternalLink className="h-3.5 w-3.5 text-[#FF7A3D] shrink-0" />
+              <span className="truncate">Admin Portal (Treks & Bookings)</span>
             </button>
             
             <button 
               onClick={handleDevLogout}
-              className="h-9 px-3.5 rounded-xl border border-rose-900/40 bg-rose-950/30 text-xs font-bold uppercase tracking-wider text-rose-300 hover:bg-rose-900/40 transition-colors flex items-center gap-1.5 shadow-sm"
+              className="min-h-[44px] sm:h-9 sm:min-h-0 px-3.5 rounded-xl border border-rose-900/40 bg-rose-950/30 text-xs font-bold uppercase tracking-wider text-rose-300 hover:bg-rose-900/40 transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0 touch-manipulation"
               title="End DevOps Session"
             >
-              <LogOut className="h-3.5 w-3.5" /> Sign Out
+              <LogOut className="h-3.5 w-3.5 shrink-0" /> Sign Out
             </button>
           </div>
         </div>
 
         {/* Tab Navigation Pill Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-[#30363D]/60">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap [-webkit-overflow-scrolling:touch] touch-pan-x pb-2 scrollbar-none border-b border-[#30363D]/60">
           <button
             onClick={() => setActiveTab('maintenance')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 touch-manipulation cursor-pointer ${
               activeTab === 'maintenance'
                 ? 'bg-[#C1571F] text-white shadow-md'
                 : 'bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-white hover:bg-[#21262D]'
             }`}
           >
-            <Sliders className="h-4 w-4" />
+            <Sliders className="h-4 w-4 shrink-0" />
             <span>Maintenance & Emergency Controls</span>
           </button>
 
           <button
             onClick={() => setActiveTab('system_health')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 touch-manipulation cursor-pointer ${
               activeTab === 'system_health'
                 ? 'bg-[#C1571F] text-white shadow-md'
                 : 'bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-white hover:bg-[#21262D]'
             }`}
           >
-            <Activity className="h-4 w-4" />
+            <Activity className="h-4 w-4 shrink-0" />
             <span>System Health</span>
           </button>
 
           <button
             onClick={() => setActiveTab('inventory')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 touch-manipulation cursor-pointer ${
               activeTab === 'inventory'
                 ? 'bg-[#C1571F] text-white shadow-md'
                 : 'bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-white hover:bg-[#21262D]'
             }`}
           >
-            <Compass className="h-4 w-4" />
+            <Compass className="h-4 w-4 shrink-0" />
             <span>Trek Inventory Management</span>
           </button>
 
           <button
             onClick={() => setActiveTab('bookings')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 touch-manipulation cursor-pointer ${
               activeTab === 'bookings'
                 ? 'bg-[#C1571F] text-white shadow-md'
                 : 'bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-white hover:bg-[#21262D]'
             }`}
           >
-            <Calendar className="h-4 w-4" />
+            <Calendar className="h-4 w-4 shrink-0" />
             <span>Bookings & Reservations</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('subwebsite_builder')}
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 touch-manipulation cursor-pointer ${
+              activeTab === 'subwebsite_builder'
+                ? 'bg-[#C1571F] text-white shadow-md'
+                : 'bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-white hover:bg-[#21262D]'
+            }`}
+          >
+            <LayoutTemplate className="h-4 w-4 shrink-0" />
+            <span>Sub-Website Builder</span>
           </button>
         </div>
 
@@ -1058,6 +1087,11 @@ export default function DeveloperConsole({ user, onExit }) {
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 5: Sub-Website Builder */}
+        {activeTab === 'subwebsite_builder' && (
+          <SubWebsiteBuilder inventoryList={inventoryList} />
         )}
 
         {/* Footer info banner */}

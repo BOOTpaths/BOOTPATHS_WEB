@@ -18,21 +18,25 @@ import {
   TreePine,
   Sparkles
 } from 'lucide-react';
+import { CURATED_TREKS } from '../data/curatedTreks';
+import { getOrderedMonthsList, trekHasBatchInMonth, isTestOnlyTrek } from '../utils/trekHelpers';
 
 const STATIC_WESTERN_GHATS = [
-  { id: 'silent-valley', name: 'Silent Valley Rainforest Trek', duration: '3 Days', url: '#silent-valley', isSpecial: true },
+  { id: 'silent-valley', name: 'Silent Valley Forest Trek & Camping', duration: '2 Days', url: '#silent-valley', isSpecial: true },
   { id: 'agasthyarkoodam', name: 'Agasthyarkoodam Peak', duration: '3 Days', url: '/treks/Agasthyarkoodam/index.html' },
   { id: 'brahmagiri', name: 'Brahmagiri Coorg Trek', duration: '2 Days', url: '/treks/Brahmagiri/index.html' },
-  { id: 'meeshapulimala', name: 'Meesapulimala Day Trek', duration: '1 Day', url: '/treks/Meeshapulimala/index.html' },
+  { id: 'meeshapulimala', name: 'Meesapulimala Summit Trek', duration: '2 Days', url: '/treks/meesapulimala/index.html' },
   { id: 'kolukkumala', name: 'Kolukkumalai & Bose Peak New Year Special', duration: '2 Days / 1 Night', url: '/treks/Kolukkumala/index.html' },
   { id: 'vellagavi', name: 'Vellagavi Trek · Kumbakarai to Vattakanal', duration: '2 Days / 1 Night', url: '/treks/vellagavi/index.html' },
   { id: 'kumaraparvatha', name: 'Kumaraparvatha Trek', duration: '2 Days / 1 Night', url: '/treks/kumaraparvatha/index.html' },
   { id: 'arippa', name: 'Arippa Forest Trek & Tribal Camp', duration: '2 Days / 1 Night', url: '/treks/Arippa/index.html' },
-  { id: 'banasura', name: 'Banasura Hills Trek', duration: '2 Days', url: '/treks/Banasura/index.html' },
+  { id: 'banasura', name: 'Banasura Hill Trek', duration: '2 Days', url: '/treks/Banasura/index.html' },
   { id: 'chimmini', name: 'Chimmini Amphitheatre Walk', duration: '2 Days', url: '/treks/Chimmini-amphi/index.html' },
   { id: 'parambikulam', name: 'Parambikulam Jungle Trek', duration: '2 Days', url: '/treks/Parambikulam/index.html' },
   { id: 'periyar-border', name: 'Periyar Border Trail', duration: '2 Days', url: '/treks/Periyar-boarder/index.html' },
   { id: 'thommankuthu', name: 'Thommankuthu Riverbed Trek', duration: '1 Day', url: '/treks/Thommankuthu/index.html' },
+  { id: 'maruthamchodu', name: 'Maruthamchodu Riverbed Trek', duration: '1 Day', url: '/treks/maruthamchodu/index.html' },
+  { id: 'athirapally-nadukani', name: 'Athirapally Nadukani Trek', duration: '1 Day', url: '/treks/athirapally-nadukani/index.html' },
   { id: 'yellapatty', name: 'Yellapatty Shola Ridge', duration: '2 Days', url: '/treks/Yellapatty/index.html' },
   { id: 'chokkramudi', name: 'Chokramudi Peak Trail', duration: '1 Day', url: '/treks/chokkramudi/index.html' },
   { id: 'peechimoodal', name: 'Peechimoodal Forest Walk', duration: '1 Day', url: '/treks/peechimoodal/index.html' }
@@ -43,12 +47,11 @@ const STATIC_HIMALAYAN_TRAILS = [
   { id: 'annapurna-base-camp', name: 'Annapurna Base Camp Trek', duration: '10 Days', url: '/treks/annapurna-base-camp/index.html' },
   { id: 'mardi-himal-base-camp', name: 'Mardi Himal Base Camp Trek', duration: '8 Days', url: '/treks/mardi-himal-base-camp/index.html' },
   { id: 'kuari-pass', name: 'Kuari Pass Trek', duration: '6 Days / 5 Nights', url: '/treks/kuari-pass/index.html' },
+  { id: 'pangarchulla', name: 'Pangarchulla Summit Trek', duration: '7 Days / 6 Nights', url: '/treks/pangarchulla/index.html' },
+  { id: 'brahmatal', name: 'Brahmatal Trek', duration: '6 Days / 5 Nights', url: '/treks/brahmatal/index.html' },
   { id: 'sandhakphu-phalut', name: 'Sandakphu Phalut Trek', duration: '7 Days / 6 Nights', url: '/treks/sandhakphu-phalut/index.html' },
   { id: 'goechala-pass', name: 'Goechala Pass Kanchenjunga', duration: '10 Days', url: '/treks/Goachala-pass/index.html' },
-  { id: 'valley-of-flowers', name: 'Valley of Flowers Trek', duration: '6 Days', url: '#upcoming-treks' },
-  { id: 'kedarkantha', name: 'Kedarkantha Summit Trek', duration: '5 Days', url: '#upcoming-treks' },
-  { id: 'hampta-pass', name: 'Hampta Pass Crossover', duration: '5 Days', url: '#upcoming-treks' },
-  { id: 'roopkund', name: 'Roopkund Mystery Lake', duration: '6 Days', url: '#upcoming-treks' }
+  { id: 'roopkund', name: 'Roopkund Trek', duration: '8 Days / 7 Nights', url: '/treks/roopkund/index.html' }
 ];
 
 const STATIC_INTERNATIONAL_TREKS = [
@@ -122,7 +125,10 @@ export default function Navbar({
   treks = [],
   blogs = [],
   onSelectTrek,
-  onOpenAuth
+  onOpenAuth,
+  selectedMonthFilter = null,
+  onSelectMonthFilter,
+  onSelectRegionFilter
 }) {
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -142,6 +148,7 @@ export default function Navbar({
   const [mobileWesternOpen, setMobileWesternOpen] = useState(false);
   const [mobileHimalayanOpen, setMobileHimalayanOpen] = useState(false);
   const [mobileInternationalOpen, setMobileInternationalOpen] = useState(false);
+  const [mobileMonthlyOpen, setMobileMonthlyOpen] = useState(false);
 
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
@@ -182,8 +189,14 @@ export default function Navbar({
     };
   }, []);
 
-  // Dropdown hover & toggle helpers
+  // Dropdown hover (desktop hover-capable pointers only) & touch-safe click toggle helpers
+  const supportsHoverPointer = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   const handleMouseEnter = (menuKey) => {
+    if (!supportsHoverPointer()) return;
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
     }
@@ -191,6 +204,7 @@ export default function Navbar({
   };
 
   const handleMouseLeave = () => {
+    if (!supportsHoverPointer()) return;
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
     }
@@ -229,6 +243,7 @@ export default function Navbar({
   const westernGhatsTreks = useMemo(() => {
     const list = [...STATIC_WESTERN_GHATS];
     (treks || []).forEach(t => {
+      if (isTestOnlyTrek(t)) return;
       if (!isAdminOrDev && (t.isVisible === false || t.isHidden === true)) return;
       const title = (t.name || t.title || '').toLowerCase();
       const region = (t.region || t.location || '').toLowerCase();
@@ -238,7 +253,7 @@ export default function Navbar({
           id: t.id,
           name: t.name || t.title,
           duration: t.duration || '2-3 Days',
-          url: t.detailsUrl || '#upcoming-treks',
+          url: t.subWebsiteUrl || t.detailsUrl || '#upcoming-treks',
           isVisible: t.isVisible
         });
       }
@@ -249,6 +264,7 @@ export default function Navbar({
   const himalayanTreks = useMemo(() => {
     const list = [...STATIC_HIMALAYAN_TRAILS];
     (treks || []).forEach(t => {
+      if (isTestOnlyTrek(t)) return;
       if (!isAdminOrDev && (t.isVisible === false || t.isHidden === true)) return;
       const title = (t.name || t.title || '').toLowerCase();
       const region = (t.region || t.location || '').toLowerCase();
@@ -258,7 +274,7 @@ export default function Navbar({
           id: t.id,
           name: t.name || t.title,
           duration: t.duration || '5-10 Days',
-          url: t.detailsUrl || '#upcoming-treks',
+          url: t.subWebsiteUrl || t.detailsUrl || '#upcoming-treks',
           isVisible: t.isVisible
         });
       }
@@ -269,6 +285,7 @@ export default function Navbar({
   const internationalTreks = useMemo(() => {
     const list = [...STATIC_INTERNATIONAL_TREKS];
     (treks || []).forEach(t => {
+      if (isTestOnlyTrek(t)) return;
       if (!isAdminOrDev && (t.isVisible === false || t.isHidden === true)) return;
       const title = (t.name || t.title || '').toLowerCase();
       const region = (t.region || t.location || '').toLowerCase();
@@ -278,7 +295,7 @@ export default function Navbar({
           id: t.id,
           name: t.name || t.title,
           duration: t.duration || '8-14 Days',
-          url: t.detailsUrl || '#upcoming-treks',
+          url: t.subWebsiteUrl || t.detailsUrl || '#upcoming-treks',
           isVisible: t.isVisible
         });
       }
@@ -293,12 +310,76 @@ export default function Navbar({
     STATIC_HIMALAYAN_TRAILS.forEach(t => map.set(t.id, { ...t, region: 'Himalayan Trails' }));
     STATIC_INTERNATIONAL_TREKS.forEach(t => map.set(t.id, { ...t, region: 'International Treks' }));
     (treks || []).forEach(t => {
+      if (isTestOnlyTrek(t)) return;
       if (!isAdminOrDev && (t.isVisible === false || t.isHidden === true)) return;
       const existing = map.get(t.id) || {};
       map.set(t.id, { ...existing, ...t });
     });
     return Array.from(map.values());
   }, [treks, isAdminOrDev]);
+
+  // Build Monthly Treks dropdown options ordered starting from current month with live trek counts
+  const monthlyTreksOptions = useMemo(() => {
+    const sourceTreks = (treks && treks.length > 0 ? treks : CURATED_TREKS).filter(
+      t => !isTestOnlyTrek(t) && (isAdminOrDev ? true : (t.isVisible !== false && !t.isHidden))
+    );
+    const orderedMonths = getOrderedMonthsList(new Date());
+    return orderedMonths.map((m) => {
+      const count = sourceTreks.filter(t => trekHasBatchInMonth(t, m.monthIndex)).length;
+      return {
+        ...m,
+        count
+      };
+    });
+  }, [treks, isAdminOrDev]);
+
+  const handleSelectMonth = (e, monthIndex) => {
+    if (e) e.preventDefault();
+    setActiveDropdown(null);
+    setMobileMenuOpen?.(false);
+    if (onSelectMonthFilter) {
+      onSelectMonthFilter(monthIndex);
+    }
+    if (
+      window.location.hash === '#silent-valley' ||
+      window.location.hash === '#blogs' ||
+      window.location.hash.startsWith('#blog-') ||
+      window.location.hash.startsWith('#blog/')
+    ) {
+      window.location.hash = '#upcoming-treks';
+      setTimeout(() => {
+        document.getElementById('upcoming-treks')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    } else {
+      setTimeout(() => {
+        document.getElementById('upcoming-treks')?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
+  };
+
+  const handleSelectRegion = (e, regionName) => {
+    if (e) e.preventDefault();
+    setActiveDropdown(null);
+    setMobileMenuOpen?.(false);
+    if (onSelectRegionFilter) {
+      onSelectRegionFilter(regionName);
+    }
+    if (
+      window.location.hash === '#silent-valley' ||
+      window.location.hash === '#blogs' ||
+      window.location.hash.startsWith('#blog-') ||
+      window.location.hash.startsWith('#blog/')
+    ) {
+      window.location.hash = '#upcoming-treks';
+      setTimeout(() => {
+        document.getElementById('upcoming-treks')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    } else {
+      setTimeout(() => {
+        document.getElementById('upcoming-treks')?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
+  };
 
   const queryClean = searchQuery.trim().toLowerCase();
 
@@ -436,7 +517,7 @@ export default function Navbar({
     setIsDropdownOpen(false);
     setSearchQuery('');
     setMobileMenuOpen?.(false);
-    window.location.hash = `#blog/${blog.id}`;
+    window.location.hash = `#blog/${blog.slug || blog.id}`;
     window.scrollTo(0, 0);
   };
 
@@ -639,7 +720,18 @@ export default function Navbar({
       <div className="relative z-50 border-b border-autumn-bark/10 bg-autumn-mist/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl h-20 items-center justify-between px-6 md:px-12 gap-4">
           {/* Left: Brand typography */}
-          <a href="/#" className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity shrink-0">
+          <a
+            href="/"
+            onClick={(e) => {
+              if (window.location.hash) {
+                e.preventDefault();
+                window.history.replaceState(null, '', '/');
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity shrink-0"
+          >
             <div className="w-10 h-10 rounded-full bg-white border border-[#3E2723]/30 shadow-sm flex items-center justify-center overflow-hidden p-1">
               <img src="/logo.png" alt="BOOTpaths" className="w-full h-full object-contain" />
             </div>
@@ -697,15 +789,9 @@ export default function Navbar({
             <a 
               href="#blogs" 
               onClick={(e) => { 
-                e.preventDefault(); 
-                if (window.location.hash === '#silent-valley' || window.location.hash.startsWith('#blog-') || window.location.hash.startsWith('#blog/')) {
-                  window.location.hash = '';
-                  setTimeout(() => {
-                    document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 150);
-                } else {
-                  document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' }); 
-                }
+                e.preventDefault();
+                window.location.hash = '#blogs';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="text-sm font-semibold tracking-wide text-autumn-bark/80 hover:text-[#EB5A0D] transition-colors"
             >
@@ -812,28 +898,30 @@ export default function Navbar({
       </div>
 
       {/* Category Sub-Navigation Bar (Tier 2 - Dynamic Dropdowns) */}
-      <div 
+      <div
         ref={navContainerRef}
-        className="relative z-20 bg-[#F8F8F6] border-b border-[#E7E7E4] text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#52524E] px-4 sm:px-8 py-2 flex items-center justify-center gap-4 sm:gap-8 overflow-visible font-['Open_Sans']"
+        className="relative z-20 bg-[#F8F8F6] border-b border-[#E7E7E4] text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#52524E] font-['Open_Sans']"
       >
+        <div className="flex flex-nowrap items-center justify-start md:justify-center gap-5 sm:gap-8 px-4 sm:px-8 py-2 overflow-x-auto md:overflow-visible whitespace-nowrap [-webkit-overflow-scrolling:touch] touch-pan-x scrollbar-none">
         {/* 1. UPCOMING TREKS */}
         <div 
-          className="relative"
+          className="relative shrink-0"
           onMouseEnter={() => handleMouseEnter('upcoming')}
           onMouseLeave={handleMouseLeave}
         >
           <button 
+            type="button"
             onClick={() => handleToggleDropdown('upcoming')}
-            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1 transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'upcoming' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
+            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1.5 min-h-[36px] whitespace-nowrap touch-manipulation transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'upcoming' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
             aria-expanded={activeDropdown === 'upcoming'}
           >
             <span>UPCOMING TREKS</span>
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${activeDropdown === 'upcoming' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+            <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-200 ${activeDropdown === 'upcoming' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
           </button>
 
-          {/* Dropdown Panel */}
+          {/* Desktop Dropdown Panel */}
           <div 
-            className={`absolute top-full left-0 mt-2 min-w-[270px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
+            className={`hidden md:block absolute top-full left-0 mt-2 min-w-[270px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
               activeDropdown === 'upcoming' 
                 ? 'opacity-100 translate-y-0 pointer-events-auto' 
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -855,7 +943,7 @@ export default function Navbar({
             <div className="border-t border-[#F3F4F6] mt-1 pt-1">
               <a 
                 href="#upcoming-treks" 
-                onClick={(e) => handleItemNavigate(e, { url: '#upcoming-treks' })}
+                onClick={(e) => handleSelectRegion(e, null)}
                 className="block px-4 py-2 text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
               >
                 Explore All Live Expeditions →
@@ -866,22 +954,23 @@ export default function Navbar({
 
         {/* 2. WESTERN GHATS */}
         <div 
-          className="relative"
+          className="relative shrink-0"
           onMouseEnter={() => handleMouseEnter('western')}
           onMouseLeave={handleMouseLeave}
         >
           <button 
+            type="button"
             onClick={() => handleToggleDropdown('western')}
-            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1 transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'western' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
+            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1.5 min-h-[36px] whitespace-nowrap touch-manipulation transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'western' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
             aria-expanded={activeDropdown === 'western'}
           >
             <span>WESTERN GHATS</span>
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${activeDropdown === 'western' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+            <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-200 ${activeDropdown === 'western' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
           </button>
 
-          {/* Dropdown Panel */}
+          {/* Desktop Dropdown Panel */}
           <div 
-            className={`absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
+            className={`hidden md:block absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
               activeDropdown === 'western' 
                 ? 'opacity-100 translate-y-0 pointer-events-auto' 
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -903,7 +992,7 @@ export default function Navbar({
             <div className="border-t border-[#F3F4F6] mt-1 pt-1">
               <a 
                 href="#upcoming-treks" 
-                onClick={(e) => handleItemNavigate(e, { url: '#upcoming-treks' })}
+                onClick={(e) => handleSelectRegion(e, 'WESTERN GHATS')}
                 className="block px-4 py-2 text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
               >
                 Explore All Western Ghats Trails →
@@ -914,22 +1003,23 @@ export default function Navbar({
 
         {/* 3. HIMALAYAN TRAILS */}
         <div 
-          className="relative"
+          className="relative shrink-0"
           onMouseEnter={() => handleMouseEnter('himalayan')}
           onMouseLeave={handleMouseLeave}
         >
           <button 
+            type="button"
             onClick={() => handleToggleDropdown('himalayan')}
-            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1 transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'himalayan' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
+            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1.5 min-h-[36px] whitespace-nowrap touch-manipulation transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'himalayan' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
             aria-expanded={activeDropdown === 'himalayan'}
           >
             <span>HIMALAYAN TRAILS</span>
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${activeDropdown === 'himalayan' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+            <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-200 ${activeDropdown === 'himalayan' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
           </button>
 
-          {/* Dropdown Panel */}
+          {/* Desktop Dropdown Panel */}
           <div 
-            className={`absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
+            className={`hidden md:block absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
               activeDropdown === 'himalayan' 
                 ? 'opacity-100 translate-y-0 pointer-events-auto' 
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -951,7 +1041,7 @@ export default function Navbar({
             <div className="border-t border-[#F3F4F6] mt-1 pt-1">
               <a 
                 href="#upcoming-treks" 
-                onClick={(e) => handleItemNavigate(e, { url: '#upcoming-treks' })}
+                onClick={(e) => handleSelectRegion(e, 'HIMALAYAN TRAILS')}
                 className="block px-4 py-2 text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
               >
                 Explore All Himalayan Trails →
@@ -962,22 +1052,23 @@ export default function Navbar({
 
         {/* 4. INTERNATIONAL TREKS */}
         <div 
-          className="relative"
+          className="relative shrink-0"
           onMouseEnter={() => handleMouseEnter('international')}
           onMouseLeave={handleMouseLeave}
         >
           <button 
+            type="button"
             onClick={() => handleToggleDropdown('international')}
-            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1 transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'international' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
+            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1.5 min-h-[36px] whitespace-nowrap touch-manipulation transition-colors cursor-pointer focus:outline-none ${activeDropdown === 'international' ? 'text-[#EB5A0D]' : 'hover:text-[#EB5A0D]'}`}
             aria-expanded={activeDropdown === 'international'}
           >
             <span>INTERNATIONAL TREKS</span>
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${activeDropdown === 'international' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+            <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-200 ${activeDropdown === 'international' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
           </button>
 
-          {/* Dropdown Panel */}
+          {/* Desktop Dropdown Panel */}
           <div 
-            className={`absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
+            className={`hidden md:block absolute top-full left-0 mt-2 min-w-[280px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
               activeDropdown === 'international' 
                 ? 'opacity-100 translate-y-0 pointer-events-auto' 
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -999,7 +1090,7 @@ export default function Navbar({
             <div className="border-t border-[#F3F4F6] mt-1 pt-1">
               <a 
                 href="#upcoming-treks" 
-                onClick={(e) => handleItemNavigate(e, { url: '#upcoming-treks' })}
+                onClick={(e) => handleSelectRegion(e, 'INTERNATIONAL TREKS')}
                 className="block px-4 py-2 text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
               >
                 Explore All International Treks →
@@ -1008,29 +1099,198 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Eco-Initiatives */}
-        <a href="#advantage" className="hover:text-[#EB5A0D] transition-colors cursor-pointer uppercase font-bold py-1">
-          Eco-Initiatives
-        </a>
+        {/* 5. MONTHLY TREKS */}
+        <div
+          className="relative shrink-0"
+          onMouseEnter={() => handleMouseEnter('monthly')}
+          onMouseLeave={handleMouseLeave}
+        >
+          <button
+            type="button"
+            onClick={() => handleToggleDropdown('monthly')}
+            className={`flex items-center gap-1.5 uppercase font-bold tracking-wider py-1.5 min-h-[36px] whitespace-nowrap touch-manipulation transition-colors cursor-pointer focus:outline-none ${
+              activeDropdown === 'monthly' || selectedMonthFilter !== null
+                ? 'text-[#EB5A0D]'
+                : 'hover:text-[#EB5A0D]'
+            }`}
+            aria-expanded={activeDropdown === 'monthly'}
+          >
+            <span>MONTHLY TREKS</span>
+            <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-200 ${activeDropdown === 'monthly' ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+          </button>
+
+          {/* Desktop Dropdown Panel */}
+          <div
+            className={`hidden md:block absolute top-full left-0 mt-2 min-w-[310px] bg-white border border-[#E7E7E4] rounded-2xl shadow-xl py-2 z-50 overflow-hidden transition-all duration-200 ease-out transform ${
+              activeDropdown === 'monthly'
+                ? 'opacity-100 translate-y-0 pointer-events-auto'
+                : 'opacity-0 translate-y-2 pointer-events-none'
+            }`}
+          >
+            <div className="max-h-[380px] overflow-y-auto divide-y divide-[#F8F8F6]">
+              {monthlyTreksOptions.map((m) => {
+                const isSelected = selectedMonthFilter === m.monthIndex;
+                return (
+                  <a
+                    key={m.monthIndex}
+                    href="#upcoming-treks"
+                    onClick={(e) => handleSelectMonth(e, m.monthIndex)}
+                    className={`flex items-center justify-between px-4 py-2.5 text-xs font-semibold transition-colors group ${
+                      isSelected
+                        ? 'bg-[#FFF2EA] text-[#EB5A0D]'
+                        : 'text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D]'
+                    }`}
+                  >
+                    <div className="min-w-0 pr-2 group-hover:translate-x-0.5 transition-transform">
+                      <span className="block font-bold tracking-wide">{m.name}</span>
+                      <span className="block text-[10px] font-medium text-[#9CA3AF] tracking-wider truncate">
+                        {m.tag}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10px] uppercase font-bold shrink-0 px-2 py-0.5 rounded-full ${
+                        m.count > 0
+                          ? 'bg-[#FFF2EA] text-[#EB5A0D]'
+                          : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                      }`}
+                    >
+                      {m.count} {m.count === 1 ? 'Trek' : 'Treks'}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+            <div className="border-t border-[#F3F4F6] mt-1 pt-1">
+              <a
+                href="#upcoming-treks"
+                onClick={(e) => handleSelectMonth(e, null)}
+                className="block px-4 py-2 text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
+              >
+                Reset / View All Months →
+              </a>
+            </div>
+          </div>
+        </div>
 
         {/* Blogs */}
         <a 
           href="#blogs" 
           onClick={(e) => { 
-            e.preventDefault(); 
-            if (window.location.hash === '#silent-valley' || window.location.hash.startsWith('#blog-') || window.location.hash.startsWith('#blog/')) {
-              window.location.hash = '';
-              setTimeout(() => {
-                document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' });
-              }, 150);
-            } else {
-              document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' }); 
-            }
+            e.preventDefault();
+            setActiveDropdown(null);
+            window.location.hash = '#blogs';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="hover:text-[#EB5A0D] transition-colors cursor-pointer uppercase font-bold py-1"
+          className="shrink-0 whitespace-nowrap touch-manipulation hover:text-[#EB5A0D] transition-colors cursor-pointer uppercase font-bold py-1.5 min-h-[36px] flex items-center"
         >
           Blogs
         </a>
+        </div>
+
+        {/* Mobile Viewport-Safe Dropdown Sheet (rendered outside horizontal scroll track so never clipped) */}
+        {activeDropdown && (
+          <div className="md:hidden absolute left-3 right-3 top-full mt-1.5 bg-white border border-[#E7E7E4] rounded-2xl shadow-2xl py-2 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#F8F8F6]">
+              {activeDropdown === 'upcoming' && STATIC_UPCOMING_ITEMS.map((item, idx) => (
+                <a
+                  key={idx}
+                  href={item.url}
+                  onClick={(e) => handleItemNavigate(e, item)}
+                  className="flex items-center justify-between px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D] min-h-[44px]"
+                >
+                  <span className="truncate pr-2">{item.name}</span>
+                  <span className="text-[10px] text-[#9CA3AF] uppercase font-bold shrink-0">{item.duration}</span>
+                </a>
+              ))}
+              {activeDropdown === 'western' && westernGhatsTreks.map((trek, idx) => (
+                <a
+                  key={idx}
+                  href={trek.url || "#upcoming-treks"}
+                  onClick={(e) => handleItemNavigate(e, trek)}
+                  className="flex items-center justify-between px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D] min-h-[44px]"
+                >
+                  <span className="truncate pr-2">{trek.name}</span>
+                  <span className="text-[10px] text-[#9CA3AF] uppercase font-bold shrink-0">{trek.duration || "Details →"}</span>
+                </a>
+              ))}
+              {activeDropdown === 'himalayan' && himalayanTreks.map((trek, idx) => (
+                <a
+                  key={idx}
+                  href={trek.url || "#upcoming-treks"}
+                  onClick={(e) => handleItemNavigate(e, trek)}
+                  className="flex items-center justify-between px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D] min-h-[44px]"
+                >
+                  <span className="truncate pr-2">{trek.name}</span>
+                  <span className="text-[10px] text-[#9CA3AF] uppercase font-bold shrink-0">{trek.duration || "Details →"}</span>
+                </a>
+              ))}
+              {activeDropdown === 'international' && internationalTreks.map((trek, idx) => (
+                <a
+                  key={idx}
+                  href={trek.url || "#upcoming-treks"}
+                  onClick={(e) => handleItemNavigate(e, trek)}
+                  className="flex items-center justify-between px-4 py-3 text-xs font-semibold text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D] min-h-[44px]"
+                >
+                  <span className="truncate pr-2">{trek.name}</span>
+                  <span className="text-[10px] text-[#9CA3AF] uppercase font-bold shrink-0">{trek.duration || "Details →"}</span>
+                </a>
+              ))}
+              {activeDropdown === 'monthly' && monthlyTreksOptions.map((m) => {
+                const isSelected = selectedMonthFilter === m.monthIndex;
+                return (
+                  <a
+                    key={m.monthIndex}
+                    href="#upcoming-treks"
+                    onClick={(e) => handleSelectMonth(e, m.monthIndex)}
+                    className={`flex items-center justify-between px-4 py-3 text-xs font-semibold min-h-[44px] ${
+                      isSelected ? 'bg-[#FFF2EA] text-[#EB5A0D]' : 'text-[#374151] hover:bg-[#FAF8F5] hover:text-[#EB5A0D]'
+                    }`}
+                  >
+                    <div className="min-w-0 pr-2">
+                      <span className="block font-bold tracking-wide">{m.name}</span>
+                      <span className="block text-[10px] font-medium text-[#9CA3AF] tracking-wider truncate">{m.tag}</span>
+                    </div>
+                    <span className={`text-[10px] uppercase font-bold shrink-0 px-2 py-0.5 rounded-full ${
+                      m.count > 0 ? 'bg-[#FFF2EA] text-[#EB5A0D]' : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                    }`}>
+                      {m.count} {m.count === 1 ? 'Trek' : 'Treks'}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+            <div className="border-t border-[#F3F4F6] mt-1 pt-1 flex items-center justify-between px-4 py-2">
+              <a
+                href="#upcoming-treks"
+                onClick={(e) => {
+                  if (activeDropdown === 'monthly') handleSelectMonth(e, null);
+                  else if (activeDropdown === 'western') handleSelectRegion(e, 'WESTERN GHATS');
+                  else if (activeDropdown === 'himalayan') handleSelectRegion(e, 'HIMALAYAN TRAILS');
+                  else if (activeDropdown === 'international') handleSelectRegion(e, 'INTERNATIONAL TREKS');
+                  else handleSelectRegion(e, null);
+                }}
+                className="text-[11px] font-bold text-[#EB5A0D] uppercase tracking-wider hover:underline"
+              >
+                {activeDropdown === 'monthly'
+                  ? 'Reset / View All Months →'
+                  : activeDropdown === 'western'
+                  ? 'Explore All Western Ghats →'
+                  : activeDropdown === 'himalayan'
+                  ? 'Explore All Himalayan →'
+                  : activeDropdown === 'international'
+                  ? 'Explore All International →'
+                  : 'View All Expeditions →'}
+              </a>
+              <button
+                type="button"
+                onClick={() => setActiveDropdown(null)}
+                className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider px-2 py-1"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Mobile Navigation Drawer */}
@@ -1176,35 +1436,54 @@ export default function Navbar({
               )}
             </div>
 
-            <a 
-              href="#advantage" 
-              onClick={() => {
-                setMobileMenuOpen?.(false);
-                if (window.location.hash === '#silent-valley' || window.location.hash.startsWith('#blog-') || window.location.hash.startsWith('#blog/')) {
-                  window.location.hash = '';
-                  setTimeout(() => {
-                    document.getElementById('advantage')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 150);
-                }
-              }}
-              className="text-base font-bold text-autumn-bark/85 hover:text-[#EB5A0D] py-1"
-            >
-              Eco-Initiatives
-            </a>
+            {/* Accordion 5: Monthly Treks */}
+            <div>
+              <button
+                onClick={() => setMobileMonthlyOpen(!mobileMonthlyOpen)}
+                className={`w-full flex items-center justify-between text-left text-base font-bold py-1 cursor-pointer ${
+                  selectedMonthFilter !== null ? 'text-[#EB5A0D]' : 'text-autumn-bark/85 hover:text-[#EB5A0D]'
+                }`}
+              >
+                <span>MONTHLY TREKS</span>
+                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${mobileMonthlyOpen ? 'rotate-180 text-[#EB5A0D]' : ''}`} />
+              </button>
+              {mobileMonthlyOpen && (
+                <div className="pl-4 mt-2 flex flex-col gap-2.5 text-xs border-l border-autumn-bark/10 ml-2">
+                  {monthlyTreksOptions.map((m) => (
+                    <a
+                      key={m.monthIndex}
+                      href="#upcoming-treks"
+                      onClick={(e) => handleSelectMonth(e, m.monthIndex)}
+                      className={`transition-colors flex items-center justify-between pr-2 ${
+                        selectedMonthFilter === m.monthIndex
+                          ? 'text-[#EB5A0D] font-bold'
+                          : 'text-autumn-bark/70 hover:text-[#EB5A0D]'
+                      }`}
+                    >
+                      <span>{m.name} — {m.tag}</span>
+                      <span className="text-[10px] text-[#9CA3AF] font-bold shrink-0">
+                        {m.count} {m.count === 1 ? 'Trek' : 'Treks'}
+                      </span>
+                    </a>
+                  ))}
+                  <a
+                    href="#upcoming-treks"
+                    onClick={(e) => handleSelectMonth(e, null)}
+                    className="text-[#EB5A0D] font-bold pt-1"
+                  >
+                    Reset / View All Months →
+                  </a>
+                </div>
+              )}
+            </div>
 
             <a 
               href="#blogs" 
               onClick={(e) => { 
                 e.preventDefault(); 
                 setMobileMenuOpen?.(false); 
-                if (window.location.hash === '#silent-valley' || window.location.hash.startsWith('#blog-') || window.location.hash.startsWith('#blog/')) {
-                  window.location.hash = '';
-                  setTimeout(() => {
-                    document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 150);
-                } else {
-                  document.getElementById('blogs')?.scrollIntoView({ behavior: 'smooth' }); 
-                }
+                window.location.hash = '#blogs';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="text-base font-bold text-autumn-bark/85 hover:text-[#EB5A0D] py-1"
             >

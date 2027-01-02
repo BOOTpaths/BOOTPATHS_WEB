@@ -28,11 +28,7 @@ import {
   Info
 } from 'lucide-react';
 
-export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy }) {
-  // If neither activePolicy nor policy is defined, or isOpen is explicitly false, do not render
-  if (!activePolicy && !policy) return null;
-  if (isOpen === false) return null;
-
+export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy, defaultRefundCategory = 'kerala' }) {
   const initialRaw = (activePolicy || policy || 'terms').toLowerCase();
   const normalizePolicy = (val) => {
     if (!val) return 'terms';
@@ -43,11 +39,17 @@ export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy
   };
 
   const [currentTab, setCurrentTab] = useState(() => normalizePolicy(initialRaw));
-  const [refundCategory, setRefundCategory] = useState('kerala');
+  const [refundCategory, setRefundCategory] = useState(defaultRefundCategory || 'kerala');
 
   useEffect(() => {
     setCurrentTab(normalizePolicy(activePolicy || policy));
   }, [activePolicy, policy]);
+
+  useEffect(() => {
+    if (defaultRefundCategory) {
+      setRefundCategory(defaultRefundCategory);
+    }
+  }, [defaultRefundCategory, activePolicy, policy]);
 
   // Handle escape key
   useEffect(() => {
@@ -59,6 +61,10 @@ export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
+
+  // If neither activePolicy nor policy is defined, or isOpen is explicitly false, do not render
+  if (!activePolicy && !policy) return null;
+  if (isOpen === false) return null;
 
   const handlePrint = () => {
     window.print();
@@ -379,12 +385,12 @@ export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy
                     special: {
                       title: "Special Permit Treks Cancellation Policy",
                       badge: "FOREST PERMIT RESTRICTED",
-                      note: "Forest Department entry permits are strictly non-refundable once issued.",
+                      note: "Special Permit expeditions require upfront government permit allocation and are strictly non-refundable (0% refund) upon confirmation. Full payment only (no EMI).",
                       slabs: [
-                        { window: "30+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-                        { window: "15+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-                        { window: "7+ days before trek", refund: "50% refund on total cost (excluding forest permit fees)" },
-                        { window: "Within 7 days", refund: "No Refund" }
+                        { window: "30+ days before trek", refund: "0% Refund (Non-refundable)" },
+                        { window: "15+ days before trek", refund: "0% Refund (Non-refundable)" },
+                        { window: "7+ days before trek", refund: "0% Refund (Non-refundable)" },
+                        { window: "Within 7 days", refund: "0% Refund (Non-refundable)" }
                       ]
                     }
                   };
@@ -435,7 +441,7 @@ export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy
                   <ul className="space-y-1.5 list-disc pl-5 leading-relaxed">
                     <li>Participants opting to carry forward their refund receive <strong>50% additional value</strong> as wallet credit.</li>
                     <li><strong>Credit Validity:</strong> 12 months from the original cancelled trek date.</li>
-                    <li><strong>Applicable For:</strong> Self participation or Immediate Family (Parents / Children / Spouse).</li>
+                    <li><strong>Usage &amp; Eligibility:</strong> Not redeemable for cash. Can be used for future treks for self and immediate family (Parents / Children / Spouse).</li>
                   </ul>
                 </div>
               </section>
@@ -455,6 +461,22 @@ export default function LegalPolicyModal({ isOpen, onClose, policy, activePolicy
                     <li><strong>30+ days before trek:</strong> 100% replacement allowed (no extra fee).</li>
                     <li><strong>15+ days before trek (1–2 Day Treks):</strong> 10% additional charges.</li>
                     <li><strong>15+ days before trek (Himalayan Treks):</strong> 25% additional charges.</li>
+                  </ul>
+                </div>
+              </section>
+
+              {/* 4. Smart EMI (Split Installment) Policy */}
+              <section className="space-y-3">
+                <div className="flex items-center gap-2.5 text-[#1A1A18] font-bold text-base border-b border-[#E7E7E4] pb-2">
+                  <Calendar className="h-4.5 w-4.5 text-[#C1571F]" />
+                  <h4>4. Smart EMI Policy (0% Interest Split Installments)</h4>
+                </div>
+                <div className="p-5 rounded-2xl bg-[#FFF7ED] border border-orange-200/80 text-xs text-stone-700 space-y-2">
+                  <ul className="space-y-1.5 list-disc pl-5 leading-relaxed">
+                    <li><strong>1–2 Day &amp; Karnataka Treks:</strong> Eligible on totals above ₹3,000 booked 30+ days ahead (2 equal EMIs: 50% due today, remaining 50% due 10 days before batch date).</li>
+                    <li><strong>Himalayan &amp; International Treks:</strong> Eligible when booked 45+ days ahead (up to 6 monthly installments; final EMI due strictly 15 days before batch date).</li>
+                    <li><strong>Special Permit Treks:</strong> Full payment only; EMI is unavailable.</li>
+                    <li><strong>Cancellation During EMI:</strong> At any point, cancellation charges apply on the total trek fee per the category slab above and are deducted from total payments made so far.</li>
                   </ul>
                 </div>
               </section>

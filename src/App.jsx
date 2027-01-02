@@ -10,6 +10,9 @@ import AdminConsole from './components/AdminConsole';
 import DeveloperConsole from './components/DeveloperConsole';
 import BlogSection from './components/BlogSection';
 import BlogDetailPage from './components/BlogDetailPage';
+import StorySubmitModal from './components/StorySubmitModal';
+import TrekStoriesSection from './components/TrekStoriesSection';
+import { getBlogTimestampMs, normalizeTrekRegion } from './utils/blogHelpers';
 import SilentValleyPage from './components/SilentValleyPage';
 import LeadCareers from './components/LeadCareers';
 import TermsOfService from './components/TermsOfService';
@@ -20,14 +23,50 @@ import LegalPolicyModal from './components/LegalPolicyModal';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import Navbar from './components/Navbar';
-import TrekCard from './components/TrekCard';
+import UpcomingTreks from './components/UpcomingTreks';
 import TrekViewerModal from './components/TrekViewerModal';
 import { CURATED_TREKS } from './data/curatedTreks';
 import { useAuth } from './context/AuthContext';
 import { db, auth, googleProvider } from './config/firebase';
-import { maskGovtId, maskGovtIdCard } from './utils/masking';
-import { isTrekCompleted } from './utils/dateUtils';
-import { collection, onSnapshot, doc, updateDoc, setDoc, query, orderBy, increment } from 'firebase/firestore';
+import {
+  maskGovtId,
+  maskGovtIdCard,
+  isMasked,
+  isTrekCompleted,
+  sortTreksChronologically,
+  computeAgeFromDob,
+  getMaxDobDateString,
+  isTrekHiddenOrDraft,
+  getBatchDateStrings,
+  normalizeBatches,
+  findTrekBySlugOrTitle,
+  getBatchPrice,
+  getBatchOriginalPrice,
+  findBatchByDate,
+  getFirstOpenBatch,
+  normalizeTrekSubsiteUrls,
+  normalizeTrekSubsitePath,
+  isTestOnlyTrek,
+} from './utils/trekHelpers';
+
+const checkIsAdminOrDevSession = (userObj, roleStr, currentUserObj) => {
+  const roleClean = String(roleStr || userObj?.role || '').toLowerCase();
+  const emailClean = String(currentUserObj?.email || userObj?.email || '').trim().toLowerCase();
+  const storageAuth = typeof window !== 'undefined' && (
+    sessionStorage.getItem('isAdmin') === 'true' ||
+    sessionStorage.getItem('isDevOps') === 'true' ||
+    sessionStorage.getItem('dev_bypass') === 'true' ||
+    localStorage.getItem('isAdmin') === 'true' ||
+    localStorage.getItem('bootpaths_admin_active') === 'true' ||
+    localStorage.getItem('bootpaths_developer_mode') === 'true'
+  );
+  return storageAuth || roleClean === 'admin' || roleClean === 'developer' || roleClean === 'superadmin' || emailClean === 'vzentura2026@gmail.com' || emailClean === 'admin@bootpaths.com';
+};
+import {
+  calculateEmiPlan,
+  normalizeTrekCategory,
+} from './utils/emiCalculator';
+import { collection, onSnapshot, getDoc, getDocs, doc, updateDoc, setDoc, query, orderBy, serverTimestamp, runTransaction } from 'firebase/firestore';
 import { signInWithPopup } from 'firebase/auth';
 import { 
   Shield, 
@@ -55,41 +94,6 @@ import {
   Compass,
   Users
 } from 'lucide-react';
-
-const Youtube = (props) => (
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    width="24" 
-    height="24" 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round" 
-    {...props}
-  >
-    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
-    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
-  </svg>
-);
-
-const Facebook = (props) => (
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    width="24" 
-    height="24" 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round" 
-    {...props}
-  >
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
-  </svg>
-);
 
 const Instagram = (props) => (
   <svg 
@@ -205,16 +209,72 @@ const DEFAULT_YOUTUBE_POSTS = [
   }
 ];
 
+const normalizeRouteHash = (rawHash) => {
+  if (!rawHash || rawHash === '#' || rawHash === '#/') return '';
+  if (/^#\/(terms|privacy|refund)\/?$/i.test(rawHash)) {
+    return rawHash.replace(/\/$/, '');
+  }
+  return rawHash.replace(/^#\//, '#').replace(/[#\/]+$/, '');
+};
+
+const clearRouteHash = (setHashFn) => {
+  if (typeof window !== 'undefined') {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  if (setHashFn) setHashFn('');
+};
+
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve(false);
+    if (window.Razorpay) return resolve(true);
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      setTimeout(() => resolve(Boolean(window.Razorpay)), 2500);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
 export default function App() {
+  // Authentication State (declared at top so all effects/hooks safely reference authLoading, user, userRole, currentUser)
+  const { currentUser, userData, userRole: contextUserRole, setUserRole: setContextUserRole, authLoading, logout, walletBalance: contextWalletBalance, isAdmin } = useAuth();
+  const [user, setUser] = useState(null); // { name: 'John Doe', email: 'john@example.com', initials: 'JD', photo: null }
+  const [userRole, setUserRole] = useState(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+
   const [treks, setTreks] = useState([]);
   const [socialFeeds, setSocialFeeds] = useState([]);
   const [loadingPackages, setLoadingPackages] = useState(true);
-  const [currentHash, setCurrentHash] = useState(typeof window !== 'undefined' ? window.location.hash : '');
+  const [selectedMonthFilter, setSelectedMonthFilter] = useState(null);
+  const [selectedRegionFilter, setSelectedRegionFilter] = useState(null);
+  const [storyModalState, setStoryModalState] = useState({
+    isOpen: false,
+    initialTrek: null,
+    editingBlog: null,
+    forceOfficial: false,
+  });
+  const [storyToast, setStoryToast] = useState('');
+  const [currentHash, setCurrentHash] = useState(() =>
+    typeof window !== 'undefined' ? normalizeRouteHash(window.location.hash) : ''
+  );
+  const [pathnameState, setPathnameState] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [isTermsRoute, setIsTermsRoute] = useState(typeof window !== 'undefined' ? window.location.pathname.endsWith('/terms') : false);
   const [isPrivacyRoute, setIsPrivacyRoute] = useState(typeof window !== 'undefined' ? window.location.pathname.endsWith('/privacy') : false);
   const [isRefundRoute, setIsRefundRoute] = useState(typeof window !== 'undefined' ? window.location.pathname.endsWith('/refund') : false);
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [activePolicy, setActivePolicy] = useState(null);
+  const [activePolicyCategory, setActivePolicyCategory] = useState(null);
   const [hasAgreedToTerms, setHasAgreedToTerms] = useState(false);
   const [expeditionViews, setExpeditionViews] = useState([]);
   const [heroImage, setHeroImage] = useState(() => {
@@ -262,7 +322,8 @@ export default function App() {
       enableSocialFeeds: false,
       enableCommunityBlogs: false,
       enableMaintenanceMode: false,
-      maintenanceMode: false
+      maintenanceMode: false,
+      dynamicPhotoGallery: true
     };
   });
   const [isMaintenanceMode, setIsMaintenanceMode] = useState(false);
@@ -296,8 +357,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Clean up bare trailing '#' or '#/' on initial load so it doesn't interfere with routing/state
+    if (typeof window !== 'undefined' && (window.location.hash === '#' || window.location.hash === '#/')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     const handleHashChange = () => {
-      setCurrentHash(window.location.hash);
+      if (window.location.hash === '#' || window.location.hash === '#/') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      setCurrentHash(normalizeRouteHash(window.location.hash));
+      setPathnameState(window.location.pathname);
       setIsTermsRoute(window.location.pathname.endsWith('/terms'));
       setIsPrivacyRoute(window.location.pathname.endsWith('/privacy'));
       setIsRefundRoute(window.location.pathname.endsWith('/refund'));
@@ -312,10 +381,17 @@ export default function App() {
 
   // Scroll to top when loading the blog details page or silent valley page
   useEffect(() => {
-    if (currentHash.startsWith('#blog-') || currentHash.startsWith('#blog/') || currentHash === '#silent-valley') {
+    if (
+      currentHash === '#blogs' ||
+      currentHash.startsWith('#blog-') ||
+      currentHash.startsWith('#blog/') ||
+      currentHash === '#silent-valley' ||
+      pathnameState.endsWith('/blogs') ||
+      pathnameState.includes('/blogs/')
+    ) {
       window.scrollTo(0, 0);
     }
-  }, [currentHash]);
+  }, [currentHash, pathnameState]);
 
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
 
@@ -333,33 +409,96 @@ export default function App() {
   const [blogs, setBlogs] = useState([]);
   const [leadApplications, setLeadApplications] = useState([]);
 
-  // Subscribe to live packages collection in Firestore
+  // Subscribe to live packages collection in Firestore with guaranteed fallback & finally resolution
   useEffect(() => {
-    const CANONICAL_IDS = new Set(CURATED_TREKS.map(t => t.id));
-    const unsub = onSnapshot(collection(db, 'packages'), (snapshot) => {
-      const docs = [];
-      snapshot.forEach((doc) => {
-        if (CANONICAL_IDS.has(doc.id)) {
-          docs.push({ id: doc.id, ...doc.data() });
-        }
+    let isMounted = true;
+    const CANONICAL_IDS = new Set([
+      ...CURATED_TREKS.map(t => t.id),
+      ...CURATED_TREKS.map(t => t.slug).filter(Boolean),
+    ]);
+
+    const mergeWithCurated = (docs) => {
+      if (!docs || docs.length === 0) return CURATED_TREKS.map(normalizeTrekSubsiteUrls);
+      const firestoreMap = new Map(docs.map(d => [d.id, d]));
+      return CURATED_TREKS.map(ct => {
+        const live = firestoreMap.get(ct.id) || (ct.slug ? firestoreMap.get(ct.slug) : null);
+        return normalizeTrekSubsiteUrls(live ? { ...ct, ...live } : ct);
       });
-      if (docs.length === 0) {
-        setTreks(CURATED_TREKS);
-      } else {
-        const firestoreMap = new Map(docs.map(d => [d.id, d]));
-        const merged = CURATED_TREKS.map(ct => {
-          const live = firestoreMap.get(ct.id);
-          return live ? { ...ct, ...live } : ct;
+    };
+
+    // Safety fallback timer so network/Firestore hangs never leave UI stuck on LOADING TRAILS...
+    const safetyTimer = setTimeout(() => {
+      if (!isMounted) return;
+      setTreks((prev) => (prev && prev.length > 0 ? prev : CURATED_TREKS));
+      setLoadingPackages(false);
+    }, 3500);
+
+    const fetchPackagesOnce = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, 'packages'));
+        if (!isMounted) return;
+        const docs = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() || {};
+          if (CANONICAL_IDS.has(docSnap.id) || data.subWebsiteTemplate || String(data.subWebsiteUrl || '').includes('/treks/template')) {
+            docs.push({ id: docSnap.id, ...data });
+          }
         });
-        setTreks(merged);
+        if (docs.length === 0) {
+          console.info('Firestore packages collection returned 0 canonical documents; using local curated catalog.');
+        }
+        setTreks(mergeWithCurated(docs));
+      } catch (err) {
+        console.error('Firestore packages getDocs error, falling back to curated catalog:', err);
+        if (isMounted) {
+          setTreks((prev) => (prev && prev.length > 0 ? prev : CURATED_TREKS));
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingPackages(false);
+        }
       }
-      setLoadingPackages(false);
-    }, (err) => {
-      console.warn('Packages snapshot error, falling back to curated catalog:', err);
-      setTreks(CURATED_TREKS);
-      setLoadingPackages(false);
-    });
-    return () => unsub();
+    };
+
+    fetchPackagesOnce();
+
+    let unsub = () => {};
+    try {
+      unsub = onSnapshot(
+        collection(db, 'packages'),
+        (snapshot) => {
+          if (!isMounted) return;
+          const docs = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data() || {};
+            if (CANONICAL_IDS.has(docSnap.id) || data.subWebsiteTemplate || String(data.subWebsiteUrl || '').includes('/treks/template')) {
+              docs.push({ id: docSnap.id, ...data });
+            }
+          });
+          setTreks(mergeWithCurated(docs));
+          setLoadingPackages(false);
+        },
+        (err) => {
+          console.error('Firestore packages onSnapshot error, falling back to curated catalog:', err);
+          if (isMounted) {
+            setTreks((prev) => (prev && prev.length > 0 ? prev : CURATED_TREKS));
+            setLoadingPackages(false);
+          }
+        }
+      );
+    } catch (err) {
+      console.error('Failed to attach Firestore packages listener:', err);
+      if (isMounted) {
+        setTreks((prev) => (prev && prev.length > 0 ? prev : CURATED_TREKS));
+        setLoadingPackages(false);
+      }
+    }
+
+    return () => {
+      isMounted = false;
+      clearTimeout(safetyTimer);
+      unsub();
+    };
   }, []);
 
   // Subscribe to live blogs collection in Firestore
@@ -369,12 +508,10 @@ export default function App() {
       snapshot.forEach((doc) => {
         docs.push({ id: doc.id, ...doc.data() });
       });
-      // Sort in memory to guarantee sorting by createdAt descending without requiring a Firestore index
-      docs.sort((a, b) => {
-        const timeA = a.createdAt ? (typeof a.createdAt === 'string' ? new Date(a.createdAt).getTime() : a.createdAt) : 0;
-        const timeB = b.createdAt ? (typeof b.createdAt === 'string' ? new Date(b.createdAt).getTime() : b.createdAt) : 0;
-        return timeB - timeA;
-      });
+      // Sort by publishedAt / createdAt descending in memory without requiring a Firestore composite index
+      docs.sort((a, b) => (
+        getBlogTimestampMs(b.publishedAt || b.createdAt) - getBlogTimestampMs(a.publishedAt || a.createdAt)
+      ));
       setBlogs(docs);
     }, (err) => {
       console.warn('Blogs snapshot error:', err);
@@ -452,19 +589,44 @@ export default function App() {
       if (trekParam && !isBookingParam) {
         const cleanSlug = trekParam.replace(/[^a-zA-Z0-9._-]/g, '');
         const candidateList = (treks && treks.length > 0) ? treks : CURATED_TREKS;
-        const matched = candidateList.find(t => {
-          const idClean = String(t.id || '').toLowerCase();
-          const slugClean = String(t.slug || '').toLowerCase();
-          const detailsClean = String(t.detailsUrl || t.detailsLink || '').toLowerCase();
-          const paramLower = cleanSlug.toLowerCase();
-          return idClean === paramLower || slugClean === paramLower || detailsClean.includes(paramLower);
-        });
+        const matched = findTrekBySlugOrTitle(candidateList, cleanSlug);
+        const normalizedMatched = matched ? normalizeTrekSubsiteUrls(matched) : null;
+        const isSandboxTarget = isTestOnlyTrek(normalizedMatched) || /^test-sandbox(?:-trek)?$/i.test(cleanSlug);
+        const adminAllowed = checkIsAdminOrDevSession(user, userRole, currentUser);
+
+        if (isSandboxTarget && !adminAllowed) {
+          if (!authLoading) {
+            window.history.replaceState({}, '', '/');
+            setActivePreviewTrek(null);
+          }
+          return;
+        }
+
+        const isHidden = (isSandboxTarget && adminAllowed) ? false : isTrekHiddenOrDraft(normalizedMatched);
+        const rawSubUrl = String(
+          normalizedMatched?.subWebsiteUrl ||
+          normalizedMatched?.detailsUrl ||
+          normalizedMatched?.detailsLink ||
+          `/treks/${cleanSlug}/index.html`
+        ).trim();
+        const isTemplateUrl = /\/treks\/template(?:\/index\.html|\/)?(?:\?|$)/i.test(rawSubUrl);
+        const basePreviewUrl = isTemplateUrl
+          ? (rawSubUrl.includes('slug=') ? rawSubUrl : `/treks/template/?slug=${encodeURIComponent(cleanSlug)}`)
+          : normalizeTrekSubsitePath(rawSubUrl);
+        const versionedPreviewUrl = basePreviewUrl.includes('v=')
+          ? basePreviewUrl
+          : `${basePreviewUrl}${basePreviewUrl.includes('?') ? '&' : '?'}v=2`;
+        const previewUrl = (isSandboxTarget && adminAllowed)
+          ? `${versionedPreviewUrl}&isAdminPreview=true`
+          : isHidden
+          ? `${versionedPreviewUrl}&previewOnly=1`
+          : versionedPreviewUrl;
 
         setActivePreviewTrek({
-          ...(matched || {}),
-          title: matched?.title || cleanSlug.replace(/-/g, ' ').toUpperCase(),
+          ...(normalizedMatched || {}),
+          title: normalizedMatched?.title || cleanSlug.replace(/-/g, ' ').toUpperCase(),
           slug: cleanSlug,
-          previewUrl: matched?.detailsUrl || `/treks/${cleanSlug}/index.html`
+          previewUrl
         });
       } else {
         setActivePreviewTrek(null);
@@ -474,7 +636,7 @@ export default function App() {
     checkUrlForTrek();
     window.addEventListener('popstate', checkUrlForTrek);
     return () => window.removeEventListener('popstate', checkUrlForTrek);
-  }, [treks]);
+  }, [treks, authLoading, user, userRole, currentUser]);
 
   // Handle URL query parameter (?book=<trekId> or #book=<trekId> or ?trek=<slug>&book=1) to preselect trek & scroll to booking widget
   useEffect(() => {
@@ -502,31 +664,32 @@ export default function App() {
       }
 
       if (bookQuery) {
-        const cleanQuery = bookQuery.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
         const candidateList = (treks && treks.length > 0) ? treks : CURATED_TREKS;
-        
-        const matched = candidateList.find(t => {
-          const idClean = String(t.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          const slugClean = String(t.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          const titleClean = String(t.title || t.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          
-          return idClean === cleanQuery || 
-                 slugClean === cleanQuery || 
-                 idClean.includes(cleanQuery) || 
-                 cleanQuery.includes(idClean) ||
-                 titleClean.includes(cleanQuery);
-        });
+        const matched = findTrekBySlugOrTitle(candidateList, bookQuery);
+        const isSandboxBook = isTestOnlyTrek(matched) || /^test-sandbox(?:-trek)?$/i.test(bookQuery);
+        const adminAllowed = checkIsAdminOrDevSession(user, userRole, currentUser);
 
-        if (matched) {
-          setSelectedTrek(matched);
-          const trekDates = matched.batchDates || matched.dates || [];
-          let chosenBatchDate = targetBatchParam || '';
-          if (targetBatchParam && trekDates.length > 0) {
-            const found = trekDates.find(d => d.toLowerCase().includes(targetBatchParam.toLowerCase()) || targetBatchParam.toLowerCase().includes(d.toLowerCase()));
-            if (found) chosenBatchDate = found;
+        if (isSandboxBook && !adminAllowed) {
+          if (!authLoading) {
+            window.history.replaceState({}, '', '/');
           }
-          if (!chosenBatchDate && trekDates.length > 0) {
-            chosenBatchDate = trekDates[0];
+          return;
+        }
+
+        if (matched && (!isTrekHiddenOrDraft(matched) || (isSandboxBook && adminAllowed))) {
+          setSelectedTrek(matched);
+          const normalizedMatchedBatches = normalizeBatches(matched);
+          const openMatchBatches = normalizedMatchedBatches.filter(b => Number(b.slots) > 0);
+          let chosenBatchDate = '';
+          if (targetBatchParam && openMatchBatches.length > 0) {
+            const foundOpen = openMatchBatches.find(b =>
+              b.date.toLowerCase().includes(targetBatchParam.toLowerCase()) ||
+              targetBatchParam.toLowerCase().includes(b.date.toLowerCase())
+            );
+            if (foundOpen) chosenBatchDate = foundOpen.date;
+          }
+          if (!chosenBatchDate && openMatchBatches.length > 0) {
+            chosenBatchDate = openMatchBatches[0].date;
           }
           setSelectedDate(chosenBatchDate);
           setNumTrekkers(1);
@@ -549,35 +712,35 @@ export default function App() {
       window.removeEventListener('popstate', checkUrlForBooking);
       window.removeEventListener('hashchange', checkUrlForBooking);
     };
-  }, [treks]);
+  }, [treks, authLoading, user, userRole, currentUser]);
 
   useEffect(() => {
     if (treks.length > 0 && !selectedTrek) {
       if (typeof window !== 'undefined') {
         const urlParams = new URLSearchParams(window.location.search);
         let bookQuery = urlParams.get('book');
+        const trekParam = urlParams.get('trek');
+        if ((bookQuery === '1' || bookQuery === 'true' || !bookQuery) && trekParam) {
+          bookQuery = trekParam;
+        }
         if (!bookQuery && window.location.hash) {
           const hashStr = window.location.hash.replace(/^#\/?/, '');
           if (hashStr.startsWith('book=')) bookQuery = hashStr.replace('book=', '');
           else if (hashStr.startsWith('book/')) bookQuery = hashStr.replace('book/', '');
         }
         if (bookQuery) {
-          const cleanQuery = bookQuery.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
-          const matched = treks.find(t => {
-            const idClean = String(t.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            const slugClean = String(t.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            const titleClean = String(t.title || t.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            return idClean === cleanQuery || slugClean === cleanQuery || idClean.includes(cleanQuery) || cleanQuery.includes(idClean) || titleClean.includes(cleanQuery);
-          });
-          if (matched) {
+          const matched = findTrekBySlugOrTitle(treks, bookQuery);
+          const isSandboxInit = isTestOnlyTrek(matched) || /^test-sandbox(?:-trek)?$/i.test(bookQuery);
+          if (matched && (!isTrekHiddenOrDraft(matched) || (isSandboxInit && checkIsAdminOrDevSession(user, userRole, currentUser)))) {
             setSelectedTrek(matched);
-            const trekDates = matched.batchDates || matched.dates || [];
-            setSelectedDate(trekDates.length > 0 ? trekDates[0] : '');
+            const firstOpen = getFirstOpenBatch(matched);
+            setSelectedDate(firstOpen ? firstOpen.date : '');
             return;
           }
         }
       }
-      setSelectedTrek(treks[0]);
+      const firstOpenTrek = treks.find(t => !isTrekHiddenOrDraft(t) && !isTestOnlyTrek(t)) || treks.find(t => !isTestOnlyTrek(t)) || treks[0];
+      setSelectedTrek(firstOpenTrek);
     }
   }, [treks, selectedTrek]);
 
@@ -585,7 +748,12 @@ export default function App() {
   const [coTrekkers, setCoTrekkers] = useState([]);
   const [isRazorpayModalOpen, setIsRazorpayModalOpen] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [isVerifyingBatch, setIsVerifyingBatch] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [confirmedBookingId, setConfirmedBookingId] = useState('');
+  const [confirmedPaymentSummary, setConfirmedPaymentSummary] = useState(null);
+  const [paymentMode, setPaymentMode] = useState('FULL'); // 'FULL' | 'EMI'
+  const [sandboxEmiCount, setSandboxEmiCount] = useState(2); // 2 | 3 | 4 | 6 in Test Mode >= ₹12
   
   // Checkout Form fields
   const [name, setName] = useState('');
@@ -593,15 +761,9 @@ export default function App() {
   const [phone, setPhone] = useState('');
   const [formErrors, setFormErrors] = useState({});
 
-  // Authentication State
-  const { currentUser, userData, userRole: contextUserRole, setUserRole: setContextUserRole, authLoading, logout, walletBalance: contextWalletBalance, isAdmin } = useAuth();
   const isCareersEnabled = !!(featureFlags?.enableLeadApplications);
-  const [user, setUser] = useState(null); // { name: 'John Doe', email: 'john@example.com', initials: 'JD', photo: null }
-  const [userRole, setUserRole] = useState(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState(null);
 
-  // Customer Dashboard State & Trail Wallet
+  // Customer Dashboard State & BOOTpaths Wallet
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [dashboardTab, setDashboardTab] = useState('bookings'); // 'bookings', 'profile', or 'wallet'
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -612,6 +774,7 @@ export default function App() {
   const [profileData, setProfileData] = useState({
     fullName: '',
     email: '',
+    dob: '',
     age: '',
     gender: '',
     whatsapp: '',
@@ -619,6 +782,7 @@ export default function App() {
     hometown: '',
     dietary: '',
     fitnessLevel: '',
+    govtId: '',
     idCardNumber: '',
     emergencyName: '',
     emergencyContact: '',
@@ -730,15 +894,17 @@ export default function App() {
       setUserRole(userData.role || 'hiker');
       if (userData.profile || userData.fullName) {
         const prof = userData.profile || userData;
+        const computedAge = computeAgeFromDob(prof.dob, prof.age);
         const isComplete = Boolean(
           (prof.fullName || userData.name)?.trim() &&
-          prof.age &&
+          (prof.dob || computedAge) &&
+          Number(computedAge) >= 10 &&
           prof.gender &&
           (prof.whatsapp || prof.mobile)?.trim() &&
           prof.hometown?.trim() &&
           prof.dietary &&
           (prof.healthAssessment || prof.fitnessLevel) &&
-          (prof.idCardNumber || prof.idNumber)?.trim() &&
+          (prof.govtId || prof.idCardNumber || prof.idNumber)?.trim() &&
           (prof.emergencyName || prof.emergencyContact)?.trim() &&
           prof.emergencyPhone?.trim()
         );
@@ -746,7 +912,8 @@ export default function App() {
         setProfileData({
           fullName: prof.fullName || userData.name || '',
           email: prof.email || userData.email || '',
-          age: prof.age || '',
+          dob: prof.dob || '',
+          age: computedAge !== '' ? computedAge : '',
           gender: prof.gender || '',
           whatsapp: prof.whatsapp || prof.mobile || '',
           mobile: prof.whatsapp || prof.mobile || '',
@@ -756,7 +923,8 @@ export default function App() {
           healthOtherDetails: prof.healthOtherDetails || '',
           fitnessLevel: prof.fitnessLevel || prof.healthAssessment || '',
           idType: prof.idType || 'Aadhaar Card',
-          idNumber: prof.idNumber || '',
+          govtId: prof.govtId || prof.idNumber || '',
+          idNumber: prof.idNumber || prof.govtId || '',
           idCardNumber: prof.idCardNumber || '',
           emergencyName: prof.emergencyName || prof.emergencyContact || '',
           emergencyContact: prof.emergencyName || prof.emergencyContact || '',
@@ -767,6 +935,7 @@ export default function App() {
         setProfileData({
           fullName: userData.name || '',
           email: userData.email || '',
+          dob: '',
           age: '',
           gender: '',
           whatsapp: '',
@@ -774,6 +943,7 @@ export default function App() {
           hometown: '',
           dietary: '',
           fitnessLevel: '',
+          govtId: '',
           idCardNumber: '',
           emergencyName: '',
           emergencyContact: '',
@@ -810,30 +980,31 @@ export default function App() {
   }, [user, contextWalletBalance]);
 
   // Handle Cancellation Confirmation from Dashboard
-  const handleConfirmCancellation = async ({ booking, refundOption, cancelDetails }) => {
-    if (isTrekCompleted(booking.batchDate || booking.date || booking.selectedDate)) {
+  const handleConfirmCancellation = async ({ booking, refundOption, cancelDetails, cancelledAt: passedCancelledAt }) => {
+    const targetBatchDate = booking.batchDate || booking.date || booking.selectedDate || '';
+    if (isTrekCompleted(targetBatchDate)) {
       alert("This expedition date has already passed and can no longer be cancelled.");
       return;
     }
 
-    const isPreviouslyConfirmed = (booking.status || '').toLowerCase() === 'confirmed';
-    const headcount = Number(booking.headcount || booking.trekkersCount || booking.trekkers || 1) || 1;
-    const cancelledAt = new Date().toISOString();
+    const isPreviouslyConfirmed = (booking.status || booking.bookingStatus || '').toLowerCase() === 'confirmed';
+    const headcount = Number(booking.trekkerCount || booking.trekkersCount || booking.headcount || booking.trekkers || 1) || 1;
+    const cancelledAt = passedCancelledAt || new Date().toISOString();
 
     setExpeditionRecords(prev => prev.map(rec => 
       rec.id === booking.id ? {
         ...rec,
-        status: 'Cancelled',
+        status: 'CANCELLED',
         bookingStatus: 'CANCELLED',
         cancelledBy: 'user',
         cancelledAt
       } : rec
     ));
 
-    // Update cancelled status in Firestore bookings collection
+    // Update cancelled status in Firestore bookings collection (NEVER overwrite bookedAt or createdAt)
     try {
       await setDoc(doc(db, 'bookings', booking.id), {
-        status: 'Cancelled',
+        status: 'CANCELLED',
         bookingStatus: 'CANCELLED',
         cancelledBy: 'user',
         cancelledAt
@@ -842,42 +1013,96 @@ export default function App() {
       console.warn('Firestore booking cancellation sync notice:', err.message);
     }
 
-    // Atomically increment the trek's available slots back in Firestore using increment(booking.headcount)
+    // Atomically restore trekkerCount back to that exact batch's slots inside batchDates via runTransaction
+    const trekTitle = booking.trekDestination || booking.title || booking.trekName || booking.trekTitle || '';
     if (isPreviouslyConfirmed) {
       const trekId = booking.trekId || booking.packageId;
-      const trekTitle = booking.title || booking.trekName || booking.trekTitle;
-      const matchedTrek = (treks || []).find(t => (trekId && t.id === trekId) || (trekTitle && t.title && t.title.toLowerCase() === trekTitle.toLowerCase()));
+      const matchedTrek = (treks || []).find(
+        (t) =>
+          (trekId && t.id === trekId) ||
+          (trekTitle && ((t.title && t.title.toLowerCase() === trekTitle.toLowerCase()) || (t.name && t.name.toLowerCase() === trekTitle.toLowerCase())))
+      );
       const targetTrekId = trekId || matchedTrek?.id;
 
       if (targetTrekId) {
         try {
-          await updateDoc(doc(db, 'packages', targetTrekId), {
-            slotsLeft: increment(headcount),
-            availableSlots: increment(headcount)
+          const pkgRef = doc(db, 'packages', targetTrekId);
+          const updatedPkgState = await runTransaction(db, async (transaction) => {
+            const pkgSnap = await transaction.get(pkgRef);
+            if (!pkgSnap.exists()) return null;
+            const pkgData = pkgSnap.data() || {};
+            const currentBatches = normalizeBatches(pkgData);
+            let matchedBatchFound = false;
+            const updatedBatches = currentBatches.map((b) => {
+              if (targetBatchDate && b.date === targetBatchDate) {
+                matchedBatchFound = true;
+                return { ...b, slots: (Number(b.slots) || 0) + headcount };
+              }
+              return b;
+            });
+
+            const currentTopSlots = Number(pkgData.availableSlots ?? pkgData.slotsLeft ?? 0) || 0;
+            const matchedAfter = updatedBatches.find((b) => b.date === targetBatchDate);
+            const nextTopSlots = currentTopSlots + headcount;
+
+            transaction.update(pkgRef, {
+              slotsLeft: nextTopSlots,
+              availableSlots: matchedBatchFound && matchedAfter && currentBatches[0]?.date === targetBatchDate
+                ? matchedAfter.slots
+                : nextTopSlots,
+              ...(updatedBatches.length > 0 ? { batchDates: updatedBatches } : {})
+            });
+
+            return {
+              slotsLeft: nextTopSlots,
+              availableSlots: matchedBatchFound && matchedAfter && currentBatches[0]?.date === targetBatchDate
+                ? matchedAfter.slots
+                : nextTopSlots,
+              batchDates: updatedBatches
+            };
           });
-          setTreks?.(prev => prev.map(t => t.id === targetTrekId ? {
-            ...t,
-            slotsLeft: (t.slotsLeft || 0) + headcount,
-            availableSlots: ((t.availableSlots !== undefined ? t.availableSlots : t.slotsLeft) || 0) + headcount
-          } : t));
+
+          if (updatedPkgState) {
+            setTreks?.((prev) =>
+              prev.map((t) =>
+                t.id === targetTrekId
+                  ? {
+                      ...t,
+                      slotsLeft: updatedPkgState.slotsLeft,
+                      availableSlots: updatedPkgState.availableSlots,
+                      ...(updatedPkgState.batchDates.length > 0 ? { batchDates: updatedPkgState.batchDates } : {})
+                    }
+                  : t
+              )
+            );
+          }
         } catch (slotErr) {
-          console.warn('Firestore slot increment notice:', slotErr);
+          console.warn('Firestore slot restoration transaction notice:', slotErr);
         }
       }
     }
 
-    // Sync cancellation to Google Sheets webhook
+    // Sync cancellation to Google Sheets webhook (preserves Booked At in Col A, updates Status in Col R & Cancelled At in Col S)
     try {
       const webhookUrl = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
+      const isTestCancel = Boolean(booking.isTestBooking || booking.trekId === 'test-sandbox-trek' || /sandbox booking simulator/i.test(trekTitle || ''));
+      const rawCancelDest = trekTitle || "Unassigned_Treks";
+      const cancelSheetDest = (isTestCancel && !rawCancelDest.startsWith('[TEST]')) ? `[TEST] ${rawCancelDest}` : rawCancelDest;
       fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "UPDATE_STATUS",
-          bookingId: booking.id || booking.bookingId || booking.displayId,
+          bookingId: booking.bookingId || booking.displayId || booking.id,
+          trekDestination: cancelSheetDest,
+          trekTitle: cancelSheetDest,
+          isTestBooking: isTestCancel,
+          batchDate: targetBatchDate,
+          bookedAt: booking.bookedAt || (typeof booking.createdAt === 'string' ? booking.createdAt : ''),
           newStatus: "CANCELLED",
           status: "CANCELLED",
+          cancelledAt,
           cancelledBy: "user"
         })
       }).catch((err) => console.error("Google Sheet cancellation sync error:", err));
@@ -936,35 +1161,79 @@ export default function App() {
 
   // Dynamic booking details
   const currentPackageData = selectedTrek ? (treks.find(t => t.id === selectedTrek.id) || selectedTrek) : null;
-  const availableBatchDates = currentPackageData ? (currentPackageData.batchDates || currentPackageData.dates || []) : [];
-  const allBatchDates = (selectedDate && !availableBatchDates.includes(selectedDate))
-    ? [selectedDate, ...availableBatchDates]
-    : availableBatchDates;
-  const currentSlotsLeft = currentPackageData ? (currentPackageData.slotsLeft || 0) : 0;
-  const totalPrice = currentPackageData ? (currentPackageData.price * numTrekkers) : 0;
+  const normalizedBatchList = currentPackageData ? normalizeBatches(currentPackageData) : [];
+  const openBatches = normalizedBatchList.filter(b => Number(b.slots) > 0);
+  const hasOpenBatches = openBatches.length > 0;
+  const availableBatchDates = currentPackageData ? getBatchDateStrings(currentPackageData) : [];
+  const selectedBatchObj = currentPackageData
+    ? (findBatchByDate(currentPackageData, selectedDate) || (selectedDate ? null : (openBatches[0] || normalizedBatchList[0] || null)))
+    : null;
+  const unitPrice = currentPackageData ? getBatchPrice(currentPackageData, selectedBatchObj) : 0;
+  const unitOriginalPrice = currentPackageData ? getBatchOriginalPrice(currentPackageData, selectedBatchObj) : 0;
+  const isCustomBatchPrice = Boolean(
+    currentPackageData &&
+    Number(selectedBatchObj?.price) > 0 &&
+    Number(selectedBatchObj.price) !== Number(currentPackageData.offerPrice ?? currentPackageData.price ?? 0)
+  );
+  const currentSlotsLeft = selectedBatchObj && selectedBatchObj.slots !== undefined
+    ? Number(selectedBatchObj.slots)
+    : (currentPackageData ? Number(currentPackageData.availableSlots ?? currentPackageData.slotsLeft ?? currentPackageData.slots ?? 0) : 0);
+  const isSelectedBatchSoldOut = !selectedBatchObj || currentSlotsLeft <= 0;
+  const isReservationBlocked = !hasOpenBatches || isSelectedBatchSoldOut || numTrekkers > currentSlotsLeft;
+  const totalPrice = currentPackageData ? (unitPrice * numTrekkers) : 0;
   const appliedWalletDiscount = (useWalletCredit && walletBalance > 0) ? Math.min(walletBalance, totalPrice) : 0;
   const finalPayablePrice = Math.max(0, totalPrice - appliedWalletDiscount);
+  const resolvedBatchForEmi = selectedDate || (openBatches[0]?.date || '') || currentPackageData?.date || '';
+  const isBookingAdmin = Boolean(isAdmin || checkIsAdminOrDevSession(user, userRole, currentUser));
+  const emiPlan = calculateEmiPlan({
+    trek: selectedBatchObj?.emiCategory ? { ...currentPackageData, emiCategory: selectedBatchObj.emiCategory } : currentPackageData,
+    trekCategory: selectedBatchObj?.emiCategory || currentPackageData?.category,
+    totalAmount: finalPayablePrice,
+    batchDate: resolvedBatchForEmi,
+    customEmiCount: sandboxEmiCount,
+  });
+  const isEmiSelected = paymentMode === 'EMI' && emiPlan.eligible;
+  const payableNowAmount = isEmiSelected ? emiPlan.emi1Amount : finalPayablePrice;
 
-  // Auto-sync selectedDate to available batch dates
   useEffect(() => {
-    if (availableBatchDates.length > 0) {
-      if (!selectedDate || (!availableBatchDates.includes(selectedDate) && !allBatchDates.includes(selectedDate))) {
-        setSelectedDate(availableBatchDates[0]);
-      }
-    } else if (!selectedDate) {
-      setSelectedDate('');
+    if (!emiPlan.eligible && paymentMode === 'EMI') {
+      setPaymentMode('FULL');
     }
-  }, [selectedTrek ? selectedTrek.id : null, availableBatchDates]);
+  }, [emiPlan.eligible, paymentMode]);
+
+  // Auto-sync selectedDate strictly to the first batch with slots > 0 (never leaving a 0-slot batch selected when open ones exist)
+  useEffect(() => {
+    if (!currentPackageData) return;
+    if (openBatches.length === 0) {
+      if (selectedDate !== '') {
+        setSelectedDate('');
+      }
+      return;
+    }
+    const matchingSelected = selectedDate ? findBatchByDate(currentPackageData, selectedDate) : null;
+    if (!matchingSelected || Number(matchingSelected.slots) <= 0) {
+      setSelectedDate(openBatches[0].date);
+    }
+  }, [selectedTrek ? selectedTrek.id : null, normalizedBatchList.map(b => `${b.date}:${b.slots}`).join('|')]);
+
+  // Clamp numTrekkers and coTrekkers if remaining slots on selected batch drop below numTrekkers
+  useEffect(() => {
+    if (currentSlotsLeft > 0 && numTrekkers > currentSlotsLeft) {
+      setNumTrekkers(currentSlotsLeft);
+      setCoTrekkers(prev => prev.slice(0, Math.max(0, currentSlotsLeft - 1)));
+    }
+  }, [currentSlotsLeft, numTrekkers]);
 
   // Stepper handlers for the on-page reservation widget
   const handleWidgetIncrement = () => {
-    if (currentSlotsLeft > 0 && numTrekkers >= currentSlotsLeft) return;
+    if (currentSlotsLeft <= 0 || numTrekkers >= currentSlotsLeft) return;
     const nextCount = numTrekkers + 1;
     setNumTrekkers(nextCount);
     setCoTrekkers(prev => [
       ...prev,
       {
         fullName: '',
+        dob: '',
         age: '',
         gender: 'Male',
         idType: 'Aadhaar Card',
@@ -988,8 +1257,8 @@ export default function App() {
     const trek = treks.find(t => t.id === trekId);
     if (trek) {
       setSelectedTrek(trek);
-      const trekDates = trek.batchDates || trek.dates || [];
-      setSelectedDate(trekDates.length > 0 ? trekDates[0] : '');
+      const firstOpen = getFirstOpenBatch(trek);
+      setSelectedDate(firstOpen ? firstOpen.date : '');
       setNumTrekkers(1);
       setCoTrekkers([]);
     }
@@ -1009,7 +1278,13 @@ export default function App() {
   const executeAction = (action) => {
     if (action.type === 'book_trek') {
       setSelectedTrek(action.payload);
-      const chosenDate = action.batchDate || (action.payload.batchDates ? action.payload.batchDates[0] : (action.payload.dates ? action.payload.dates[0] : ''));
+      const openList = normalizeBatches(action.payload).filter(b => Number(b.slots) > 0);
+      const matchingOpenRequested = action.batchDate
+        ? openList.find(b => b.date.toLowerCase() === String(action.batchDate).toLowerCase())
+        : null;
+      const chosenDate = matchingOpenRequested
+        ? matchingOpenRequested.date
+        : (openList[0]?.date || '');
       setSelectedDate(chosenDate);
       setNumTrekkers(1);
       setCoTrekkers([]);
@@ -1033,8 +1308,64 @@ export default function App() {
           widget.scrollIntoView({ behavior: 'smooth' });
         }, 100);
       }
+    } else if (action.type === 'share_story') {
+      setStoryModalState({
+        isOpen: true,
+        initialTrek: action.initialTrek || null,
+        editingBlog: null,
+        forceOfficial: Boolean(action.forceOfficial),
+      });
     }
   };
+
+  const showStoryToast = (msg) => {
+    setStoryToast(msg);
+    setTimeout(() => {
+      setStoryToast((prev) => (prev === msg ? '' : prev));
+    }, 6000);
+  };
+
+  const handleOpenShareStory = (initialTrek = null, forceOfficial = false) => {
+    setStoryModalState({
+      isOpen: true,
+      initialTrek,
+      editingBlog: null,
+      forceOfficial: Boolean(forceOfficial),
+    });
+  };
+
+  const handleSelectBlogStory = (post) => {
+    if (!post) return;
+    const slugOrId = post.slug || post.id;
+    window.location.hash = `#blog/${slugOrId}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Support deep link ?shareStory=<trekIdOrSlug>
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const shareSlug = params.get('shareStory');
+    if (shareSlug) {
+      const candidateList = (treks && treks.length > 0) ? treks : CURATED_TREKS;
+      const matched = findTrekBySlugOrTitle(candidateList, shareSlug);
+      const initialTrek = matched
+        ? {
+            trekId: matched.id,
+            trekName: matched.title || matched.name,
+            region: normalizeTrekRegion(matched),
+          }
+        : {
+            trekId: shareSlug,
+            trekName: shareSlug.replace(/-/g, ' '),
+            region: 'GENERAL',
+          };
+      const url = new URL(window.location.href);
+      url.searchParams.delete('shareStory');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      handleOpenShareStory(initialTrek);
+    }
+  }, [treks, user]);
 
   const handleLogout = async () => {
     try {
@@ -1064,21 +1395,15 @@ export default function App() {
     if (typeof trekOrSlug === 'object' && trekOrSlug !== null) {
       targetTrek = trekOrSlug;
     } else if (typeof trekOrSlug === 'string') {
-      const clean = trekOrSlug.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
       const candidateList = (treks && treks.length > 0) ? treks : CURATED_TREKS;
-      targetTrek = candidateList.find(t => {
-        const idClean = String(t.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const slugClean = String(t.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const titleClean = String(t.title || t.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        return idClean === clean || slugClean === clean || idClean.includes(clean) || clean.includes(idClean) || titleClean.includes(clean);
-      });
+      targetTrek = findTrekBySlugOrTitle(candidateList, trekOrSlug);
     }
 
     if (!targetTrek) {
       targetTrek = (treks && treks.length > 0) ? treks[0] : CURATED_TREKS[0];
     }
 
-    if (targetTrek.isVisible === false || targetTrek.isHidden === true || targetTrek.status === 'draft' || targetTrek.status === 'hidden') {
+    if (isTrekHiddenOrDraft(targetTrek) && !(isTestOnlyTrek(targetTrek) && checkIsAdminOrDevSession(user, userRole, currentUser))) {
       return;
     }
 
@@ -1094,22 +1419,52 @@ export default function App() {
     };
     window.addEventListener('message', handleGlobalMessage);
     return () => window.removeEventListener('message', handleGlobalMessage);
-  }, [treks]);
+  }, [treks, user, userRole, currentUser]);
 
   const handleOpenTrekPreview = (trek) => {
-    if (!trek || trek.isVisible === false || trek.isHidden === true || trek.status === 'draft' || trek.status === 'hidden') {
+    if (!trek) {
       return;
     }
 
-    const folder = trek.detailsLink || trek.detailsUrl || trek.details_url || trek.slug || trek.folderName || (trek.title || trek.name || '').toLowerCase().replace(/\s+/g, '-');
-    const cleanSlug = String(folder).replace(/^\/?treks\//, '').replace(/\/index\.html$/, '').replace(/\/$/, '');
-    const formattedUrl = String(folder).startsWith('http') ? folder : `/treks/${cleanSlug}/index.html`;
+    const normalizedTrek = normalizeTrekSubsiteUrls(trek);
+    const isSandboxTarget = isTestOnlyTrek(normalizedTrek);
+    const adminAllowed = checkIsAdminOrDevSession(user, userRole, currentUser);
+    if (isSandboxTarget && !adminAllowed) {
+      return;
+    }
+
+    const rawFolder = String(
+      normalizedTrek.subWebsiteUrl ||
+      normalizedTrek.detailsLink ||
+      normalizedTrek.detailsUrl ||
+      normalizedTrek.details_url ||
+      normalizedTrek.slug ||
+      normalizedTrek.folderName ||
+      (normalizedTrek.title || normalizedTrek.name || '').toLowerCase().replace(/\s+/g, '-')
+    ).trim();
+    const templateSlugMatch = rawFolder.match(/\/treks\/template\/?(?:index\.html)?\?slug=([^&#]+)/i);
+    const cleanSlug = templateSlugMatch
+      ? decodeURIComponent(templateSlugMatch[1])
+      : String(rawFolder).replace(/^\/?treks\//, '').replace(/\/index\.html$/, '').replace(/\/$/, '');
+    const baseUrl = templateSlugMatch
+      ? `/treks/template/?slug=${encodeURIComponent(cleanSlug)}`
+      : String(rawFolder).startsWith('http')
+      ? rawFolder
+      : normalizeTrekSubsitePath(`/treks/${cleanSlug}/index.html`);
+    const versionedBaseUrl = baseUrl.includes('v=')
+      ? baseUrl
+      : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}v=2`;
+    const formattedUrl = (isSandboxTarget && adminAllowed)
+      ? `${versionedBaseUrl}&isAdminPreview=true`
+      : isTrekHiddenOrDraft(normalizedTrek)
+      ? `${versionedBaseUrl}&previewOnly=1`
+      : versionedBaseUrl;
 
     // Update address bar to ?trek=<slug> so copying the URL shares this exact trek
     const newUrl = `${window.location.pathname}?trek=${encodeURIComponent(cleanSlug)}`;
     window.history.pushState({ trekSlug: cleanSlug }, '', newUrl);
 
-    setActivePreviewTrek({ ...trek, slug: cleanSlug, previewUrl: formattedUrl });
+    setActivePreviewTrek({ ...normalizedTrek, slug: cleanSlug, previewUrl: formattedUrl });
   };
 
   const handleCloseTrekPreview = () => {
@@ -1119,9 +1474,70 @@ export default function App() {
 
   const handleGetDetails = handleOpenTrekPreview;
 
-  // Start Razorpay Checkout Simulation with Mandatory Profile Gate Check
-  const handleCheckoutInit = (e) => {
+  // Live Firestore batch capacity guard right before opening Razorpay Checkout
+  const verifyLiveBatchCapacityBeforeCheckout = async (resolvedTrek, targetDateStr, requestedCount) => {
+    if (!resolvedTrek || !targetDateStr) {
+      return { ok: false, reason: 'No active batch selected.' };
+    }
+    if (Number(requestedCount) <= 0) {
+      return { ok: false, reason: 'Invalid trekker count.' };
+    }
+
+    const currentBatch = findBatchByDate(resolvedTrek, targetDateStr);
+    if (!currentBatch || Number(currentBatch.slots) <= 0 || Number(requestedCount) > Number(currentBatch.slots)) {
+      return { ok: false, reason: 'Sorry, this batch is sold out or does not have enough seats remaining. Please choose another date.' };
+    }
+
+    if (!resolvedTrek.id) return { ok: true };
+
+    try {
+      setIsVerifyingBatch(true);
+      const freshSnap = await getDoc(doc(db, 'packages', resolvedTrek.id));
+      if (freshSnap.exists()) {
+        const freshData = { ...resolvedTrek, ...freshSnap.data(), id: freshSnap.id };
+        const freshBatches = normalizeBatches(freshData);
+        // Sync React state so the batch list updates immediately in UI
+        setTreks(prev => (prev || []).map(t => (t.id === freshSnap.id ? normalizeTrekSubsiteUrls({ ...t, ...freshData }) : t)));
+        if (selectedTrek && selectedTrek.id === freshSnap.id) {
+          setSelectedTrek(prev => normalizeTrekSubsiteUrls({ ...(prev || {}), ...freshData }));
+        }
+
+        const matchedFreshBatch = findBatchByDate(freshData, targetDateStr);
+        const latestSlots = matchedFreshBatch
+          ? Number(matchedFreshBatch.slots ?? 0)
+          : Number(freshData.availableSlots ?? freshData.slotsLeft ?? freshData.slots ?? 0);
+
+        if (latestSlots <= 0 || latestSlots < Number(requestedCount)) {
+          const nextOpen = freshBatches.find(b => Number(b.slots) > 0);
+          setSelectedDate(nextOpen ? nextOpen.date : '');
+          return {
+            ok: false,
+            reason: 'Sorry, this batch just filled up. Please choose another date.'
+          };
+        }
+      }
+      return { ok: true };
+    } catch (err) {
+      console.warn('Pre-flight batch slot check notice:', err);
+      return { ok: true };
+    } finally {
+      setIsVerifyingBatch(false);
+    }
+  };
+
+  // Start Razorpay Checkout Simulation with Mandatory Profile Gate Check & Live Batch Check
+  const handleCheckoutInit = async (e) => {
     e.preventDefault();
+
+    if (isTrekHiddenOrDraft(selectedTrek) && !(isTestOnlyTrek(selectedTrek) && checkIsAdminOrDevSession(user, userRole, currentUser))) {
+      alert('Registrations are not open yet for this trail.');
+      return;
+    }
+
+    if (isReservationBlocked) {
+      alert('This batch is sold out. Please select another available batch date.');
+      return;
+    }
 
     if (!user || !user.uid || user.uid.startsWith('guest-')) {
       setIsAuthModalOpen(true);
@@ -1129,21 +1545,23 @@ export default function App() {
     }
 
     const prof = profileData || {};
+    const computedProfAge = computeAgeFromDob(prof.dob, prof.age);
     const isComplete = Boolean(
       (prof.fullName || user.name)?.trim() &&
-      prof.age &&
+      (prof.dob || computedProfAge) &&
+      Number(computedProfAge) >= 10 &&
       prof.gender &&
       (prof.whatsapp || prof.mobile)?.trim() &&
       prof.hometown?.trim() &&
       prof.dietary &&
       (prof.healthAssessment || prof.fitnessLevel) &&
-      (prof.idCardNumber || prof.idNumber)?.trim() &&
+      (prof.govtId || prof.idCardNumber || prof.idNumber)?.trim() &&
       (prof.emergencyName || prof.emergencyContact)?.trim() &&
       prof.emergencyPhone?.trim()
     );
 
     if (!isComplete) {
-      alert("Please complete your Hiker Vital Profile credentials before booking a trek slot.");
+      alert("Please complete your Hiker Vital Profile credentials (including DOB) before booking a trek slot.");
       setDashboardTab('profile');
       setIsDashboardOpen(true);
       return;
@@ -1163,10 +1581,17 @@ export default function App() {
     // Validation check on all co-trekkers
     for (let i = 0; i < coTrekkers.length; i++) {
       const t = coTrekkers[i];
-      if (!t.fullName || !t.fullName.trim() || !t.age || !t.idNumber || !t.idNumber.trim()) {
-        alert(`Please enter all required details for Trekker #${i + 2} before proceeding to payment.`);
+      const tAge = computeAgeFromDob(t.dob, t.age);
+      if (!t.fullName || !t.fullName.trim() || (!t.dob && !t.age) || !tAge || Number(tAge) < 10 || !t.idNumber || !t.idNumber.trim()) {
+        alert(`Please enter all required details (Name, valid DOB, Govt ID) for Trekker #${i + 2} before proceeding to payment.`);
         return;
       }
+    }
+
+    const preflight = await verifyLiveBatchCapacityBeforeCheckout(currentPackageData || selectedTrek, selectedDate, numTrekkers);
+    if (!preflight.ok) {
+      alert(preflight.reason);
+      return;
     }
 
     setFormErrors({});
@@ -1179,23 +1604,56 @@ export default function App() {
     }, 1800);
   };
 
-  // Handle successful payment: register booking and sync to database
+  const getResolvedBookingTrek = () => {
+    if (selectedTrek && (selectedTrek.title || selectedTrek.name)) {
+      return selectedTrek;
+    }
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const bookParam = urlParams.get('book');
+      const trekParam = urlParams.get('trek');
+      const slugQuery = trekParam || (bookParam && bookParam !== '1' && bookParam !== 'true' ? bookParam : '');
+      if (slugQuery) {
+        const candidateList = (treks && treks.length > 0) ? treks : CURATED_TREKS;
+        const matched = findTrekBySlugOrTitle(candidateList, slugQuery);
+        if (matched) return matched;
+      }
+    }
+    return selectedTrek || null;
+  };
+
+  // Handle successful payment ONLY after Razorpay returns razorpay_payment_id
   const handleBookingSuccess = async ({ paymentId, amount }) => {
+    if (!paymentId) {
+      setIsProcessingPayment(false);
+      return;
+    }
     setIsProcessingPayment(true);
     
-    // Construct full roster
-    const rawLeadId = profileData?.idNumber || profileData?.idCardNumber || '';
-    const maskedLeadId = maskGovtId(profileData?.idType, rawLeadId);
-    const maskedLeadCard = maskGovtIdCard(profileData?.idCardNumber || (profileData?.idType ? `${profileData.idType}: ${maskedLeadId}` : maskedLeadId));
+    // Construct full roster: strictly masked govtId in Firestore, raw ID ONLY in Google Sheets POST payload
+    let sessionRawId = {};
+    try {
+      const storedRaw = sessionStorage.getItem('bootpaths_hiker_raw_id');
+      if (storedRaw) sessionRawId = JSON.parse(storedRaw);
+    } catch (e) {}
+
+    const leadIdType = sessionRawId?.idType || profileData?.idType || 'Aadhaar Card';
+    const leadIdSource = profileData?.idNumber || profileData?.govtId || profileData?.idCardNumber || '';
+    const rawLeadIdForSheets = String((!isMasked(sessionRawId?.idNumber) ? sessionRawId.idNumber : '') || (!isMasked(leadIdSource) ? leadIdSource : '') || leadIdSource).trim();
+    const maskedLeadId = maskGovtId(leadIdType, leadIdSource);
+    const maskedLeadCard = maskGovtIdCard(profileData?.idCardNumber || `${leadIdType}: ${maskedLeadId}`);
+    const computedLeadAge = computeAgeFromDob(profileData?.dob, profileData?.age);
 
     const leadTrekker = {
       fullName: name || user?.name || profileData?.fullName || 'Lead Trekker',
       name: name || user?.name || profileData?.fullName || 'Lead Trekker',
       email: email || user?.email || profileData?.email || 'N/A',
       whatsapp: phone || user?.phone || profileData?.whatsapp || 'N/A',
-      age: profileData?.age || 'N/A',
+      dob: profileData?.dob || '',
+      age: computedLeadAge !== '' ? computedLeadAge : 'N/A',
       gender: profileData?.gender || 'Male',
-      idType: profileData?.idType || 'Aadhaar Card',
+      idType: leadIdType,
+      govtId: maskedLeadId,
       idNumber: maskedLeadId,
       idCardNumber: maskedLeadCard,
       dietary: profileData?.dietary || 'Standard Veg',
@@ -1206,12 +1664,15 @@ export default function App() {
 
     const coTrekkersFormatted = coTrekkers.map((t, idx) => {
       const maskedId = maskGovtId(t.idType, t.idNumber.trim());
+      const tComputedAge = computeAgeFromDob(t.dob, t.age);
       return {
         fullName: t.fullName.trim(),
         name: t.fullName.trim(),
-        age: t.age,
+        dob: t.dob || '',
+        age: tComputedAge !== '' ? tComputedAge : 'N/A',
         gender: t.gender || 'Male',
         idType: t.idType || 'Aadhaar Card',
+        govtId: maskedId,
         idNumber: maskedId,
         idCardNumber: `${t.idType || 'Aadhaar Card'}: ${maskedId}`,
         dietary: t.dietary || 'Standard Veg',
@@ -1222,69 +1683,213 @@ export default function App() {
     });
 
     const resolvedTrekkers = [leadTrekker, ...coTrekkersFormatted];
+    const unmaskedTrekkersForWebhook = [
+      {
+        ...leadTrekker,
+        govtId: rawLeadIdForSheets || maskedLeadId,
+        idNumber: rawLeadIdForSheets || maskedLeadId,
+        idCardNumber: `${leadIdType}: ${rawLeadIdForSheets || maskedLeadId}`
+      },
+      ...coTrekkersFormatted.map((ct, idx) => {
+        const rawCoId = String(coTrekkers[idx]?.idNumber || '').trim();
+        return {
+          ...ct,
+          govtId: rawCoId || ct.govtId,
+          idNumber: rawCoId || ct.idNumber,
+          idCardNumber: `${ct.idType}: ${rawCoId || ct.govtId}`
+        };
+      })
+    ];
 
-    // Register new confirmed booking record
+    // Resolve trek destination and batch date reliably (never fall back to "General Trek" if trek exists)
+    const resolvedTrek = getResolvedBookingTrek();
+    const resolvedTrekTitle = String(
+      resolvedTrek?.title || resolvedTrek?.name || ''
+    ).trim();
+    const fallbackDates = getBatchDateStrings(resolvedTrek);
+    const resolvedBatchDate = String(
+      selectedDate ||
+      (fallbackDates.length > 0 ? fallbackDates[0] : '') ||
+      resolvedTrek?.batchDates?.[0]?.date ||
+      resolvedTrek?.date ||
+      ''
+    ).trim();
+
     const newBookingId = `BP-${Math.floor(100000 + Math.random() * 900000)}`;
+    const bookedAtIso = new Date().toISOString();
+    const bookedBatchObj = findBatchByDate(resolvedTrek, resolvedBatchDate);
+    const bookedUnitPrice = getBatchPrice(resolvedTrek, bookedBatchObj) || unitPrice || 0;
+    const bookedOriginalUnitPrice = getBatchOriginalPrice(resolvedTrek, bookedBatchObj) || unitOriginalPrice || 0;
+    const resolvedPlan = (amount !== undefined && isEmiSelected && Number(amount) === emiPlan.emi1Amount) || (paymentMode === 'EMI' && emiPlan.eligible);
+    const bookingTotalAmount = resolvedPlan ? emiPlan.totalAmount : finalPayablePrice;
+    const paidAmount = Number(amount ?? (resolvedPlan ? emiPlan.emi1Amount : bookingTotalAmount)) || 0;
+    const balanceDue = Math.max(0, bookingTotalAmount - paidAmount);
+    const paymentPlan = resolvedPlan ? (emiPlan.paymentPlanCode || `EMI_${emiPlan.numEmis || 2}M`) : 'FULL';
+    const emiSchedule = resolvedPlan
+      ? (emiPlan.installments || []).map((inst, idx) =>
+          idx === 0
+            ? { ...inst, status: 'PAID', paidAt: bookedAtIso, paymentId }
+            : { ...inst, status: 'PENDING', paidAt: null, paymentId: null }
+        )
+      : [];
+
+    const isTestSandboxBooking = isTestOnlyTrek(resolvedTrek) || /sandbox booking simulator/i.test(resolvedTrekTitle);
     const newRecord = {
       id: newBookingId,
       bookingId: newBookingId,
       displayId: newBookingId,
-      trekId: selectedTrek?.id || 'silent-valley',
-      title: selectedTrek?.title || 'Wilderness Trek',
-      trekName: selectedTrek?.title || 'Wilderness Trek',
-      date: selectedDate || (selectedTrek?.batchDates ? selectedTrek.batchDates[0] : (selectedTrek?.dates ? selectedTrek.dates[0] : '')),
-      batchDate: selectedDate || (selectedTrek?.batchDates ? selectedTrek.batchDates[0] : (selectedTrek?.dates ? selectedTrek.dates[0] : '')),
+      trekId: resolvedTrek?.id || '',
+      isTestBooking: isTestSandboxBooking,
+      trekCategory: normalizeTrekCategory(resolvedTrek),
+      title: resolvedTrekTitle || 'Unassigned_Treks',
+      trekName: resolvedTrekTitle || 'Unassigned_Treks',
+      trekDestination: resolvedTrekTitle || 'Unassigned_Treks',
+      date: resolvedBatchDate,
+      batchDate: resolvedBatchDate,
       trekkers: numTrekkers,
+      trekkerCount: numTrekkers,
       trekkersCount: numTrekkers,
       trekkersList: resolvedTrekkers,
-      price: amount,
-      totalPrice: amount,
-      totalAmount: amount,
+      dob: profileData?.dob || '',
+      age: computedLeadAge !== '' ? computedLeadAge : 'N/A',
+      govtId: maskedLeadId,
+      idCardNumber: maskedLeadCard,
+      price: bookingTotalAmount,
+      unitPrice: bookedUnitPrice,
+      originalUnitPrice: bookedOriginalUnitPrice,
+      totalPrice: bookingTotalAmount,
+      totalAmount: bookingTotalAmount,
+      amountPaid: paidAmount,
+      balanceDue,
+      paymentPlan,
+      emiSchedule,
+      walletDiscountApplied: appliedWalletDiscount,
       userName: name || user?.name || 'Trek Participant',
       userEmail: email || user?.email || '',
       userPhone: phone || user?.phone || '',
       status: 'Confirmed',
       bookingStatus: 'CONFIRMED',
-      paymentStatus: 'SUCCESS',
-      paymentId: paymentId || 'Simulated'
+      paymentStatus: balanceDue > 0 ? 'PARTIAL_EMI' : 'SUCCESS',
+      paymentId,
+      bookedAt: bookedAtIso
     };
     
     setExpeditionRecords(prev => [newRecord, ...prev]);
 
-    // Save booking to Firestore bookings collection
+    // Save booking to Firestore bookings collection with bookedAt + serverTimestamp createdAt
     if (user && user.uid) {
       try {
         await setDoc(doc(db, 'bookings', newBookingId), {
           ...newRecord,
           userId: user.uid,
-          createdAt: new Date().toISOString()
+          bookedAt: bookedAtIso,
+          createdAt: serverTimestamp()
         });
       } catch (err) {
-        if (!import.meta.env.PROD) {
-          console.warn('Firestore booking sync error:', err.message);
-        }
+        console.error('Firestore booking sync error:', err);
       }
     }
 
-    // Background POST request to Google Apps Script Web App Webhook
+    // Atomically decrement batch slots ONLY after confirmed payment via runTransaction
+    const targetTrekId = resolvedTrek?.id;
+    const bookedHeadcount = Math.max(1, Number(numTrekkers) || 1);
+    if (targetTrekId && resolvedTrekTitle) {
+      try {
+        const pkgRef = doc(db, 'packages', targetTrekId);
+        const updatedPkgState = await runTransaction(db, async (transaction) => {
+          const pkgSnap = await transaction.get(pkgRef);
+          const pkgData = pkgSnap.exists() ? (pkgSnap.data() || {}) : resolvedTrek;
+          const currentBatches = normalizeBatches(pkgData);
+          const updatedBatches = currentBatches.map((b) =>
+            b.date === resolvedBatchDate
+              ? { ...b, slots: Math.max(0, (Number(b.slots) || 0) - bookedHeadcount) }
+              : b
+          );
+          const matchedBatchAfter = updatedBatches.find((b) => b.date === resolvedBatchDate);
+          const currentTopSlots = Number(pkgData.availableSlots ?? pkgData.slotsLeft ?? 0) || 0;
+          const nextTopSlots = Math.max(0, currentTopSlots - bookedHeadcount);
+
+          if (pkgSnap.exists()) {
+            transaction.update(pkgRef, {
+              slotsLeft: nextTopSlots,
+              availableSlots: matchedBatchAfter && currentBatches[0]?.date === resolvedBatchDate
+                ? matchedBatchAfter.slots
+                : nextTopSlots,
+              ...(updatedBatches.length > 0 ? { batchDates: updatedBatches } : {})
+            });
+          }
+
+          return {
+            slotsLeft: nextTopSlots,
+            availableSlots: matchedBatchAfter ? matchedBatchAfter.slots : nextTopSlots,
+            batchDates: updatedBatches
+          };
+        });
+
+        setTreks((prev) =>
+          (prev || []).map((t) =>
+            t.id === targetTrekId
+              ? {
+                  ...t,
+                  slotsLeft: updatedPkgState.slotsLeft,
+                  availableSlots: updatedPkgState.availableSlots,
+                  ...(updatedPkgState.batchDates.length > 0 ? { batchDates: updatedPkgState.batchDates } : {})
+                }
+              : t
+          )
+        );
+      } catch (slotErr) {
+        console.warn('Firestore slot decrement transaction notice:', slotErr);
+      }
+    }
+
+    // Background POST request to Google Apps Script Web App Webhook (ONLY on confirmed payment; unmasked Govt ID retained for forest permits)
     try {
       const webhookUrl = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
+      const sheetsLeadCard = `${leadIdType}: ${rawLeadIdForSheets || maskedLeadId}`;
+      const rawSheetTitle = resolvedTrekTitle || "Unassigned_Treks";
+      const sheetTrekName = (isTestSandboxBooking && !rawSheetTitle.startsWith('[TEST]'))
+        ? `[TEST] ${rawSheetTitle}`
+        : rawSheetTitle;
       fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookingId: newBookingId,
+          paymentId,
+          bookedAt: bookedAtIso,
+          timestamp: new Date(bookedAtIso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+          isTestBooking: isTestSandboxBooking,
           fullName: name || user?.name || "Trek Participant",
           email: email || user?.email || "N/A",
           phone: phone || user?.phone || "N/A",
-          trekName: newRecord.title,
-          batchDate: newRecord.date,
+          dob: profileData?.dob || "",
+          age: computedLeadAge !== '' ? computedLeadAge : "N/A",
+          gender: profileData?.gender || "N/A",
+          hometown: profileData?.hometown || "N/A",
+          dietary: profileData?.dietary || "Standard Veg",
+          healthAssessment: profileData?.healthAssessment || "Fit and prepared for high-altitude trek",
+          emergencyName: profileData?.emergencyName || "N/A",
+          emergencyPhone: profileData?.emergencyPhone || "N/A",
+          trekDestination: sheetTrekName,
+          trekTitle: sheetTrekName,
+          trekName: sheetTrekName,
+          batchDate: resolvedBatchDate,
+          date: resolvedBatchDate,
           trekkersCount: newRecord.trekkersCount || 1,
-          totalPrice: newRecord.totalPrice || amount || 0,
+          unitPrice: bookedUnitPrice,
+          originalUnitPrice: bookedOriginalUnitPrice,
+          paymentPlan,
+          totalAmount: bookingTotalAmount,
+          amountPaid: paidAmount,
+          balanceDue,
+          totalPrice: bookingTotalAmount,
           status: "CONFIRMED",
-          idCardNumber: maskedLeadCard,
-          trekkers: resolvedTrekkers
+          govtId: rawLeadIdForSheets || maskedLeadId,
+          idNumber: rawLeadIdForSheets || maskedLeadId,
+          idCardNumber: sheetsLeadCard,
+          trekkers: unmaskedTrekkersForWebhook
         })
       }).catch((err) => console.error("Google Sheet Sync Error:", err));
     } catch (sheetErr) {
@@ -1299,7 +1904,7 @@ export default function App() {
         date: new Date().toISOString().split('T')[0],
         type: 'debit',
         amount: appliedWalletDiscount,
-        desc: `-₹${appliedWalletDiscount.toLocaleString('en-IN')} - Redeemed for ${selectedTrek.title} (${newBookingId})`,
+        desc: `-₹${appliedWalletDiscount.toLocaleString('en-IN')} - Redeemed for ${resolvedTrekTitle || 'Trek'} (${newBookingId})`,
         expiry: 'N/A',
         trekRef: newBookingId
       };
@@ -1307,34 +1912,217 @@ export default function App() {
       setUseWalletCredit(false);
     }
 
+    setConfirmedPaymentSummary({
+      trekTitle: resolvedTrekTitle || 'BOOTpaths Trek',
+      batchDate: resolvedBatchDate,
+      trekkers: numTrekkers,
+      paymentPlan,
+      totalAmount: bookingTotalAmount,
+      amountPaid: paidAmount,
+      balanceDue,
+      nextInstallment: emiSchedule.find((i) => i.status === 'PENDING') || null,
+    });
     setName('');
     setEmail('');
     setPhone('');
     setHasAgreedToTerms(false);
     setNumTrekkers(1);
+    setPaymentMode('FULL');
     
+    setConfirmedBookingId(newBookingId);
     setIsProcessingPayment(false);
     setPaymentSuccess(true);
   };
 
+  // Launch Razorpay Checkout for paying the next pending EMI installment from UserDashboard
+  const handlePayNextEmi = async (booking, nextInstallment) => {
+    if (!booking || !nextInstallment) return;
+    const installmentAmount = Math.round(Number(nextInstallment.amount) || 0);
+    if (installmentAmount <= 0) return;
+
+    const razorpayKey = (import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_live_TcJLNqT26Th7Rg').trim();
+    const sdkReady = await loadRazorpayScript();
+    if (!sdkReady || typeof window === 'undefined' || !window.Razorpay) {
+      alert('Unable to load Razorpay Checkout SDK. Please check your connection and try again.');
+      return;
+    }
+
+    const trekTitle = booking.trekDestination || booking.title || booking.trekName || 'BOOTpaths Trek';
+    const batchDate = booking.batchDate || booking.date || booking.selectedDate || '';
+
+    const options = {
+      key: razorpayKey,
+      amount: Math.round(installmentAmount * 100),
+      currency: 'INR',
+      name: 'BOOTpaths Expeditions',
+      description: `EMI #${nextInstallment.installmentNumber} - ${trekTitle} (${booking.bookingId || booking.id})`,
+      image: '/logo.png',
+      handler: async function (response) {
+        if (!response || !response.razorpay_payment_id) {
+          alert('Payment was not completed.');
+          return;
+        }
+        const paidAtIso = new Date().toISOString();
+        const paymentId = response.razorpay_payment_id;
+        const totalAmt = Number(booking.totalAmount ?? booking.totalPrice ?? booking.price ?? 0);
+        const currentPaid = Number(booking.amountPaid ?? 0);
+        const newAmountPaid = Math.min(totalAmt || (currentPaid + installmentAmount), currentPaid + installmentAmount);
+        const newBalanceDue = Math.max(0, totalAmt - newAmountPaid);
+        const updatedSchedule = (Array.isArray(booking.emiSchedule) ? booking.emiSchedule : []).map((inst) =>
+          Number(inst.installmentNumber) === Number(nextInstallment.installmentNumber)
+            ? { ...inst, status: 'PAID', paidAt: paidAtIso, paymentId }
+            : inst
+        );
+
+        setExpeditionRecords((prev) =>
+          prev.map((rec) =>
+            rec.id === booking.id
+              ? {
+                  ...rec,
+                  amountPaid: newAmountPaid,
+                  balanceDue: newBalanceDue,
+                  emiSchedule: updatedSchedule,
+                  paymentStatus: newBalanceDue === 0 ? 'SUCCESS' : 'PARTIAL_EMI',
+                }
+              : rec
+          )
+        );
+
+        try {
+          await setDoc(
+            doc(db, 'bookings', booking.id),
+            {
+              amountPaid: newAmountPaid,
+              balanceDue: newBalanceDue,
+              emiSchedule: updatedSchedule,
+              paymentStatus: newBalanceDue === 0 ? 'SUCCESS' : 'PARTIAL_EMI',
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error('Firestore EMI installment update error:', err);
+          alert('Payment captured, but Firestore sync encountered a warning: ' + err.message);
+        }
+
+        try {
+          const webhookUrl = 'https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec';
+          const isTestEmiBooking = Boolean(booking.isTestBooking || booking.trekId === 'test-sandbox-trek' || /sandbox booking simulator/i.test(trekTitle || ''));
+          const emiSheetDest = (isTestEmiBooking && !String(trekTitle).startsWith('[TEST]')) ? `[TEST] ${trekTitle}` : trekTitle;
+          fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'EMI_INSTALLMENT_PAYMENT',
+              bookingId: booking.bookingId || booking.displayId || booking.id,
+              trekDestination: emiSheetDest,
+              trekTitle: emiSheetDest,
+              isTestBooking: isTestEmiBooking,
+              batchDate,
+              paymentPlan: booking.paymentPlan || 'EMI',
+              totalAmount: totalAmt,
+              amountPaid: newAmountPaid,
+              balanceDue: newBalanceDue,
+              installmentNumber: nextInstallment.installmentNumber,
+              installmentPaidAmount: installmentAmount,
+              paymentId,
+              paidAt: paidAtIso,
+              status: 'CONFIRMED',
+            }),
+          }).catch((err) => console.error('Google Sheet EMI sync error:', err));
+        } catch (sheetErr) {
+          console.warn('Google Sheet EMI webhook notice:', sheetErr);
+        }
+
+        alert(
+          `EMI #${nextInstallment.installmentNumber} (₹${installmentAmount.toLocaleString('en-IN')}) received! Remaining balance: ₹${newBalanceDue.toLocaleString('en-IN')}.`
+        );
+      },
+      prefill: {
+        name: booking.userName || user?.name || '',
+        email: booking.userEmail || user?.email || '',
+        contact: booking.userPhone || '',
+      },
+      notes: {
+        bookingId: booking.bookingId || booking.id,
+        installmentNumber: String(nextInstallment.installmentNumber),
+      },
+      theme: { color: '#EB5A0D' },
+    };
+
+    try {
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (response) {
+        alert(`EMI Payment failed: ${response.error?.description || 'Transaction declined.'}`);
+      });
+      rzp.open();
+    } catch (err) {
+      console.error('Razorpay EMI checkout launch error:', err);
+      alert('Unable to open Razorpay Checkout. Please try again.');
+    }
+  };
+
   // Launch Razorpay Checkout standard iframe modal overlay
-  const handleProceedToPay = () => {
-    const payableAmount = finalPayablePrice;
+  const handleProceedToPay = async () => {
+    const resolvedTrek = getResolvedBookingTrek();
+    const resolvedTrekTitle = String(resolvedTrek?.title || resolvedTrek?.name || '').trim();
+    const fallbackOpen = getFirstOpenBatch(resolvedTrek);
+    const resolvedBatchDate = String(
+      selectedDate || (fallbackOpen ? fallbackOpen.date : '') || resolvedTrek?.date || ''
+    ).trim();
+
+    if (!resolvedTrek || !resolvedBatchDate || isReservationBlocked) {
+      setIsRazorpayModalOpen(false);
+      setIsProcessingPayment(false);
+      alert('Sorry, this batch is sold out. Please choose another date.');
+      return;
+    }
+
+    // Re-fetch live Firestore batch slots immediately before opening Razorpay Checkout
+    const preflight = await verifyLiveBatchCapacityBeforeCheckout(resolvedTrek, resolvedBatchDate, numTrekkers);
+    if (!preflight.ok) {
+      setIsProcessingPayment(false);
+      setIsRazorpayModalOpen(false);
+      alert(preflight.reason);
+      return;
+    }
+
+    const payableAmount = payableNowAmount;
     const amountInPaise = Math.round(payableAmount * 100);
     const razorpayKey = (import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_live_TcJLNqT26Th7Rg').trim();
+
+    setIsProcessingPayment(true);
+    const sdkReady = await loadRazorpayScript();
+    if (!sdkReady || typeof window === 'undefined' || !window.Razorpay) {
+      setIsProcessingPayment(false);
+      alert('Unable to load Razorpay Checkout SDK. Please check your connection and try again.');
+      return;
+    }
 
     const options = {
       key: razorpayKey,
       amount: amountInPaise,
       currency: 'INR',
       name: 'BOOTpaths Expeditions',
-      description: `${selectedTrek?.title || selectedTrek?.name || 'Trek Booking'} - ${selectedDate || 'Upcoming Batch'} (${numTrekkers} ${numTrekkers === 1 ? 'Trekker' : 'Trekkers'})`,
+      description: `${resolvedTrekTitle || 'BOOTpaths Trek Booking'} - ${resolvedBatchDate || 'Scheduled Batch'} (${numTrekkers} ${numTrekkers === 1 ? 'Trekker' : 'Trekkers'})`,
       image: '/logo.png',
       handler: async function (response) {
+        if (!response || !response.razorpay_payment_id) {
+          setIsProcessingPayment(false);
+          alert('Payment was not completed. No booking has been confirmed.');
+          return;
+        }
         await handleBookingSuccess({
-          paymentId: response.razorpay_payment_id || `PAY-${Date.now()}`,
+          paymentId: response.razorpay_payment_id,
           amount: payableAmount
         });
+      },
+      modal: {
+        ondismiss: () => {
+          console.info('Razorpay checkout closed before payment completion.');
+          setIsProcessingPayment(false);
+        }
       },
       prefill: {
         name: name || (user?.name || ''),
@@ -1342,36 +2130,25 @@ export default function App() {
         contact: phone || ''
       },
       notes: {
-        trekId: selectedTrek?.id || '',
-        trekTitle: selectedTrek?.title || selectedTrek?.name || '',
-        batchDate: selectedDate || '',
+        trekId: resolvedTrek?.id || '',
+        trekTitle: resolvedTrekTitle,
+        batchDate: resolvedBatchDate,
         numTrekkers: String(numTrekkers)
       },
       theme: { color: '#EB5A0D' }
     };
     
     try {
-      if (typeof window !== 'undefined' && window.Razorpay) {
-        const rzp = new window.Razorpay(options);
-        rzp.on('payment.failed', function (response) {
-          alert(`Payment failed: ${response.error?.description || 'Transaction declined. Please try again.'}`);
-        });
-        rzp.open();
-      } else {
-        // Test fallback handler if SDK is offline
-        console.info('Razorpay SDK not loaded in window, executing test booking handler.');
-        handleBookingSuccess({
-          paymentId: `rzp_test_${Date.now()}`,
-          amount: payableAmount
-        });
-      }
-    } catch (err) {
-      console.warn('Razorpay initialization notice:', err);
-      // Fallback test simulation so checkout is never blocked
-      handleBookingSuccess({
-        paymentId: `rzp_test_${Date.now()}`,
-        amount: payableAmount
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (response) {
+        setIsProcessingPayment(false);
+        alert(`Payment failed: ${response.error?.description || 'Transaction declined. Please try again.'}`);
       });
+      rzp.open();
+    } catch (err) {
+      console.error('Razorpay checkout launch error:', err);
+      setIsProcessingPayment(false);
+      alert('Unable to open Razorpay Checkout. Please try again.');
     }
   };
 
@@ -1422,6 +2199,36 @@ export default function App() {
       <span>🚧 Maintenance Mode is Active (Bypassed for Admin)</span>
     </div>
   ) : null;
+
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    // Check session bypass immediately
+    const hasSessionAccess = typeof window !== 'undefined' && (
+      sessionStorage.getItem('isAdmin') === 'true' || 
+      sessionStorage.getItem('isDevOps') === 'true' || 
+      sessionStorage.getItem('dev_bypass') === 'true' || 
+      localStorage.getItem('isAdmin') === 'true' ||
+      localStorage.getItem('bootpaths_admin_active') === 'true' ||
+      localStorage.getItem('bootpaths_developer_mode') === 'true'
+    );
+
+    const isAuthorizedEmail = 
+      currentUser?.email === 'admin@bootpaths.com' || 
+      currentUser?.email === 'vzentura2026@gmail.com' ||
+      user?.email === 'admin@bootpaths.com' ||
+      user?.email === 'vzentura2026@gmail.com';
+
+    if (hasSessionAccess || isAuthorizedEmail) {
+      setIsCheckingAuth(false);
+      return;
+    }
+
+    // Only if auth has finished loading:
+    if (!authLoading) {
+      setIsCheckingAuth(false);
+    }
+  }, [currentUser, authLoading, user]);
 
   // Maintenance Mode Guard Check
   if (isMaintenanceActive && !isBypassed) {
@@ -1567,43 +2374,13 @@ export default function App() {
     );
   }
 
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-
-  useEffect(() => {
-    // Check session bypass immediately
-    const hasSessionAccess = typeof window !== 'undefined' && (
-      sessionStorage.getItem('isAdmin') === 'true' || 
-      sessionStorage.getItem('isDevOps') === 'true' || 
-      sessionStorage.getItem('dev_bypass') === 'true' || 
-      localStorage.getItem('isAdmin') === 'true' ||
-      localStorage.getItem('bootpaths_admin_active') === 'true' ||
-      localStorage.getItem('bootpaths_developer_mode') === 'true'
-    );
-
-    const isAuthorizedEmail = 
-      currentUser?.email === 'admin@bootpaths.com' || 
-      currentUser?.email === 'vzentura2026@gmail.com' ||
-      user?.email === 'admin@bootpaths.com' ||
-      user?.email === 'vzentura2026@gmail.com';
-
-    if (hasSessionAccess || isAuthorizedEmail) {
-      setIsCheckingAuth(false);
-      return;
-    }
-
-    // Only if auth has finished loading and NO session or authorized user exists:
-    if (!authLoading && !currentUser) {
-      setIsCheckingAuth(false);
-    }
-  }, [currentUser, authLoading, user]);
-
   const isDevOpsRoute = currentHash === '#devops' || 
                         currentHash === '#dev' || 
                         currentHash === '#dev-ops' || 
                         (typeof window !== 'undefined' && (
-                          window.location.hash === '#devops' || 
-                          window.location.hash === '#dev' || 
-                          window.location.hash === '#dev-ops'
+                          normalizeRouteHash(window.location.hash) === '#devops' || 
+                          normalizeRouteHash(window.location.hash) === '#dev' || 
+                          normalizeRouteHash(window.location.hash) === '#dev-ops'
                         ));
 
   const authEmailClean = (currentUser?.email || user?.email || userData?.email || "").trim().toLowerCase();
@@ -1641,16 +2418,14 @@ export default function App() {
       );
     }
     if (!isAuthorized) {
-      if (typeof window !== 'undefined') {
-        window.location.hash = '';
-      }
+      clearRouteHash(setCurrentHash);
       return null;
     }
     return (
       <DeveloperConsole 
         user={activeAdminUser} 
         onExit={() => { 
-          window.location.hash = ''; 
+          clearRouteHash(setCurrentHash);
           window.location.reload(); 
         }} 
       />
@@ -1688,7 +2463,7 @@ export default function App() {
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
-                onClick={() => { window.location.hash = ''; }}
+                onClick={() => clearRouteHash(setCurrentHash)}
                 className="text-xs text-[#F3ECDD]/50 hover:text-[#F3ECDD] transition-all py-1 cursor-pointer"
               >
                 ← Return to Homepage
@@ -1715,7 +2490,7 @@ export default function App() {
                 setUserRole(newUser.role);
                 setContextUserRole(newUser.role);
                 setIsAuthModalOpen(false);
-                window.location.hash = '';
+                clearRouteHash(setCurrentHash);
               }
             }}
           />
@@ -1734,17 +2509,37 @@ export default function App() {
         leadApplications={leadApplications}
         setLeadApplications={setLeadApplications}
         expeditionViews={expeditionViews}
-        onReturnToSite={() => { window.location.hash = ''; }} 
+        onOpenSandboxPreview={(sandboxPkg) => {
+          clearRouteHash(setCurrentHash);
+          handleOpenTrekPreview(sandboxPkg);
+        }}
+        onReturnToSite={() => clearRouteHash(setCurrentHash)} 
       />
     );
   }
 
-  if (currentHash.startsWith('#blog-') || currentHash.startsWith('#blog/')) {
-    const blogId = currentHash.startsWith('#blog/') 
-      ? currentHash.replace('#blog/', '') 
+  const blogPathMatch = pathnameState.match(/\/blogs\/([^/?#]+)/i);
+  const isStandaloneBlogsIndex =
+    currentHash === '#blogs' ||
+    pathnameState.replace(/\/+$/, '').endsWith('/blogs');
+
+  const isAdminSession =
+    userRole === 'admin' ||
+    userRole === 'developer' ||
+    user?.role === 'admin' ||
+    user?.role === 'developer' ||
+    user?.email === 'admin@bootpaths.com' ||
+    user?.email === 'vzentura2026@gmail.com' ||
+    (typeof window !== 'undefined' && sessionStorage.getItem('dev_bypass') === 'true');
+
+  if (currentHash.startsWith('#blog-') || currentHash.startsWith('#blog/') || blogPathMatch) {
+    const blogId = blogPathMatch
+      ? blogPathMatch[1]
+      : currentHash.startsWith('#blog/')
+      ? currentHash.replace('#blog/', '')
       : currentHash.replace('#blog-', '');
     return (
-      <div className="min-h-screen bg-autumn-mist text-autumn-bark font-sans selection:bg-autumn-maple selection:text-black">
+      <div className="min-h-screen bg-[#FAF8F5] text-autumn-bark font-sans selection:bg-autumn-maple selection:text-black">
         
         {/* 1. NAVIGATION BAR */}
         <Navbar
@@ -1758,9 +2553,16 @@ export default function App() {
           setMobileMenuOpen={setMobileMenuOpen}
           treks={treks}
           blogs={blogs}
+          selectedMonthFilter={selectedMonthFilter}
+          onSelectMonthFilter={setSelectedMonthFilter}
+          onSelectRegionFilter={(region) => {
+            setSelectedRegionFilter(region);
+            setShowAllTreks(true);
+          }}
           onSelectTrek={(trek) => {
             setSelectedTrek(trek);
-            setSelectedDate(trek.batchDates ? trek.batchDates[0] : (trek.dates ? trek.dates[0] : ''));
+            const trekDates = getBatchDateStrings(trek);
+            setSelectedDate(trekDates.length > 0 ? trekDates[0] : '');
             setNumTrekkers(1);
             window.location.hash = '#upcoming-treks';
             setTimeout(() => {
@@ -1776,125 +2578,58 @@ export default function App() {
         {/* Standalone Blog Detail Page content */}
         <BlogDetailPage 
           blogId={blogId} 
-          blogs={blogs} 
+          blogs={blogs}
+          treks={treks}
+          onSelectBlog={handleSelectBlogStory}
+          onShareStory={(initialTrek) => handleOpenShareStory(initialTrek)}
+          onSelectTrek={(trek) => {
+            if (blogPathMatch) window.history.pushState(null, '', '/');
+            window.location.hash = '';
+            handleGetDetails(trek);
+          }}
           onBack={() => {
+            if (blogPathMatch) {
+              window.history.pushState(null, '', '/blogs');
+              setPathnameState('/blogs');
+            }
             window.location.hash = '#blogs';
           }} 
         />
 
         {/* FOOTER */}
-        <footer className="border-t border-autumn-bark/10 bg-autumn-mist py-16 px-6 md:px-12 text-autumn-bark/70 text-xs">
-          <div className="mx-auto max-w-7xl grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
-            
-            {/* Brand Info */}
-            <div className="lg:col-span-2 space-y-6">
-              <a href="#" className="flex items-center">
-                <img 
-                  src="/logo.png" 
-                  alt="BOOTpaths" 
-                  className="h-8 md:h-10 w-auto object-contain"
-                />
-              </a>
-              <p className="text-xs text-autumn-bark/50 leading-relaxed max-w-sm">
-                We guide adventurers to unexplored peaks and premium trails across Western Ghats, The Himalayan and International treks and Expeditions. Fully vetted batches, certified mountain leads, and environment first.
-              </p>
-              <div className="flex items-center gap-3 mt-4">
-                <a 
-                  href="https://www.instagram.com/bootpaths/" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-                >
-                  <Instagram className="h-5 w-5" />
-                </a>
-                <a 
-                  href="https://www.youtube.com/@BOOTpaths2025" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-                >
-                  <Youtube className="h-5 w-5" />
-                </a>
-                <a 
-                  href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-                >
-                  <Facebook className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Links 1 */}
-            <div className="space-y-4">
-              <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Popular Trails</h4>
-              <ul className="space-y-2.5 text-autumn-bark/50">
-                <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Netravathi Peak Trek</a></li>
-                <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Brahmagiri Coorg Trek</a></li>
-                <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Vellagavi Village Trek</a></li>
-              </ul>
-            </div>
-
-            {/* Links 2 */}
-            <div className="space-y-4">
-              <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Resources</h4>
-              <ul className="space-y-2.5 text-autumn-bark/50">
-                <li><a href="#blogs" className="hover:text-autumn-maple transition-colors">Trek preparation guides</a></li>
-                <li><a href="#advantage" className="hover:text-autumn-maple transition-colors">Ecotourism standards</a></li>
-                <li><a href="#blogs" className="hover:text-autumn-maple transition-colors">Trek leads & safety logs</a></li>
-              </ul>
-            </div>
-
-            {/* Contact Details */}
-            <div className="space-y-4">
-              <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Contact Support</h4>
-              <ul className="space-y-2 text-autumn-bark/50">
-                <li>Email: lead@bootpaths.com</li>
-                <li>WhatsApp Support:</li>
-                <li className="font-semibold text-autumn-bark/70">+91 8848998470</li>
-                <li className="font-semibold text-autumn-bark/70">+91 9895452187</li>
-                <li className="font-semibold text-autumn-bark/70">+91 9446102200</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mx-auto max-w-7xl mt-12 pt-8 border-t border-autumn-bark/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-autumn-bark/40">
-            <span>© 2026 BOOTpaths. All Rights Reserved. Confidential & Proprietary.</span>
-            <div className="flex gap-4">
-              <button 
-                type="button" 
-                onClick={() => setActivePolicy('terms')} 
-                className="hover:underline transition-all cursor-pointer bg-transparent border-none p-0 text-autumn-bark/40"
-              >
-                Terms of Service
-              </button>
-              <button 
-                type="button" 
-                onClick={() => setActivePolicy('privacy')} 
-                className="hover:underline transition-all cursor-pointer bg-transparent border-none p-0 text-autumn-bark/40"
-              >
-                Privacy Policy
-              </button>
-              <button 
-                type="button" 
-                onClick={() => setActivePolicy('refund')} 
-                className="hover:underline transition-all cursor-pointer bg-transparent border-none p-0 text-autumn-bark/40"
-              >
-                Cancellation &amp; Refund Policy
-              </button>
-            </div>
-          </div>
-        </footer>
+        <Footer onOpenPolicy={setActivePolicy} isCareersEnabled={isCareersEnabled} />
 
         {/* AUTHENTICATION MODAL */}
         <AuthModal 
           isOpen={isAuthModalOpen} 
           onClose={() => setIsAuthModalOpen(false)} 
-          onSuccess={() => {
+          onAuthSuccess={(newUser) => {
+            setUser(newUser);
+            setUserRole(newUser.role);
+            setContextUserRole(newUser.role);
+            setName(newUser.name);
+            setEmail(newUser.email);
             setIsAuthModalOpen(false);
+            if (pendingAction) {
+              executeAction(pendingAction);
+              setPendingAction(null);
+            }
           }}
           defaultAction={pendingAction || 'login'}
+        />
+
+        {/* STORY SUBMISSION MODAL */}
+        <StorySubmitModal
+          isOpen={storyModalState.isOpen}
+          onClose={() => setStoryModalState({ isOpen: false, initialTrek: null, editingBlog: null, forceOfficial: false })}
+          user={user}
+          isAdmin={isAdminSession}
+          treks={treks}
+          initialTrek={storyModalState.initialTrek}
+          editingBlog={storyModalState.editingBlog}
+          forceOfficial={storyModalState.forceOfficial}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onSuccessToast={showStoryToast}
         />
 
         {/* LEGAL POLICY MODAL OVERLAY */}
@@ -1904,6 +2639,113 @@ export default function App() {
           policy={activePolicy}
           activePolicy={activePolicy}
         />
+        {storyToast && (
+          <div className="fixed bottom-6 right-6 z-[110] max-w-sm rounded-2xl bg-emerald-700 text-white px-5 py-3.5 shadow-2xl border border-emerald-500/40 text-xs font-bold leading-relaxed animate-in fade-in slide-in-from-bottom-4">
+            {storyToast}
+          </div>
+        )}
+        {devBanner}
+      </div>
+    );
+  }
+
+  if (isStandaloneBlogsIndex) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] text-autumn-bark font-sans selection:bg-autumn-maple selection:text-black">
+        <Navbar
+          isCareersEnabled={isCareersEnabled}
+          user={user}
+          userRole={userRole}
+          handleLogout={handleLogout}
+          setIsDashboardOpen={setIsDashboardOpen}
+          setIsAuthModalOpen={setIsAuthModalOpen}
+          mobileMenuOpen={mobileMenuOpen}
+          setMobileMenuOpen={setMobileMenuOpen}
+          treks={treks}
+          blogs={blogs}
+          selectedMonthFilter={selectedMonthFilter}
+          onSelectMonthFilter={setSelectedMonthFilter}
+          onSelectRegionFilter={(region) => {
+            setSelectedRegionFilter(region);
+            setShowAllTreks(true);
+            if (pathnameState !== '/') {
+              window.history.pushState(null, '', '/');
+              setPathnameState('/');
+            }
+          }}
+          onSelectTrek={(trek) => {
+            if (pathnameState !== '/') {
+              window.history.pushState(null, '', '/');
+              setPathnameState('/');
+            }
+            setSelectedTrek(trek);
+            const trekDates = getBatchDateStrings(trek);
+            setSelectedDate(trekDates.length > 0 ? trekDates[0] : '');
+            setNumTrekkers(1);
+            window.location.hash = '#upcoming-treks';
+            setTimeout(() => {
+              document.getElementById('upcoming-treks')?.scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+          }}
+          onOpenAuth={(action) => {
+            setPendingAction(action);
+            setIsAuthModalOpen(true);
+          }}
+        />
+
+        <BlogSection
+          standalone
+          blogs={blogs}
+          treks={treks}
+          user={user}
+          onShareStory={(initialTrek) => handleOpenShareStory(initialTrek)}
+          onSelectBlog={handleSelectBlogStory}
+        />
+
+        <Footer onOpenPolicy={setActivePolicy} isCareersEnabled={isCareersEnabled} />
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          onAuthSuccess={(newUser) => {
+            setUser(newUser);
+            setUserRole(newUser.role);
+            setContextUserRole(newUser.role);
+            setName(newUser.name);
+            setEmail(newUser.email);
+            setIsAuthModalOpen(false);
+            if (pendingAction) {
+              executeAction(pendingAction);
+              setPendingAction(null);
+            }
+          }}
+          defaultAction={pendingAction || 'login'}
+        />
+
+        <StorySubmitModal
+          isOpen={storyModalState.isOpen}
+          onClose={() => setStoryModalState({ isOpen: false, initialTrek: null, editingBlog: null, forceOfficial: false })}
+          user={user}
+          isAdmin={isAdminSession}
+          treks={treks}
+          initialTrek={storyModalState.initialTrek}
+          editingBlog={storyModalState.editingBlog}
+          forceOfficial={storyModalState.forceOfficial}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onSuccessToast={showStoryToast}
+        />
+
+        <LegalPolicyModal
+          isOpen={Boolean(activePolicy)}
+          onClose={() => setActivePolicy(null)}
+          policy={activePolicy}
+          activePolicy={activePolicy}
+        />
+        {storyToast && (
+          <div className="fixed bottom-6 right-6 z-[110] max-w-sm rounded-2xl bg-emerald-700 text-white px-5 py-3.5 shadow-2xl border border-emerald-500/40 text-xs font-bold leading-relaxed animate-in fade-in slide-in-from-bottom-4">
+            {storyToast}
+          </div>
+        )}
         {devBanner}
       </div>
     );
@@ -1912,10 +2754,10 @@ export default function App() {
   if (currentHash === '#silent-valley') {
     const svTrek = treks.find(t => t.id === 'silent-valley' || t.title?.toLowerCase().includes('silent valley')) || {
       id: 'silent-valley',
-      title: 'Silent Valley Rainforest Trek',
+      title: 'Silent Valley Forest Trek & Camping',
       price: 4000,
-      duration: '3 Days',
-      altitude: '2,383m',
+      duration: '2 Days / 1 Night',
+      altitude: '~15 km (3 km + 12 km)',
       location: 'Mukkali, Palakkad',
       originalPrice: 4500,
       slotsLeft: 12
@@ -1925,12 +2767,25 @@ export default function App() {
       <>
         <SilentValleyPage 
           packageData={svTrek}
+          blogs={blogs}
+          onSelectBlog={handleSelectBlogStory}
+          onShareStory={(initialTrek) =>
+            handleOpenShareStory(
+              initialTrek || {
+                trekId: svTrek.id || 'silent-valley',
+                trekName: svTrek.title || 'Silent Valley Forest Trek & Camping',
+                region: 'WESTERN GHATS',
+              }
+            )
+          }
           onBack={() => {
             window.location.hash = '#upcoming-treks';
           }}
           onOpenBookingModal={() => {
+            if (isTrekHiddenOrDraft(svTrek)) return;
             setSelectedTrek(svTrek);
-            setSelectedDate(svTrek.batchDates ? svTrek.batchDates[0] : (svTrek.dates ? svTrek.dates[0] : ''));
+            const svDates = getBatchDateStrings(svTrek);
+            setSelectedDate(svDates.length > 0 ? svDates[0] : '');
             setNumTrekkers(1);
             window.location.hash = '#upcoming-treks';
             setTimeout(() => {
@@ -1938,12 +2793,42 @@ export default function App() {
             }, 200);
           }}
         />
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          onAuthSuccess={(newUser) => {
+            setUser(newUser);
+            setUserRole(newUser.role);
+            setContextUserRole(newUser.role);
+            setName(newUser.name);
+            setEmail(newUser.email);
+            setIsAuthModalOpen(false);
+          }}
+          defaultAction="login"
+        />
+        <StorySubmitModal
+          isOpen={storyModalState.isOpen}
+          onClose={() => setStoryModalState({ isOpen: false, initialTrek: null, editingBlog: null, forceOfficial: false })}
+          user={user}
+          isAdmin={isAdminSession}
+          treks={treks}
+          initialTrek={storyModalState.initialTrek}
+          editingBlog={storyModalState.editingBlog}
+          forceOfficial={storyModalState.forceOfficial}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onSuccessToast={showStoryToast}
+        />
         <LegalPolicyModal
           isOpen={Boolean(activePolicy)}
           onClose={() => setActivePolicy(null)}
           policy={activePolicy}
           activePolicy={activePolicy}
         />
+        {storyToast && (
+          <div className="fixed bottom-6 right-6 z-[10000] max-w-sm rounded-2xl bg-emerald-700 text-white px-5 py-3.5 shadow-2xl border border-emerald-500/40 text-xs font-bold leading-relaxed animate-in fade-in slide-in-from-bottom-4">
+            {storyToast}
+          </div>
+        )}
         {devBanner}
       </>
     );
@@ -1966,9 +2851,16 @@ export default function App() {
         setMobileMenuOpen={setMobileMenuOpen}
         treks={treks}
         blogs={blogs}
+        selectedMonthFilter={selectedMonthFilter}
+        onSelectMonthFilter={setSelectedMonthFilter}
+        onSelectRegionFilter={(region) => {
+          setSelectedRegionFilter(region);
+          setShowAllTreks(true);
+        }}
         onSelectTrek={(trek) => {
           setSelectedTrek(trek);
-          setSelectedDate(trek.batchDates ? trek.batchDates[0] : (trek.dates ? trek.dates[0] : ''));
+          const trekDates = getBatchDateStrings(trek);
+          setSelectedDate(trekDates.length > 0 ? trekDates[0] : '');
           setNumTrekkers(1);
           window.location.hash = '#upcoming-treks';
           setTimeout(() => {
@@ -2228,116 +3120,26 @@ export default function App() {
       </section>
 
       {/* 4. UPCOMING TREKS GALLERY */}
-      {/* 4. UPCOMING TREKS GALLERY */}
-      <section id="upcoming-treks" className="relative bg-[#EFE8D6]/10 py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span className="font-outfit text-xs font-bold tracking-widest uppercase text-autumn-maple">
-                Live Batches
-              </span>
-              <h2 className="mt-3 font-outfit text-3xl font-black tracking-tight text-autumn-bark sm:text-4xl md:text-5xl">
-                Upcoming experience
-              </h2>
-            </div>
-          </div>
-          
-          <div className="mx-auto mt-6 h-1 w-full rounded-full bg-[#EFE8D6]">
-            <div className="h-1 w-1/4 rounded-full bg-autumn-maple"></div>
-          </div>
-
-          {/* Grid Layout of Destination Cards */}
-          {(() => {
-            const isAdminOrDev = userRole === 'admin' || userRole === 'developer' || (typeof window !== 'undefined' && sessionStorage.getItem('dev_bypass') === 'true');
-            const filteredTreks = (treks || []).filter(trek => isAdminOrDev ? true : (trek.isVisible !== false && !trek.isHidden));
-
-            const getTrekAvailabilityRank = (trek) => {
-              const badge = String(trek.badge || trek.tag || trek.badgeTag || "").toLowerCase();
-              const status = String(trek.status || "").toLowerCase();
-              const isExplicitlyDraft = Boolean(trek.isDraft || trek.isHidden || trek.draft || trek.hidden);
-              const isExplicitlyUnavailable = trek.available === false || trek.isAvailable === false;
-              const isSoldOut = Number(trek.slots ?? trek.availableSlots ?? trek.slotsLeft ?? 1) <= 0;
-
-              const isUnavailable =
-                isExplicitlyDraft ||
-                isExplicitlyUnavailable ||
-                isSoldOut ||
-                status === "draft" ||
-                status === "hidden" ||
-                status === "unavailable" ||
-                badge.includes("draft") ||
-                badge.includes("hidden") ||
-                badge.includes("unavailable");
-
-              // Available treks get 0 (top priority), Unavailable treks get 1 (pushed to end)
-              return isUnavailable ? 1 : 0;
-            };
-
-            const displayTreks = [...filteredTreks].sort((a, b) => {
-              const rankA = getTrekAvailabilityRank(a);
-              const rankB = getTrekAvailabilityRank(b);
-
-              if (rankA !== rankB) {
-                return rankA - rankB;
-              }
-              return 0;
-            });
-
-            if (loadingPackages) {
-              return (
-                <div className="mt-12 flex flex-col items-center justify-center py-16 text-center">
-                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-autumn-bark/10 border-t-[#C1571F] mb-4"></div>
-                  <p className="text-xs text-autumn-bark/60 uppercase tracking-widest font-bold">Loading Trails...</p>
-                </div>
-              );
-            }
-
-            if (displayTreks.length === 0) {
-              return (
-                <div className="mt-12 flex flex-col items-center justify-center p-8 py-16 text-center bg-[#EBE3D3]/40 rounded-3xl border border-[#3A2A1E]/10">
-                  <Compass className="h-16 w-16 text-[#C1571F] animate-pulse mb-4" />
-                  <h3 className="font-outfit text-lg font-black text-[#3A2A1E] uppercase tracking-wider">No Treks Currently Available</h3>
-                  <p className="text-xs text-[#3A2A1E]/60 max-w-sm mt-2">Check back soon for new wilderness pathways and seasonal bookings.</p>
-                </div>
-              );
-            }
-
-            return (
-              <>
-                <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {(showAllTreks ? displayTreks : displayTreks.slice(0, 8)).map((trek) => (
-                    <TrekCard
-                      key={trek.id}
-                      trek={trek}
-                      onOpenTrekPreview={handleOpenTrekPreview}
-                      onGetDetails={handleGetDetails}
-                      onBookNow={handleBookNow}
-                    />
-                  ))}
-                </div>
-
-                {/* Progressive Loading Toggle */}
-                {displayTreks.length > 8 && (
-                  <div className="mt-12 flex justify-center">
-                    <button 
-                      onClick={() => setShowAllTreks(!showAllTreks)}
-                      className="group relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-lg border border-autumn-bark/10 bg-[#EFE8D6]/30 px-8 font-outfit text-sm font-bold uppercase tracking-wider text-autumn-bark backdrop-blur-sm transition-all duration-300 hover:border-autumn-maple/50 hover:bg-[#EFE8D6] hover:text-autumn-maple focus:outline-none cursor-pointer"
-                    >
-                      <span className="relative z-10 flex items-center gap-2">
-                        {showAllTreks ? 'Show Fewer Trails' : 'Explore More Experiences'}
-                        <Plus className={`h-4 w-4 transition-transform duration-300 ${showAllTreks ? 'rotate-45' : ''}`} />
-                      </span>
-                      <div className="absolute inset-0 z-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/10 to-emerald-500/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-                    </button>
-                  </div>
-                )}
-              </>
-            );
-          })()}
-
-        </div>
-      </section>
+      <UpcomingTreks
+        treks={treks}
+        blogs={blogs}
+        loading={loadingPackages}
+        showAllTreks={showAllTreks}
+        setShowAllTreks={setShowAllTreks}
+        onGetDetails={handleGetDetails}
+        onOpenTrekPreview={handleOpenTrekPreview}
+        onBookNow={handleBookNow}
+        onSelectBlog={handleSelectBlogStory}
+        onShareStory={(initialTrek) => handleOpenShareStory(initialTrek)}
+        userRole={userRole}
+        selectedMonthFilter={selectedMonthFilter}
+        onResetMonthFilter={() => setSelectedMonthFilter(null)}
+        selectedRegionFilter={selectedRegionFilter}
+        onSelectRegionFilter={(region) => {
+          setSelectedRegionFilter(region);
+          setShowAllTreks(true);
+        }}
+      />
 
       {/* 5. INTERACTIVE SLOT BOOKING WIDGET */}
       <section id="booking-widget" className="relative border-t border-autumn-bark/10 bg-autumn-mist py-24 px-6 md:px-12">
@@ -2381,13 +3183,25 @@ export default function App() {
                     onChange={(e) => handleTrekChange(e.target.value)}
                     disabled={treks.length === 0}
                   >
-                    {(treks || []).length === 0 ? (
-                      <option value="" disabled>No active treks available</option>
-                    ) : (
-                      (treks || []).map(t => (
-                        <option key={t.id} value={t.id}>{t.title} (₹{t.price})</option>
-                      ))
-                    )}
+                    {(() => {
+                      const selectableTreks = sortTreksChronologically(
+                        (treks || []).filter((t) => {
+                          if (isTestOnlyTrek(t)) return isBookingAdmin;
+                          return !isTrekHiddenOrDraft(t);
+                        })
+                      );
+                      if (selectableTreks.length === 0) {
+                        return <option value="" disabled>No active treks available</option>;
+                      }
+                      return selectableTreks.map((t) => {
+                        const isSandboxOpt = isTestOnlyTrek(t);
+                        return (
+                          <option key={t.id} value={t.id}>
+                            {isSandboxOpt ? '[TEST] Sandbox Booking Simulator (₹10)' : `${t.title} (₹${t.price})`}
+                          </option>
+                        );
+                      });
+                    })()}
                   </select>
                 </div>
 
@@ -2401,26 +3215,48 @@ export default function App() {
                     </label>
                     <select
                       id="date-select"
-                      className="w-full h-12 rounded-lg border border-autumn-bark/10 bg-autumn-mist px-4 text-sm text-autumn-bark transition-colors focus:border-autumn-maple focus:outline-none disabled:opacity-50"
-                      value={selectedDate}
+                      className="w-full h-12 rounded-lg border border-autumn-bark/10 bg-autumn-mist px-4 text-sm text-autumn-bark transition-colors focus:border-autumn-maple focus:outline-none disabled:opacity-60"
+                      value={hasOpenBatches ? selectedDate : ''}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      disabled={allBatchDates.length === 0}
+                      disabled={normalizedBatchList.length === 0 || !hasOpenBatches}
                     >
-                      {allBatchDates.length === 0 ? (
-                        <option value="" disabled>No active batches available</option>
+                      {normalizedBatchList.length === 0 ? (
+                        <option value="" disabled>All upcoming batches are currently sold out</option>
                       ) : (
-                        allBatchDates.map((dateStr, idx) => {
-                          let formattedDate = dateStr;
-                          if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-                            const parsedDate = new Date(dateStr + 'T00:00:00');
-                            formattedDate = parsedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-                          }
-                          return (
-                            <option key={idx} value={dateStr}>{formattedDate}</option>
-                          );
-                        })
+                        <>
+                          {!hasOpenBatches && (
+                            <option value="" disabled>All upcoming batches are currently sold out</option>
+                          )}
+                          {normalizedBatchList.map((batchMeta, idx) => {
+                            const dateStr = batchMeta.date;
+                            let formattedDate = dateStr;
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                              const parsedDate = new Date(dateStr + 'T00:00:00');
+                              formattedDate = parsedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+                            }
+                            const batchUnitPrice = getBatchPrice(currentPackageData, batchMeta);
+                            const batchSlots = Number(batchMeta.slots ?? 0);
+                            const isSoldOutOption = batchSlots <= 0;
+                            const priceLabel = batchUnitPrice > 0
+                              ? ` — ₹${batchUnitPrice.toLocaleString('en-IN')}`
+                              : '';
+                            const slotsLabel = isSoldOutOption
+                              ? ' (SOLD OUT)'
+                              : ` (${batchSlots} ${batchSlots === 1 ? 'slot' : 'slots'})`;
+                            return (
+                              <option key={idx} value={dateStr} disabled={isSoldOutOption}>
+                                {`${formattedDate}${priceLabel}${slotsLabel}`}
+                              </option>
+                            );
+                          })}
+                        </>
                       )}
                     </select>
+                    {normalizedBatchList.length > 0 && !hasOpenBatches && (
+                      <p className="mt-1.5 text-[11px] font-bold text-red-600">
+                        All upcoming batches are currently sold out.
+                      </p>
+                    )}
                   </div>
 
                   {/* Trekkers Count */}
@@ -2432,8 +3268,8 @@ export default function App() {
                       <button 
                         type="button"
                         onClick={handleWidgetDecrement}
-                        disabled={numTrekkers <= 1 || availableBatchDates.length === 0}
-                        className="flex h-8 w-8 items-center justify-center rounded bg-[#EFE8D6] text-autumn-bark/80 transition-colors hover:bg-[#EFE8D6]/70 hover:text-white disabled:opacity-30 cursor-pointer"
+                        disabled={numTrekkers <= 1 || !hasOpenBatches || isSelectedBatchSoldOut}
+                        className="flex h-8 w-8 items-center justify-center rounded bg-[#EFE8D6] text-autumn-bark/80 transition-colors hover:bg-[#EFE8D6]/70 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -2443,8 +3279,8 @@ export default function App() {
                       <button 
                         type="button"
                         onClick={handleWidgetIncrement}
-                        disabled={(currentSlotsLeft > 0 && numTrekkers >= currentSlotsLeft) || availableBatchDates.length === 0}
-                        className="flex h-8 w-8 items-center justify-center rounded bg-[#EFE8D6] text-autumn-bark/80 transition-colors hover:bg-[#EFE8D6]/70 hover:text-white disabled:opacity-30 cursor-pointer"
+                        disabled={currentSlotsLeft <= 0 || numTrekkers >= currentSlotsLeft || !hasOpenBatches}
+                        className="flex h-8 w-8 items-center justify-center rounded bg-[#EFE8D6] text-autumn-bark/80 transition-colors hover:bg-[#EFE8D6]/70 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -2537,20 +3373,27 @@ export default function App() {
                             required
                           />
                           <div className="grid grid-cols-2 gap-2">
-                            <input
-                              type="number"
-                              placeholder="Age *"
-                              min="10"
-                              max="80"
-                              value={trekker.age}
-                              onChange={(e) => {
-                                const updated = [...coTrekkers];
-                                updated[index].age = e.target.value;
-                                setCoTrekkers(updated);
-                              }}
-                              className="w-full px-3 py-2 text-sm border rounded-lg bg-white"
-                              required
-                            />
+                            <div className="flex flex-col">
+                              <input
+                                type="date"
+                                max={getMaxDobDateString(10)}
+                                title="Date of Birth (DOB *)"
+                                value={trekker.dob || ''}
+                                onChange={(e) => {
+                                  const updated = [...coTrekkers];
+                                  updated[index].dob = e.target.value;
+                                  updated[index].age = computeAgeFromDob(e.target.value, updated[index].age);
+                                  setCoTrekkers(updated);
+                                }}
+                                className="w-full px-3 py-2 text-sm border rounded-lg bg-white"
+                                required
+                              />
+                              {trekker.dob && computeAgeFromDob(trekker.dob) !== '' && (
+                                <span className="text-[10px] text-[#C1571F] font-semibold mt-0.5 px-1">
+                                  Age: {computeAgeFromDob(trekker.dob)} yrs
+                                </span>
+                              )}
+                            </div>
                             <select
                               value={trekker.gender}
                               onChange={(e) => {
@@ -2639,14 +3482,31 @@ export default function App() {
                   {formErrors.terms && <p className="text-red-455 text-xxs mt-1">{formErrors.terms}</p>}
                 </div>
 
-                {/* Razorpay Simulation Trigger Button */}
+                {/* Razorpay Trigger Button */}
                 <button
                   type="submit"
-                  disabled={availableBatchDates.length === 0}
-                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#EB5A0D] font-outfit text-sm font-bold uppercase tracking-wider text-white transition-all duration-300 hover:bg-[#D44E08] hover:shadow-[0_0_20px_rgba(235,90,13,0.3)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  disabled={isReservationBlocked || isVerifyingBatch}
+                  className={`mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg font-outfit text-sm font-bold uppercase tracking-wider transition-all duration-300 ${
+                    isReservationBlocked
+                      ? 'bg-stone-300 text-stone-600 cursor-not-allowed shadow-none'
+                      : 'bg-[#EB5A0D] text-white hover:bg-[#D44E08] hover:shadow-[0_0_20px_rgba(235,90,13,0.3)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'
+                  }`}
                 >
-                  {availableBatchDates.length === 0 ? 'No Batches Available' : 'Secure Reservation'}
-                  <ArrowRight className="h-4 w-4" />
+                  {isVerifyingBatch ? (
+                    'Checking Batch Availability...'
+                  ) : isReservationBlocked ? (
+                    'BATCH SOLD OUT'
+                  ) : isEmiSelected ? (
+                    <>
+                      {`PAY EMI 1 (₹${emiPlan.emi1Amount.toLocaleString('en-IN')}) & RESERVE SEAT`}
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Secure Reservation</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </button>
               </form>
 
@@ -2685,37 +3545,77 @@ export default function App() {
                       <span className="text-autumn-bark/80 font-mono font-semibold">{selectedTrek.altitude}</span>
                     </div>
                     <div className="flex justify-between text-xs py-1.5 border-b border-autumn-bark/10">
-                      <span className="text-autumn-bark/50">Trek Cost (Per Trekker)</span>
-                      <span className="text-autumn-bark/80 font-bold">₹{selectedTrek.price}</span>
+                      <span className="text-autumn-bark/50">
+                        Trek Cost (Per Trekker)
+                        {isCustomBatchPrice && (
+                          <span className="ml-1.5 text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-[#C1571F]/10 text-[#C1571F]">
+                            Batch Rate
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-autumn-bark/80 font-bold">
+                        {unitOriginalPrice > unitPrice && (
+                          <span className="text-autumn-bark/40 line-through mr-1.5 font-normal">
+                            ₹{unitOriginalPrice.toLocaleString('en-IN')}
+                          </span>
+                        )}
+                        ₹{unitPrice.toLocaleString('en-IN')}
+                      </span>
                     </div>
                   </div>
 
                   {/* Real-time Vacancy Warning */}
                   <div className={`mt-6 rounded-lg border p-4 ${
-                    currentSlotsLeft <= 5 
-                      ? 'border-red-500/20 bg-red-500/5' 
+                    currentSlotsLeft <= 0
+                      ? 'border-red-500/30 bg-red-500/10'
+                      : currentSlotsLeft <= 5
+                      ? 'border-orange-500/30 bg-orange-500/10'
                       : 'border-autumn-maple/10 bg-autumn-maple/5'
                   }`}>
                     <div className="flex gap-3">
-                      {currentSlotsLeft <= 5 ? (
-                        <Flame className="h-5 w-5 text-red-400 shrink-0" />
+                      {currentSlotsLeft <= 0 ? (
+                        <AlertTriangle className="h-5 w-5 text-red-600 shrink-0" />
+                      ) : currentSlotsLeft <= 5 ? (
+                        <Flame className="h-5 w-5 text-orange-600 shrink-0" />
                       ) : (
                         <CheckCircle2 className="h-5 w-5 text-autumn-maple shrink-0" />
                       )}
                       <div>
-                        <h4 className={`text-xs font-bold uppercase tracking-wider ${currentSlotsLeft <= 5 ? 'text-red-400' : 'text-autumn-maple'}`}>
-                          {currentSlotsLeft <= 5 ? 'High Demand!' : 'Slots Available'}
+                        <h4 className={`text-xs font-bold uppercase tracking-wider ${
+                          currentSlotsLeft <= 0
+                            ? 'text-red-600'
+                            : currentSlotsLeft <= 5
+                            ? 'text-orange-600'
+                            : 'text-autumn-maple'
+                        }`}>
+                          {currentSlotsLeft <= 0
+                            ? 'SOLD OUT'
+                            : currentSlotsLeft <= 5
+                            ? 'HIGH DEMAND!'
+                            : 'Slots Available'}
                         </h4>
-                        <p className="text-xxs text-autumn-bark/70 mt-1">
-                          {currentSlotsLeft <= 5 
-                            ? `Only ${currentSlotsLeft} vacancies left. Prices may rise shortly for this batch.` 
+                        <p className="text-xxs text-autumn-bark/80 mt-1 leading-relaxed">
+                          {currentSlotsLeft <= 0
+                            ? 'This batch is fully booked. Please select another date or request a callback for the next batch.'
+                            : currentSlotsLeft <= 5
+                            ? `Only ${currentSlotsLeft} ${currentSlotsLeft === 1 ? 'vacancy' : 'vacancies'} left. Prices may rise shortly for this batch.`
                             : `${currentSlotsLeft} slots remaining on selected dates.`}
                         </p>
+                        {currentSlotsLeft <= 0 && (
+                          <a
+                            href={`https://wa.me/919446102200?text=${encodeURIComponent(`Hi BOOTpaths, please notify me when the next batch opens for ${selectedTrek?.title || 'this trek'}.`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 hover:text-red-800 underline underline-offset-2"
+                          >
+                            Request Callback for Next Batch &rarr;
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Trail Wallet Credit Checkout Auto-Redemption */}
+                  {/* BOOTpaths Wallet Credit Checkout Application */}
                   {walletBalance > 0 && (
                     <div className="mt-4 p-3.5 rounded-xl border border-[#C1571F]/30 bg-[#C1571F]/5 space-y-2">
                       <div className="flex items-center justify-between">
@@ -2728,7 +3628,7 @@ export default function App() {
                           />
                           <span className="text-xs font-bold text-autumn-bark flex items-center gap-1.5">
                             <Wallet className="h-3.5 w-3.5 text-[#C1571F]" />
-                            Apply Trail Wallet Credit
+                            Apply BOOTpaths Wallet Credit
                           </span>
                         </label>
                         <span className="text-xs font-extrabold text-[#C1571F]">
@@ -2751,15 +3651,19 @@ export default function App() {
                     <div>
                       <span className="text-xxs uppercase tracking-wider text-autumn-bark/50">Total Price</span>
                       <div className="text-xxs text-autumn-bark/50 mt-0.5">
-                        ₹{selectedTrek.price} x {numTrekkers} {numTrekkers === 1 ? 'Trekker' : 'Trekkers'}
+                        ₹{unitPrice.toLocaleString('en-IN')} x {numTrekkers} {numTrekkers === 1 ? 'Trekker' : 'Trekkers'}
                       </div>
                     </div>
                     <div className="text-right">
-                      {appliedWalletDiscount > 0 && (
+                      {appliedWalletDiscount > 0 ? (
                         <span className="text-xs text-emerald-700 font-bold block line-through opacity-75">
                           ₹{totalPrice.toLocaleString('en-IN')}
                         </span>
-                      )}
+                      ) : (unitOriginalPrice > unitPrice && (
+                        <span className="text-xs text-autumn-bark/45 font-semibold block line-through">
+                          ₹{(unitOriginalPrice * numTrekkers).toLocaleString('en-IN')}
+                        </span>
+                      ))}
                       <span className="font-outfit text-3xl font-black text-autumn-bark block">
                         ₹{finalPayablePrice.toLocaleString('en-IN')}
                       </span>
@@ -2767,6 +3671,131 @@ export default function App() {
                         + Inclusive of Taxes
                       </span>
                     </div>
+                  </div>
+
+                  {/* Smart EMI Two-Option Payment Selector & Schedule */}
+                  <div className="mt-5 pt-5 border-t border-autumn-bark/10 space-y-3">
+                    {emiPlan.eligible ? (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-autumn-bark/60">
+                            Choose Payment Plan
+                          </span>
+                          {emiPlan.isSandboxOverride && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                              🧪 Test Mode EMI Override (≥ ₹12)
+                            </span>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMode('FULL')}
+                            className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                              !isEmiSelected
+                                ? 'border-[#C1571F] bg-white ring-2 ring-[#C1571F]/30 shadow-xs'
+                                : 'border-autumn-bark/15 bg-white/60 hover:bg-white'
+                            }`}
+                          >
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-autumn-bark/60 block">
+                              Pay in Full
+                            </span>
+                            <span className="font-outfit text-base font-black text-autumn-bark block mt-0.5">
+                              ₹{finalPayablePrice.toLocaleString('en-IN')}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMode('EMI')}
+                            className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                              isEmiSelected
+                                ? 'border-[#C1571F] bg-[#FFF4EC] ring-2 ring-[#C1571F]/30 shadow-xs'
+                                : 'border-autumn-bark/15 bg-white/60 hover:bg-white'
+                            }`}
+                          >
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C1571F] block">
+                              Smart EMI — 0% Interest
+                            </span>
+                            <span className="font-outfit text-base font-black text-[#C1571F] block mt-0.5">
+                              Pay ₹{emiPlan.emi1Amount.toLocaleString('en-IN')} today
+                            </span>
+                            <span className="text-[10px] text-autumn-bark/65 block">
+                              {emiPlan.numEmis} monthly installments
+                            </span>
+                          </button>
+                        </div>
+
+                        {emiPlan.isSandboxOverride && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 mr-1">
+                              Test Split:
+                            </span>
+                            {(emiPlan.supportedEmiCounts || [2, 3, 4, 6]).map((cnt) => (
+                              <button
+                                key={cnt}
+                                type="button"
+                                onClick={() => {
+                                  setSandboxEmiCount(cnt);
+                                  setPaymentMode('EMI');
+                                }}
+                                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                                  isEmiSelected && Number(emiPlan.numEmis) === cnt
+                                    ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+                                    : 'bg-amber-50 text-amber-900 border-amber-300/80 hover:bg-amber-100'
+                                }`}
+                              >
+                                {cnt} EMIs
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {isEmiSelected && (
+                          <div className="rounded-xl border border-[#C1571F]/25 bg-white p-4 space-y-3 shadow-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1A1A18]">
+                                Installment Schedule ({emiPlan.numEmis} EMIs · 0% Interest)
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                0% Interest
+                              </span>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              {emiPlan.installments.map((inst) => (
+                                <div
+                                  key={inst.installmentNumber}
+                                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs border ${
+                                    inst.isDueToday
+                                      ? 'bg-[#FFF4EC] border-[#C1571F]/30 font-bold text-[#1A1A18]'
+                                      : 'bg-[#FAF8F5] border-autumn-bark/10 text-autumn-bark/80'
+                                  }`}
+                                >
+                                  <div>
+                                    <span className="font-bold">EMI {inst.installmentNumber}</span>
+                                    <span className="text-[10px] ml-2 text-autumn-bark/60">
+                                      {inst.isDueToday ? 'Due Today' : `Due ${inst.dueDateFormatted}`}
+                                    </span>
+                                  </div>
+                                  <span className={inst.isDueToday ? 'text-[#C1571F] font-black' : 'font-bold'}>
+                                    ₹{inst.amount.toLocaleString('en-IN')}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <p className="text-[10px] leading-relaxed text-[#52524E] bg-[#FAF8F5] border border-autumn-bark/10 rounded-lg p-2.5">
+                              At any point, cancellation charges apply on the total trek fee per our Cancellation &amp; Refund Policy. Remaining installments must be cleared by their due date (final EMI 10 days prior for Kerala/Karnataka, 15 days prior for Himalayan/International).
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    ) : resolvedBatchForEmi ? (
+                      <div className="rounded-lg border border-autumn-bark/15 bg-white/70 px-3 py-2 text-[11px] text-autumn-bark/75 font-medium">
+                        {emiPlan.reason}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -2980,124 +4009,15 @@ export default function App() {
       {featureFlags.enableCommunityBlogs && (
         <BlogSection 
           blogs={blogs} 
-          onAddBlog={(newBlog) => setBlogs(prev => [newBlog, ...prev])} 
+          treks={treks}
           user={user} 
-          onOpenAuth={(action) => {
-            setPendingAction(action);
-            setIsAuthModalOpen(true);
-          }}
+          onShareStory={(initialTrek) => handleOpenShareStory(initialTrek)}
+          onSelectBlog={handleSelectBlogStory}
         />
       )}
 
       {/* FOOTER */}
-      <footer className="border-t border-autumn-bark/10 bg-autumn-mist py-16 px-6 md:px-12 text-autumn-bark/70 text-xs">
-        <div className="mx-auto max-w-7xl grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
-          
-          {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <a href="#" className="flex items-center">
-              <img 
-                src="/logo.png" 
-                alt="BOOTpaths" 
-                className="h-8 md:h-10 w-auto object-contain"
-              />
-            </a>
-            <p className="text-xs text-autumn-bark/50 leading-relaxed max-w-sm">
-              We guide adventurers to unexplored peaks and premium trails across Western Ghats, The Himalayan and International treks and Expeditions. Fully vetted batches, certified mountain leads, and environment first.
-            </p>
-            <div className="flex items-center gap-3 mt-4">
-              <a 
-                href="https://www.instagram.com/bootpaths/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-              >
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a 
-                href="https://www.youtube.com/@BOOTpaths2025" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-              >
-                <Youtube className="h-5 w-5" />
-              </a>
-              <a 
-                href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#52524E] hover:text-[#C1571F] hover:border-[#C1571F] transition-all shadow-sm"
-              >
-                <Facebook className="h-5 w-5" />
-              </a>
-            </div>
-          </div>
-
-          {/* Links 1 */}
-          <div className="space-y-4">
-            <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Popular Trails</h4>
-            <ul className="space-y-2.5 text-autumn-bark/50">
-              <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Netravathi Peak Trek</a></li>
-              <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Brahmagiri Coorg Trek</a></li>
-              <li><a href="#upcoming-treks" className="hover:text-autumn-maple transition-colors">Vellagavi Village Trek</a></li>
-            </ul>
-          </div>
-
-          {/* Links 2 */}
-          <div className="space-y-4">
-            <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Company Info</h4>
-            <ul className="space-y-2.5 text-autumn-bark/50">
-              <li><a href="#advantage" className="hover:text-autumn-maple transition-colors">Our Crew & Advantage</a></li>
-              <li><a href="#community" className="hover:text-autumn-maple transition-colors">Community Stories</a></li>
-              {isCareersEnabled && (
-                <li><a href="#careers" className="hover:text-autumn-maple transition-colors">Careers for Leads</a></li>
-              )}
-            </ul>
-          </div>
-
-          {/* Contacts */}
-          <div className="space-y-4">
-            <h4 className="font-outfit text-xs font-bold uppercase tracking-wider text-autumn-bark/80">Get in Touch</h4>
-            <ul className="space-y-2.5 text-autumn-bark/50">
-              <li>Email: <a href="mailto:[EMAIL_ADDRESS]" className="hover:text-autumn-maple transition-colors">[bootpaths@gmail.com]</a></li>
-              <li>WhatsApp Support: <a href="https://wa.me/918848998470" target="_blank" rel="noreferrer" className="hover:text-autumn-maple transition-colors">+91 8848998470</a></li>
-              <li>WhatsApp Support: <a href="https://wa.me/919895452187" target="_blank" rel="noreferrer" className="hover:text-autumn-maple transition-colors">+91 9895452187</a></li>
-              <li>WhatsApp Support: <a href="https://wa.me/919446102200" target="_blank" rel="noreferrer" className="hover:text-autumn-maple transition-colors">+91 9446102200</a></li>
-              <li>Instagram DM: <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noreferrer" className="hover:text-autumn-maple transition-colors">@bootpaths</a></li>
-            </ul>
-          </div>
-
-        </div>
-
-        <div className="mx-auto max-w-7xl mt-12 pt-8 border-t border-autumn-bark/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xxs text-autumn-bark/40">
-          <div>
-            &copy; {new Date().getFullYear()} BOOTpaths Adventure Labs. All rights reserved.
-          </div>
-          <div className="flex gap-4">
-            <button 
-              type="button" 
-              onClick={() => setActivePolicy('terms')}
-              className="hover:text-autumn-bark/70 cursor-pointer bg-transparent border-none p-0 text-xxs font-medium"
-            >
-              Terms of Service
-            </button>
-            <button 
-              type="button" 
-              onClick={() => setActivePolicy('privacy')}
-              className="hover:text-autumn-bark/70 cursor-pointer bg-transparent border-none p-0 text-xxs font-medium"
-            >
-              Privacy Policy
-            </button>
-            <button 
-              type="button" 
-              onClick={() => setActivePolicy('refund')}
-              className="hover:text-autumn-bark/70 cursor-pointer bg-transparent border-none p-0 text-xxs font-medium"
-            >
-              Cancellation &amp; Refund Policy
-            </button>
-          </div>
-        </div>
-      </footer>
+      <Footer onOpenPolicy={setActivePolicy} isCareersEnabled={isCareersEnabled} />
 
       {/* TERMS OF SERVICE MODAL OVERLAY */}
       {isTermsModalOpen && (
@@ -3126,7 +4046,7 @@ export default function App() {
                 </div>
               </div>
               <button 
-                onClick={() => setIsRazorpayModalOpen(false)}
+                onClick={() => { setIsProcessingPayment(false); setIsRazorpayModalOpen(false); }}
                 className="h-8 w-8 rounded-full bg-[#EFE8D6] flex items-center justify-center text-autumn-bark/70 hover:text-white transition-colors"
               >
                 <X className="h-4 w-4" />
@@ -3149,15 +4069,75 @@ export default function App() {
                     {/* Bill summary */}
                     <div className="rounded-lg bg-stone-955 p-4 mb-6">
                       <span className="text-xxs uppercase tracking-wider text-autumn-bark/50 block">Secure Payment Request For</span>
-                      <span className="text-xs font-bold text-autumn-bark/80 block mt-1">{selectedTrek ? selectedTrek.title : ''}</span>
+                      <span className="text-xs font-bold text-autumn-bark/80 block mt-1">{selectedTrek ? (selectedTrek.title || selectedTrek.name) : ''}</span>
                       <span className="text-xxs text-autumn-bark5 mt-0.5 block">
                         Batch Date: {selectedDate && !isNaN(new Date(selectedDate).getTime()) ? new Date(selectedDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
                       </span>
                       <span className="text-xxs text-autumn-bark5 block">Trekkers: {numTrekkers}</span>
                       
-                      <div className="mt-4 pt-3 border-t border-autumn-bark/10 flex items-center justify-between">
-                        <span className="text-xxs text-autumn-bark/70 font-bold uppercase">Payable Amount</span>
-                        <span className="font-outfit text-xl font-black text-autumn-maple">₹{totalPrice.toLocaleString('en-IN')}</span>
+                      <div className="mt-4 pt-3 border-t border-autumn-bark/10 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-autumn-bark/70">
+                          <span>Total Trek Fee</span>
+                          <span className="font-bold">₹{finalPayablePrice.toLocaleString('en-IN')}</span>
+                        </div>
+                        {emiPlan.eligible && (
+                          <div className="space-y-1.5 pt-1">
+                            {emiPlan.isSandboxOverride && (
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                  🧪 Test Mode EMI Override (≥ ₹12)
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  {(emiPlan.supportedEmiCounts || [2, 3, 4, 6]).map((cnt) => (
+                                    <button
+                                      key={cnt}
+                                      type="button"
+                                      onClick={() => {
+                                        setSandboxEmiCount(cnt);
+                                        setPaymentMode('EMI');
+                                      }}
+                                      className={`px-2 py-0.5 rounded text-[9px] font-bold border cursor-pointer ${
+                                        isEmiSelected && Number(emiPlan.numEmis) === cnt
+                                          ? 'bg-amber-600 text-white border-amber-700'
+                                          : 'bg-amber-50 text-amber-900 border-amber-300/80'
+                                      }`}
+                                    >
+                                      {cnt} EMIs
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setPaymentMode('FULL')}
+                                className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase border cursor-pointer ${
+                                  !isEmiSelected ? 'bg-[#C1571F] text-white border-[#C1571F]' : 'bg-white text-autumn-bark/70 border-autumn-bark/15'
+                                }`}
+                              >
+                                Full (₹{finalPayablePrice.toLocaleString('en-IN')})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPaymentMode('EMI')}
+                                className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase border cursor-pointer ${
+                                  isEmiSelected ? 'bg-[#C1571F] text-white border-[#C1571F]' : 'bg-white text-autumn-bark/70 border-autumn-bark/15'
+                                }`}
+                              >
+                                EMI 1 (₹{emiPlan.emi1Amount.toLocaleString('en-IN')})
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-xxs text-autumn-bark/70 font-bold uppercase">
+                            {isEmiSelected ? `Pay EMI 1 Today (${emiPlan.numEmis} EMIs)` : 'Payable Amount'}
+                          </span>
+                          <span className="font-outfit text-xl font-black text-autumn-maple">
+                            ₹{payableNowAmount.toLocaleString('en-IN')}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -3171,23 +4151,36 @@ export default function App() {
                     {/* Pay Button */}
                     <button
                       onClick={handleProceedToPay}
-                      className="w-full flex h-11 items-center justify-center gap-2 rounded bg-autumn-maple font-outfit text-xs font-bold uppercase tracking-widest text-[#F3ECDD] transition-colors hover:bg-[#a44717] cursor-pointer"
+                      disabled={isReservationBlocked || isVerifyingBatch}
+                      className={`w-full flex h-11 items-center justify-center gap-2 rounded font-outfit text-xs font-bold uppercase tracking-widest transition-colors ${
+                        isReservationBlocked
+                          ? 'bg-stone-300 text-stone-600 cursor-not-allowed'
+                          : 'bg-autumn-maple text-[#F3ECDD] hover:bg-[#a44717] cursor-pointer disabled:opacity-60'
+                      }`}
                     >
-                      PROCEED TO PAY ₹{finalPayablePrice.toLocaleString('en-IN')}
+                      {isVerifyingBatch
+                        ? 'VERIFYING SLOTS...'
+                        : isReservationBlocked
+                        ? 'BATCH SOLD OUT'
+                        : isEmiSelected
+                        ? `PAY EMI 1 (₹${emiPlan.emi1Amount.toLocaleString('en-IN')}) & RESERVE SEAT →`
+                        : `PROCEED TO PAY ₹${payableNowAmount.toLocaleString('en-IN')}`}
                     </button>
 
                     {/* Direct Fallback Link */}
-                    <div className="mt-4 text-center">
-                      <span className="text-xxs text-autumn-bark/40 block mb-2">— OR USE BACKUP DIRECT LINK —</span>
-                      <a
-                        href={`https://razorpay.me/@bootpaths?amount=${finalPayablePrice}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex w-full h-11 items-center justify-center rounded border border-[#C1571F] text-[#C1571F] font-outfit text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#C1571F] hover:text-[#3A2A1E]"
-                      >
-                        🔗 Pay Direct via Razorpay.me ↗
-                      </a>
-                    </div>
+                    {!isReservationBlocked && (
+                      <div className="mt-4 text-center">
+                        <span className="text-xxs text-autumn-bark/40 block mb-2">— OR USE BACKUP DIRECT LINK —</span>
+                        <a
+                          href={`https://razorpay.me/@bootpaths?amount=${payableNowAmount}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full h-11 items-center justify-center rounded border border-[#C1571F] text-[#C1571F] font-outfit text-xs font-bold uppercase tracking-wider transition-colors hover:bg-[#C1571F] hover:text-[#3A2A1E]"
+                        >
+                          🔗 Pay Direct via Razorpay.me ↗
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -3202,16 +4195,26 @@ export default function App() {
                   Trek Booked Successfully!
                 </h3>
                 <p className="text-xxs text-autumn-bark/70 mt-2">
-                  Booking ID: <span className="font-mono font-bold text-autumn-maple uppercase">BP-{Math.floor(100000 + Math.random() * 900000)}</span>
+                  Booking ID: <span className="font-mono font-bold text-autumn-maple uppercase">{confirmedBookingId || 'CONFIRMED'}</span>
                 </p>
 
                 <div className="rounded-lg bg-stone-955 p-4 my-6 text-left space-y-2">
-                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Destination:</span> {selectedTrek ? selectedTrek.title : ''}</div>
+                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Destination:</span> {confirmedPaymentSummary?.trekTitle || (selectedTrek ? (selectedTrek.title || selectedTrek.name) : '')}</div>
                   <div className="text-xxs text-autumn-bark/70">
-                    <span className="font-bold text-autumn-bark/80">Date:</span> {selectedDate && !isNaN(new Date(selectedDate).getTime()) ? new Date(selectedDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
+                    <span className="font-bold text-autumn-bark/80">Date:</span> {(() => {
+                      const dVal = confirmedPaymentSummary?.batchDate || selectedDate;
+                      return dVal && !isNaN(new Date(dVal).getTime()) ? new Date(dVal).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : (dVal || '');
+                    })()}
                   </div>
-                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Trekkers:</span> {numTrekkers}</div>
-                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Total Paid:</span> ₹{totalPrice.toLocaleString('en-IN')}</div>
+                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Trekkers:</span> {confirmedPaymentSummary?.trekkers || numTrekkers}</div>
+                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Payment Plan:</span> {confirmedPaymentSummary?.paymentPlan || 'FULL'}</div>
+                  <div className="text-xxs text-autumn-bark/70"><span className="font-bold text-autumn-bark/80">Amount Paid Now:</span> ₹{Number(confirmedPaymentSummary?.amountPaid ?? payableNowAmount).toLocaleString('en-IN')}</div>
+                  {confirmedPaymentSummary && confirmedPaymentSummary.balanceDue > 0 && (
+                    <div className="text-xxs text-[#C1571F] font-bold">
+                      Remaining Balance: ₹{confirmedPaymentSummary.balanceDue.toLocaleString('en-IN')}
+                      {confirmedPaymentSummary.nextInstallment ? ` (Next EMI due ${confirmedPaymentSummary.nextInstallment.dueDateFormatted})` : ''}
+                    </div>
+                  )}
                 </div>
 
                 <div className="text-xxs text-autumn-bark5 bg-[#EFE8D6]/50 p-3.5 rounded border border-autumn-bark/10 leading-relaxed mb-6">
@@ -3345,6 +4348,25 @@ export default function App() {
                 </ul>
               </div>
 
+              {/* Trekker Stories from This Trail */}
+              {detailedTrek && (
+                <TrekStoriesSection
+                  variant="trek"
+                  trekId={detailedTrek.id}
+                  trekName={detailedTrek.title || detailedTrek.name}
+                  region={normalizeTrekRegion(detailedTrek)}
+                  blogs={blogs}
+                  onSelectBlog={(post) => {
+                    setDetailedTrek(null);
+                    handleSelectBlogStory(post);
+                  }}
+                  onShareStory={(initialTrek) => {
+                    setDetailedTrek(null);
+                    handleOpenShareStory(initialTrek);
+                  }}
+                />
+              )}
+
             </div>
 
             {/* Modal Footer */}
@@ -3355,16 +4377,22 @@ export default function App() {
               >
                 Close Itinerary
               </button>
-              <button 
-                onClick={() => {
-                  const trek = detailedTrek;
-                  setDetailedTrek(null);
-                  handleBookNow(trek);
-                }}
-                className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#EB5A0D] hover:bg-[#D44E08] text-white font-outfit text-xs font-extrabold uppercase tracking-wider transition-all duration-300 shadow-md cursor-pointer"
-              >
-                Book This Trek
-              </button>
+              {isTrekHiddenOrDraft(detailedTrek) ? (
+                <div className="flex-1 h-11 px-3 inline-flex items-center justify-center rounded-lg bg-stone-100 border border-stone-300 text-stone-700 font-outfit text-[11px] font-bold text-center cursor-not-allowed">
+                  Registrations Not Open Yet — Trail details available for preview only
+                </div>
+              ) : (
+                <button 
+                  onClick={() => {
+                    const trek = detailedTrek;
+                    setDetailedTrek(null);
+                    handleBookNow(trek);
+                  }}
+                  className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-[#EB5A0D] hover:bg-[#D44E08] text-white font-outfit text-xs font-extrabold uppercase tracking-wider transition-all duration-300 shadow-md cursor-pointer"
+                >
+                  Book This Trek
+                </button>
+              )}
             </div>
 
           </div>
@@ -3377,7 +4405,21 @@ export default function App() {
         onClose={handleCloseTrekPreview} 
         trekTitle={activePreviewTrek?.title || activePreviewTrek?.name || "Expedition Details"} 
         trekUrl={activePreviewTrek?.previewUrl}
+        isHidden={isTestOnlyTrek(activePreviewTrek) && checkIsAdminOrDevSession(user, userRole, currentUser) ? false : isTrekHiddenOrDraft(activePreviewTrek)}
+        onOpenPolicy={(tab, category) => {
+          setActivePolicyCategory(category || null);
+          setActivePolicy(tab || 'refund');
+        }}
+        onOpenStorySubmit={(initialTrek) => {
+          const trekData = activePreviewTrek || {};
+          handleOpenShareStory({
+            trekId: initialTrek?.trekId || trekData.id || trekData.slug || null,
+            trekName: initialTrek?.trekName || trekData.title || trekData.name || 'General Trail Story',
+            region: initialTrek?.region || normalizeTrekRegion(trekData),
+          });
+        }}
         onBookNow={(trekOrSlug) => {
+          if (isTrekHiddenOrDraft(activePreviewTrek) && !(isTestOnlyTrek(activePreviewTrek) && checkIsAdminOrDevSession(user, userRole, currentUser))) return;
           const target = trekOrSlug || activePreviewTrek;
           handleCloseTrekPreview();
           handleBookNow(target);
@@ -3396,7 +4438,10 @@ export default function App() {
           setEmail(newUser.email);
           setIsAuthModalOpen(false);
           
-          if (newUser.role === 'developer') {
+          if (pendingAction && pendingAction.type === 'share_story') {
+            executeAction(pendingAction);
+            setPendingAction(null);
+          } else if (newUser.role === 'developer') {
             window.location.hash = '#dev-ops';
           } else if (newUser.role === 'admin') {
             window.location.hash = '#admin';
@@ -3424,6 +4469,7 @@ export default function App() {
         walletBalance={walletBalance}
         walletTransactions={walletTransactions}
         onConfirmCancellation={handleConfirmCancellation}
+        onPayNextEmi={handlePayNextEmi}
         profileData={profileData}
         setProfileData={setProfileData}
         isSavingProfile={isSavingProfile}
@@ -3439,14 +4485,17 @@ export default function App() {
               : selectedHealth;
 
             const selectedIdType = profileData.idType || "Aadhaar Card";
-            const rawIdNum = (profileData.idNumber !== undefined ? profileData.idNumber : (profileData.idCardNumber || "")).trim();
+            const rawIdInput = (profileData.idNumber !== undefined ? profileData.idNumber : (profileData.govtId || profileData.idCardNumber || "")).trim();
+            const rawIdNum = rawIdInput.includes(":") ? rawIdInput.slice(rawIdInput.indexOf(":") + 1).trim() : rawIdInput;
             const maskedIdNum = maskGovtId(selectedIdType, rawIdNum);
             const formattedIdCard = `${selectedIdType}: ${maskedIdNum}`;
+            const computedAge = computeAgeFromDob(profileData.dob, profileData.age);
 
             const profilePayload = {
               fullName: (profileData.fullName || user.name || '').trim(),
               email: (profileData.email || user.email || '').trim(),
-              age: Number(profileData.age) || 0,
+              dob: (profileData.dob || '').trim(),
+              age: Number(computedAge) || 0,
               gender: profileData.gender || '',
               whatsapp: (profileData.whatsapp || profileData.mobile || '').trim(),
               mobile: (profileData.whatsapp || profileData.mobile || '').trim(),
@@ -3456,6 +4505,7 @@ export default function App() {
               healthOtherDetails: selectedHealthOther,
               fitnessLevel: resolvedFitness,
               idType: selectedIdType,
+              govtId: maskedIdNum,
               idNumber: maskedIdNum,
               idCardNumber: formattedIdCard,
               emergencyName: (profileData.emergencyName || profileData.emergencyContact || '').trim(),
@@ -3463,15 +4513,15 @@ export default function App() {
               emergencyPhone: (profileData.emergencyPhone || '').trim(),
               isProfileComplete: Boolean(
                 (profileData.fullName || user.name)?.trim() &&
-                profileData.age &&
-                Number(profileData.age) >= 10 &&
+                (profileData.dob || computedAge) &&
+                Number(computedAge) >= 10 &&
                 profileData.gender &&
                 (profileData.whatsapp || profileData.mobile)?.trim() &&
                 profileData.hometown?.trim() &&
                 profileData.dietary &&
                 selectedHealth &&
                 (selectedHealth !== "Other:" || selectedHealthOther) &&
-                selectedIdNum &&
+                maskedIdNum &&
                 (profileData.emergencyName || profileData.emergencyContact)?.trim() &&
                 profileData.emergencyPhone?.trim()
               ),
@@ -3486,13 +4536,51 @@ export default function App() {
 
             try {
               localStorage.setItem("bootpaths_hiker_profile", JSON.stringify(profilePayload));
+              if (rawIdNum && !isMasked(rawIdNum)) {
+                sessionStorage.setItem("bootpaths_hiker_raw_id", JSON.stringify({
+                  idType: selectedIdType,
+                  idNumber: rawIdNum
+                }));
+              }
             } catch (cacheErr) {
               console.warn("Could not cache profile in localStorage:", cacheErr);
             }
 
             setProfileData(prev => ({ ...prev, ...profilePayload }));
+
+            try {
+              const unmaskedForSheets = rawIdNum && !isMasked(rawIdNum) ? rawIdNum : maskedIdNum;
+              await fetch("https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec", {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "HIKER_PROFILE",
+                  timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+                  userId: user.uid,
+                  fullName: profilePayload.fullName,
+                  email: profilePayload.email,
+                  dob: profilePayload.dob,
+                  age: profilePayload.age,
+                  gender: profilePayload.gender,
+                  whatsapp: profilePayload.whatsapp,
+                  hometown: profilePayload.hometown,
+                  dietary: profilePayload.dietary,
+                  healthAssessment: resolvedFitness,
+                  fitnessLevel: resolvedFitness,
+                  idType: selectedIdType,
+                  govtId: unmaskedForSheets,
+                  idNumber: unmaskedForSheets ? `'${unmaskedForSheets}` : "N/A",
+                  idCardNumber: `${selectedIdType}: ${unmaskedForSheets}`,
+                  emergencyName: profilePayload.emergencyName,
+                  emergencyPhone: profilePayload.emergencyPhone
+                })
+              });
+            } catch (sheetErr) {
+              console.warn('Google Sheets hiker registry webhook notice:', sheetErr);
+            }
           } catch (err) {
-            console.warn('Profile save error:', err.message);
+            console.error('Profile save error:', err);
           } finally {
             setIsSavingProfile(false);
           }
@@ -3502,10 +4590,32 @@ export default function App() {
       {/* LEGAL POLICY MODAL OVERLAY */}
       <LegalPolicyModal
         isOpen={Boolean(activePolicy)}
-        onClose={() => setActivePolicy(null)}
+        onClose={() => { setActivePolicy(null); setActivePolicyCategory(null); }}
         policy={activePolicy}
         activePolicy={activePolicy}
+        defaultRefundCategory={activePolicyCategory || 'kerala'}
       />
+
+      {/* TREKKER STORY SUBMISSION MODAL */}
+      <StorySubmitModal
+        isOpen={storyModalState.isOpen}
+        onClose={() => setStoryModalState({ isOpen: false, initialTrek: null, editingBlog: null, forceOfficial: false })}
+        user={user}
+        isAdmin={isAdminSession}
+        treks={treks}
+        initialTrek={storyModalState.initialTrek}
+        editingBlog={storyModalState.editingBlog}
+        forceOfficial={storyModalState.forceOfficial}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onSuccessToast={showStoryToast}
+      />
+
+      {/* STORY CONFIRMATION TOAST */}
+      {storyToast && (
+        <div className="fixed bottom-6 right-6 z-[110] max-w-sm rounded-2xl bg-emerald-700 text-white px-5 py-3.5 shadow-2xl border border-emerald-500/40 text-xs font-bold leading-relaxed animate-in fade-in slide-in-from-bottom-4">
+          {storyToast}
+        </div>
+      )}
 
       {/* DEVELOPER INDICATOR BANNER */}
       {devBanner}

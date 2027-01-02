@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>[TEST] Sandbox Booking Simulator | BOOTpaths Internal QA</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/logo.png" />
+  <link rel="shortcut icon" href="/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <meta name="description" content="Internal test trail for verifying Smart EMI schedules, per-batch pricing, Razorpay checkout, 0-slot sold-out locking, cancellations, and BOOTpaths Wallet credits." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .navbar, .nav-container, .nav-links, .nav-actions, .nav-links a {
+      white-space: nowrap;
+    }
+    .data-table-wrapper, .spec-table-wrap, .qi-table-wrap, .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sandbox-top-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: linear-gradient(90deg, #FACC15 0%, #FDE047 50%, #FACC15 100%);
+      color: #422006;
+      border-bottom: 2px solid #CA8A04;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 8px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    .navbar {
+      top: 34px !important;
+    }
+    .hero {
+      padding-top: 136px !important;
+    }
+    @media (max-width: 767px) {
+      .nav-menu, .nav-callback-btn, .hamburger { display: none !important; }
+      .nav-actions { display: flex !important; align-items: center !important; gap: 0.5rem !important; }
+      .sandbox-top-banner { font-size: 11px; padding: 7px 10px; }
+      .navbar { top: 32px !important; }
+      .hero { padding-top: 120px !important; }
+    }
+  </style>
+</head>
+<body data-policy="himalayan">
+
+  <!-- ADMIN SANDBOX TOP WARNING BANNER -->
+  <div class="sandbox-top-banner" role="banner">
+    &#129514; ADMIN SANDBOX MODE &mdash; Internal Testing Only (Not Visible to Public)
+  </div>
+
+  <!-- NAVBAR (Single-line sticky bar matching all BOOTpaths sub-websites) -->
+  <nav class="navbar bg-white/95 backdrop-blur-md border-b border-[#E7E7E4] px-4 lg:px-6 py-3 flex items-center justify-between w-full z-50 fixed left-0 right-0" id="navbar">
+    <div class="nav-container flex items-center justify-between gap-3 w-full max-w-7xl mx-auto">
+      <a href="https://bootpaths.com/" class="nav-logo flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <div class="logo-icon-wrap">
+          <img src="/logo.png" alt="BOOTpaths" class="logo-img h-8 w-auto object-contain" onerror="this.src='./images/bootpaths_logo.png'; this.onerror=null;" />
+        </div>
+        <span class="logo-text font-extrabold text-xl tracking-tight whitespace-nowrap"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
+      </a>
+
+      <div class="nav-menu hidden md:flex items-center shrink-0" id="navMenu">
+        <ul class="nav-links flex items-center gap-4 lg:gap-5 font-semibold text-xs lg:text-sm text-[#52524E] whitespace-nowrap" id="navLinks">
+          <li><a href="#overview" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Overview</a></li>
+          <li><a href="#highlights" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Test Scenarios</a></li>
+          <li><a href="#inclusions" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">QA Matrix</a></li>
+          <li><a href="#faq" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+        <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20checking%20Sandbox%20Booking%20Simulator%20callback%20flow." target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm items-center gap-1.5 hidden lg:inline-flex whitespace-nowrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+          REQUEST CALLBACK
+        </a>
+        <a href="/?book=test-sandbox-trek" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'test-sandbox-trek', trekSlug: 'test-sandbox-trek' }, '*'); }" class="nav-cta bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm whitespace-nowrap">
+          BOOK NOW
+        </a>
+        <a
+          href="/#admin"
+          onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }"
+          class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 bg-stone-100/90 hover:bg-stone-200/80 hover:text-stone-900 border border-stone-200/80 transition-all duration-200 shadow-2xs whitespace-nowrap"
+          aria-label="Back to Admin Console"
+        >
+          <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero relative flex flex-col items-center justify-center min-h-[88vh] text-center pt-32 pb-16 px-4" id="hero">
+    <div class="hero-bg absolute inset-0 overflow-hidden z-0">
+      <img src="./images/sandbox_hero.jpg" alt="[TEST] Sandbox Booking Simulator" class="hero-bg-img w-full h-full object-cover" />
+      <div class="hero-overlay absolute inset-0 bg-stone-950/65"></div>
+    </div>
+
+    <div class="hero-content relative z-10 max-w-5xl mx-auto flex flex-col items-center w-full">
+      <div class="hero-badge bg-amber-400/20 backdrop-blur-md text-amber-200 border border-amber-300/40 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-block">
+        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-2"></span>INTERNAL QA SANDBOX &bull; HIMALAYAN DEFAULT TIER &bull; NOT INDEXED
+      </div>
+
+      <h1 class="hero-title font-extrabold text-3xl sm:text-4xl md:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans'] text-center">
+        [TEST] Sandbox Booking Simulator
+      </h1>
+
+      <p class="hero-sub text-sm md:text-base text-white/90 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-8 font-['Open_Sans']">
+        Internal test trail for verifying Smart EMI schedules, per-batch pricing, Razorpay checkout, 0-slot sold-out locking, cancellations, and BOOTpaths Wallet credits.
+      </p>
+
+      <!-- 4-Column Horizontal Glassmorphic Stat Strip (2x2 on mobile < 768px) -->
+      <div class="max-w-5xl mx-auto my-6 px-2 sm:px-4 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/70 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">TEST CATEGORY</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Himalayan QA</p>
+              <p class="text-[10px] text-orange-300 font-semibold">4 Live Pre-Seeded Batches</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">EMI COVERAGE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Full / 2-EMI / 5-EMI</p>
+              <p class="text-[10px] text-stone-300">Dynamic +10d to +150d Windows</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">RAZORPAY TEST FEE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">From &#8377;10 / Batch</p>
+              <p class="text-[10px] text-orange-300 font-medium">Up to &#8377;60,000 Per-Batch</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">SAFETY ISOLATION</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">isTestBooking: true</p>
+              <p class="text-[10px] text-stone-300">Sheets Prefix: [TEST]</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 CTA Buttons in Single Horizontal Row -->
+      <div class="hero-btns flex flex-wrap items-center justify-center gap-4 mt-2 mb-6">
+        <a href="/?book=test-sandbox-trek" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'test-sandbox-trek', trekSlug: 'test-sandbox-trek' }, '*'); }" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">BOOK THIS TREK</a>
+        <a href="https://wa.me/918848998470?text=Hi%20Bootpaths%2C%20checking%20Sandbox%20Booking%20Simulator%20callback%20flow." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+          REQUEST A CALLBACK
+        </a>
+        <a href="#itinerary" onclick="event.preventDefault(); document.getElementById('itinerary')?.scrollIntoView({ behavior: 'smooth' });" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">VIEW TEST BATCHES</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK INFO BAR -->
+  <div class="qi-bar">
+    <div class="container">
+      <div class="qi-grid">
+        <div class="qi"><span>&#129514;</span><div><small>Package ID</small><strong>test-sandbox-trek</strong></div></div>
+        <div class="qi"><span>&#128179;</span><div><small>Checkout Flow</small><strong>Razorpay + Wallet + EMI</strong></div></div>
+        <div class="qi"><span>&#128274;</span><div><small>Public Exposure</small><strong>published: false / Hidden</strong></div></div>
+        <div class="qi"><span>&#128202;</span><div><small>Google Sheets Tag</small><strong>[TEST] Prefix Enabled</strong></div></div>
+        <div class="qi"><span>&#128197;</span><div><small>Refund Slab Default</small><strong>Himalayan 5-Tier Matrix</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW SECTION & BATCH TEST MATRIX -->
+  <section class="overview section" id="overview">
+    <div class="container">
+      <div class="ov-layout">
+        <div class="ov-text">
+          <div class="stag">QA Environment Overview</div>
+          <h2 class="stitle">End-to-End Verification for Checkout, Smart EMI, Sold-Out Locks &amp; Cancellations</h2>
+          <p class="ov-lead">The <strong>[TEST] Sandbox Booking Simulator</strong> mirrors a production trek sub-website while isolating every database flag (<code>published: false</code>, <code>isTestOnly: true</code>, <code>isVisible: false</code>) so customers browsing <code>bootpaths.com</code> never see test dates or dummy pricing.</p>
+          <p class="ov-body">Admins can edit per-batch pricing, slot counts, or category rules directly in <strong>Admin Console &rarr; Trek Inventory</strong> and verify how <code>policy-inject.js</code>, <code>BookingModal</code>, <code>UserDashboard</code>, and the Google Sheets webhook respond in real time.</p>
+        </div>
+
+        <div class="ov-vis">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 shadow-sm text-left space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Active Sandbox Guards</div>
+            <ul class="space-y-2 text-xs text-stone-700 leading-relaxed">
+              <li>&#10003; Excluded from Homepage catalog, Search Bar, Navbar Region menus &amp; Reservation dropdown.</li>
+              <li>&#10003; Non-admins visiting <code>/?trek=test-sandbox-trek</code> redirect safely back to <code>/</code>.</li>
+              <li>&#10003; Firestore bookings tagged with <code>isTestBooking: true</code>.</li>
+              <li>&#10003; Apps Script webhook receives <code>[TEST]</code> prefixed trek destination.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 PRE-SEEDED TEST BATCHES TABLE -->
+      <div class="mt-14 pt-8 border-t border-[#E7E7E4]" id="itinerary">
+        <div class="sh center" style="margin-bottom: 24px;">
+          <div class="stag">Pre-Seeded Test Scenarios</div>
+          <h2 class="stitle">4 Pre-Seeded Batch Cases Inside <code>batchDates</code></h2>
+          <p class="ssub">Select any active batch in the live bar above or inside the Booking Modal to verify its exact rule</p>
+        </div>
+
+        <div class="data-table-wrapper overflow-x-auto bg-white rounded-2xl border border-[#E7E7E4] shadow-sm">
+          <table class="data-table w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F8F8F6] border-b border-[#E7E7E4] text-xs uppercase tracking-wider text-[#52524E]">
+                <th class="py-3.5 px-5 font-bold">Test Scenario</th>
+                <th class="py-3.5 px-5 font-bold">Offset Window</th>
+                <th class="py-3.5 px-5 font-bold">Slots</th>
+                <th class="py-3.5 px-5 font-bold">Offer / Actual Price</th>
+                <th class="py-3.5 px-5 font-bold">Expected Behavior</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E7E7E4] text-sm text-[#1A1A18]">
+              <tr>
+                <td class="py-3.5 px-5 font-bold">1. &#8377;10 Live Razorpay Test</td>
+                <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#EB5A0D] font-bold text-xs">+10 Days</span></td>
+                <td class="py-3.5 px-5 font-bold">5</td>
+                <td class="py-3.5 px-5 font-bold">&#8377;10 <span class="text-xs line-through text-stone-400 font-normal">&#8377;100</span></td>
+                <td class="py-3.5 px-5 text-[#52524E]">Full payment only (lt; 30d &amp; low amount). Verifies real Razorpay live order + slot decrement + Firestore/Sheets <code>[TEST]</code> write.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-bold">2. Sold-Out Lock Test</td>
+                <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 font-bold text-xs">+20 Days</span></td>
+                <td class="py-3.5 px-5 font-bold text-red-600">0 (Sold Out)</td>
+                <td class="py-3.5 px-5 font-bold">&#8377;4,200 <span class="text-xs line-through text-stone-400 font-normal">&#8377;4,800</span></td>
+                <td class="py-3.5 px-5 text-[#52524E]">Disabled in dropdown as <code>(SOLD OUT)</code>; if selected programmatically, blocks Razorpay &amp; shows red <code>SOLD OUT</code> guard.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-bold">3. 2-EMI Test (&gt; &#8377;3,000, 35+ days)</td>
+                <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">+40 Days</span></td>
+                <td class="py-3.5 px-5 font-bold">10</td>
+                <td class="py-3.5 px-5 font-bold">&#8377;4,500 <span class="text-xs line-through text-stone-400 font-normal">&#8377;5,000</span></td>
+                <td class="py-3.5 px-5 text-[#52524E]">Offers Smart EMI 2-installment split (50% today, remaining 50% due 10 days before batch) &amp; Wallet credit test.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-5 font-bold">4. Smart EMI Multi-Month Test</td>
+                <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-xs">+150 Days</span></td>
+                <td class="py-3.5 px-5 font-bold">10</td>
+                <td class="py-3.5 px-5 font-bold">&#8377;60,000 <span class="text-xs line-through text-stone-400 font-normal">&#8377;65,000</span></td>
+                <td class="py-3.5 px-5 text-[#52524E]">Activates Himalayan multi-month Smart EMI (5 monthly installments, final EMI strictly 15 days pre-batch).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS / QA MATRIX -->
+  <section class="highlights section" id="highlights">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">QA Coverage Areas</div>
+        <h2 class="stitle">What This Simulator Exercises</h2>
+        <p class="ssub">Safe internal verification across payment, capacity, refunds, and webhook layers</p>
+      </div>
+      <div class="hl-grid" id="inclusions">
+        <div class="hlc">
+          <div class="hlc-body"><h3>Per-Batch Dynamic Pricing</h3><p>Overrides package defaults per batch date with independent Offer and Strikethrough Actual prices across cards, live selector bar, and Booking Modal.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-body"><h3>Smart EMI Split Schedules</h3><p>Tests both Full Payment cutoffs and automated 2-EMI / 5-EMI schedules with remaining EMI payment inside User Dashboard.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-body"><h3>Sold-Out Atomic Guard</h3><p>Ensures 0-slot batches cannot be checked out, caps trekker counter to available capacity, and re-validates live Firestore slots pre-Razorpay.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-body"><h3>Cancellation &amp; Wallet Flow</h3><p>Verifies 5-tier cancellation preview slabs, atomic slot restoration on cancel, +50% BOOTpaths Wallet credit issuance, and audit timestamps.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="faq section" id="faq">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Internal Documentation</div>
+        <h2 class="stitle">Sandbox FAQ</h2>
+        <p class="ssub">Quick reference for BOOTpaths engineers &amp; operations</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item open">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="true">
+            <h3>1. Can regular customers find or open this sandbox trek?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>No. The Firestore document has <code>published: false</code>, <code>isTestOnly: true</code>, and <code>isVisible: false</code>. It is excluded from Upcoming Treks, Navbar dropdowns, Search, Monthly Treks, and public URL deep-links redirect non-admins straight back to <code>/</code>.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>2. How do I distinguish sandbox transactions in Firestore and Google Sheets?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Every booking confirmed from <code>test-sandbox-trek</code> sets <code>isTestBooking: true</code> in Firestore and prefixes the trek name with <code>[TEST]</code> in the Apps Script Google Sheets payload so rows can be filtered or deleted anytime.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            <h3>3. Can I change the sandbox trek category to test Kerala or Karnataka refund tiers?</h3>
+            <span class="faq-arrow">&#43;</span>
+          </div>
+          <div class="faq-a">
+            <p>Yes. Edit the <code>[TEST] Sandbox Booking Simulator</code> package inside <strong>Admin Console &rarr; Trek Inventory</strong> to test alternative categories or batch prices anytime.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING SUMMARY CARD -->
+  <section class="booking section">
+    <div class="container">
+      <div class="single-pkg-wrap">
+        <div class="single-pkg-left">
+          <div class="stag">Live Sandbox Trigger</div>
+          <h2 class="stitle">Launch Checkout or Policy Modal</h2>
+          <p class="ov-body">Use the button below to launch the Booking Modal for any non-sold-out sandbox batch, or open the <a href="#" onclick="if(window.bpOpenPolicyModal){window.bpOpenPolicyModal('himalayan');}return false;" class="underline font-bold text-[#EB5A0D]">Cancellation &amp; Refund Policy</a> modal.</p>
+        </div>
+        <div class="single-pkg-right">
+          <div class="single-pkg-card">
+            <span class="spc-badge">INTERNAL QA SANDBOX PACKAGE</span>
+            <div class="spc-price-row">
+              <div class="spc-price">
+                <span class="spc-curr">&#8377;</span>
+                <span class="spc-amt">10</span>
+                <span class="spc-per">&ndash; &#8377;60,000 / batch test</span>
+              </div>
+              <span class="spc-duration">4 Test Batches &bull; Smart EMI + Full Pay</span>
+            </div>
+
+            <div class="spc-cta-row">
+              <a href="/?book=test-sandbox-trek" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'test-sandbox-trek', trekSlug: 'test-sandbox-trek' }, '*'); }" class="btn-p btn-spc">Open Sandbox Booking Modal</a>
+              <a href="/#admin" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }" class="btn-wa">Return to Admin Console</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (Standard 4-Column BOOTpaths Footer with YouTube, Instagram, Facebook & green WhatsApp pill) -->
+  <footer class="bg-[#0b0f17] text-stone-300 border-t border-white/10 pt-16 pb-24 px-6 sm:px-10" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom));">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
+          <span class="text-xl font-extrabold tracking-tight text-white">BOOT<span class="text-orange-500">paths</span></span>
+        </div>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
+        </p>
+        <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="https://www.youtube.com/@BOOTpaths2025" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on YouTube" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Instagram" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Facebook" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks." target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on WhatsApp" style="background: #16a34a; color: #ffffff;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">NAVIGATION</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="#overview" class="hover:text-orange-400 transition-colors">Sandbox Overview</a></li>
+          <li><a href="#highlights" class="hover:text-orange-400 transition-colors">QA Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Test Batch Matrix</a></li>
+          <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
+          <li><a href="/?book=test-sandbox-trek" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'test-sandbox-trek', trekSlug: 'test-sandbox-trek' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Open Booking Modal</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="/?trek=silent-valley" target="_top" class="hover:text-orange-400 transition-colors">Silent Valley Forest Trek</a></li>
+          <li><a href="/?trek=kuari-pass" target="_top" class="hover:text-orange-400 transition-colors">Kuari Pass Winter Trek</a></li>
+          <li><a href="/?trek=meesapulimala" target="_top" class="hover:text-orange-400 transition-colors">Meesapulimala Summit Trek</a></li>
+          <li><a href="/?trek=Banasura" target="_top" class="hover:text-orange-400 transition-colors">Banasura Hill Trek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">CONTACT <span class="text-orange-500">BOOTPATHS</span></h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">&#9993;&#65039; bootpaths@gmail.com</a></li>
+          <li><a href="tel:+919446102200" class="hover:text-white transition-colors">&#128241; +91 9446102200</a></li>
+          <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 8848998470</a></li>
+          <li class="text-stone-400 pt-1">&#128338; Mon–Sat: 8:00 AM – 8:00 PM IST</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>&copy; 2026 BOOTpaths Trekking Expeditions. Internal Sandbox QA Page.</p>
+      <p class="text-stone-400">Admin Preview Only &bull; Excluded from Public Catalog</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="/treks/policy-inject.js" defer></script>
+</body>
+</html>

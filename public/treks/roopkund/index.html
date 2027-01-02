@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Roopkund Trek | BOOTpaths</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/logo.png" />
+  <link rel="shortcut icon" href="/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <meta name="description" content="Into the Mystery of the Skeleton Lake." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Roopkund Trek | BOOTpaths" />
+  <meta property="og:description" content="Into the Mystery of the Skeleton Lake." />
+  <meta property="og:image" content="./images/hero.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    button, a, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .navbar, .nav-container, .nav-links, .nav-actions, .nav-links a { white-space: nowrap; }
+    .data-table-wrapper, .spec-table-wrap, .qi-table-wrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 767px) {
+      .nav-menu, .nav-callback-btn, .hamburger { display: none !important; }
+      .nav-actions { display: flex !important; align-items: center !important; gap: 0.5rem !important; }
+    }
+  </style>
+</head>
+<body data-policy="himalayan">
+
+  <!-- NAVBAR -->
+  <nav class="navbar bg-white/95 backdrop-blur-md border-b border-[#E7E7E4] px-6 py-3 flex items-center justify-between w-full z-50 fixed top-0 left-0 right-0" id="navbar">
+    <div class="nav-container flex items-center justify-between w-full max-w-7xl mx-auto">
+      <a href="https://bootpaths.com/" class="nav-logo flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <div class="logo-icon-wrap">
+          <img src="/logo.png" alt="BOOTpaths" class="logo-img h-8 w-auto object-contain" onerror="this.src='./images/bootpaths_logo.png'; this.onerror=null;" />
+        </div>
+        <span class="logo-text font-extrabold text-xl tracking-tight whitespace-nowrap"><span style="color: #EB5A0D; font-weight: 800;">BOOT</span><span style="color: #1A1A18; font-weight: 700;">paths</span></span>
+      </a>
+
+      <div class="nav-menu hidden md:flex shrink-0" id="navMenu">
+        <ul class="nav-links flex items-center gap-6 font-semibold text-xs md:text-sm text-[#52524E] whitespace-nowrap" id="navLinks">
+          <li><a href="#overview" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Overview</a></li>
+          <li><a href="#highlights" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-[#1A1A18] transition-colors whitespace-nowrap">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-actions flex items-center gap-3 shrink-0 whitespace-nowrap">
+        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Roopkund%20Trek." target="_blank" rel="noopener noreferrer" class="nav-callback-btn bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm items-center gap-1.5 hidden md:inline-flex whitespace-nowrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+          REQUEST CALLBACK
+        </a>
+        <a href="/?book=roopkund" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'roopkund', trekSlug: 'roopkund' }, '*'); }" class="nav-cta bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm whitespace-nowrap">
+          BOOK NOW
+        </a>
+        <a
+          href="/"
+          onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'CLOSE_PREVIEW' }, '*'); }"
+          class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 bg-stone-100/90 hover:bg-stone-200/80 hover:text-stone-900 border border-stone-200/80 transition-all duration-200 shadow-2xs whitespace-nowrap"
+          aria-label="Back to BOOTpaths"
+        >
+          <svg class="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-600 group-hover:-translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Back</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero relative flex flex-col items-center justify-center min-h-[92vh] text-center pt-28 pb-16 px-4" id="hero">
+    <div class="hero-bg absolute inset-0 overflow-hidden z-0">
+      <img src="./images/hero.jpg" alt="Roopkund Trek" class="hero-bg-img w-full h-full object-cover" />
+      <div class="hero-overlay absolute inset-0 bg-black/50"></div>
+    </div>
+
+    <div class="hero-content relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+      <div class="hero-badge bg-white/15 backdrop-blur-md text-white/95 border border-white/20 text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5 inline-block">
+        <span class="bdot inline-block w-1.5 h-1.5 rounded-full bg-[#EB5A0D] mr-2"></span>UTTARAKHAND • CHAMOLI • SKELETON LAKE EXPEDITION
+      </div>
+
+      <h1 class="hero-title font-extrabold text-4xl md:text-6xl text-white tracking-tight leading-tight mb-4 font-['Open_Sans'] text-center">
+        Roopkund Trek
+      </h1>
+
+      <p class="hero-sub text-sm md:text-base text-white/90 max-w-2xl mx-auto leading-relaxed text-center font-normal mb-8 font-['Open_Sans']">
+        Into the Mystery of the Skeleton Lake.
+      </p>
+
+      <!-- 4-Column Stats Bar -->
+      <div class="max-w-5xl mx-auto my-6 px-2 sm:px-4 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 bg-stone-900/65 backdrop-blur-md border border-white/15 rounded-2xl p-4 md:p-6 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-white/10 text-left">
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">TREK DISTANCE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">~50 km</p>
+              <p class="text-[10px] text-orange-300 font-semibold">5,029 m / 16,499 ft Lake</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DURATION &amp; STAY</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">8 Days / 7 Nights</p>
+              <p class="text-[10px] text-stone-300">Guesthouse • Homestay • Tents</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">DIFFICULTY &amp; SEASON</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Difficult</p>
+              <p class="text-[10px] text-orange-300 font-medium">High-Altitude Expedition</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 px-2 sm:px-3 py-2 md:py-0">
+            <div class="p-2.5 bg-orange-500/15 border border-orange-500/25 rounded-xl text-orange-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold tracking-wider uppercase text-stone-300">BASE &amp; ROUTE</p>
+              <p class="text-sm md:text-base font-bold text-white tracking-tight">Lohajung</p>
+              <p class="text-[10px] text-stone-300">Ex Rishikesh • Fee TBA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-btns flex flex-wrap items-center justify-center gap-4 mt-2 mb-6">
+        <a href="/?book=roopkund" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'roopkund', trekSlug: 'roopkund' }, '*'); }" class="btn-p bg-[#EB5A0D] hover:bg-[#D44E08] text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md">BOOK THIS TREK</a>
+        <a href="https://wa.me/919446102200?text=Hi%20Bootpaths%2C%20I%20would%20like%20to%20request%20a%20callback%20regarding%20the%20Roopkund%20Trek." target="_blank" rel="noopener noreferrer" class="btn-wa bg-white/10 hover:bg-white/20 backdrop-blur border border-white/25 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">REQUEST A CALLBACK</a>
+        <a href="#itinerary" onclick="event.preventDefault(); document.getElementById('itinerary')?.scrollIntoView({ behavior: 'smooth' });" class="btn-g bg-transparent hover:bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all">VIEW ITINERARY</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-ITEM WHITE SUMMARY BAR -->
+  <div class="qi-bar">
+    <div class="container">
+      <div class="qi-grid">
+        <div class="qi"><span>&#128205;</span><div><small>Region</small><strong>Chamoli, Uttarakhand</strong></div></div>
+        <div class="qi"><span>&#127957;&#65039;</span><div><small>Stay</small><strong>Guesthouses &amp; Tents</strong></div></div>
+        <div class="qi"><span>&#129406;</span><div><small>Distance</small><strong>~50 km</strong></div></div>
+        <div class="qi"><span>&#127956;&#65039;</span><div><small>Max Altitude</small><strong>5,029 m / 16,499 ft</strong></div></div>
+        <div class="qi"><span>&#9889;</span><div><small>Difficulty</small><strong>Difficult</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW SECTION -->
+  <section class="overview section" id="overview">
+    <div class="container">
+      <div class="ov-layout">
+        <div class="ov-text">
+          <div class="stag">About the Trail</div>
+          <h2 class="stitle">Through Ali &amp; Bedni Bugyal to the Iconic 5,029 m Glacial Basin</h2>
+          <p class="ov-lead">Departing Lohajung through ancient oak and rhododendron forests to Didna village, the Roopkund Trek crosses two of Asia&#39;s grandest alpine pasture expanses—Ali Bugyal and Bedni Bugyal (Bedni Kund)—before ascending past Patar Nachauni and the shrine of Kalu Vinayak.</p>
+          <p class="ov-body">At 4,700 m in rugged Bhagwabasa boulder fields, trekkers prepare for a pre-dawn climb to mysterious glacial Roopkund Lake (5,029 m / 16,499 ft) cradled directly beneath the towering west face of Mt. Trishul.</p>
+          
+        </div>
+        <div class="ov-vis">
+          <div class="img-stack">
+            <img src="./images/collage-1.jpg" alt="Roopkund Trek Trail View 1" class="si1"/>
+            <img src="./images/collage-2.jpg" alt="Roopkund Trek Trail View 2" class="si2"/>
+            <div class="img-float"><span>5,029 m</span><small>16,499 ft Lake</small></div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS SECTION -->
+  <section class="highlights section" id="highlights">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Why This Experience</div>
+        <h2 class="stitle">Why Trek Roopkund?</h2>
+        <p class="ssub">Skeleton Lake legend, vast Ali &amp; Bedni Bugyal carpets, Kalu Vinayak pass, Mt. Trishul &amp; 5,000 m endurance</p>
+      </div>
+      <div class="hl-grid">
+        <div class="hlc">
+          <div class="hlc-img-w"><img src="./Assets/gallery/1.jpg" alt="Ali &amp; Bedni Bugyal Meadows" loading="lazy" onerror="this.style.display='none'"/><div class="hlc-ov"></div><span class="hln">01</span></div>
+          <div class="hlc-body"><h3>Ali &amp; Bedni Bugyal Meadows</h3><p>Walk across vast high-altitude emerald pastures framing Mt. Trishul &amp; Mt. Mrigthuni against crystal mountain skies.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-img-w"><img src="./Assets/gallery/2.jpg" alt="Kalu Vinayak &amp; Roopkund (5,029 m)" loading="lazy" onerror="this.style.display='none'"/><div class="hlc-ov"></div><span class="hln">02</span></div>
+          <div class="hlc-body"><h3>Kalu Vinayak &amp; Roopkund (5,029 m)</h3><p>Climb above Bhagwabasa (4,700 m) past cliff-edge stone trails to stand over India’s iconic high glacial basin.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-img-w"><img src="./Assets/gallery/3.jpg" alt="Oak, Rhododendron &amp; Didna Village" loading="lazy" onerror="this.style.display='none'"/><div class="hlc-ov"></div><span class="hln">03</span></div>
+          <div class="hlc-body"><h3>Oak, Rhododendron &amp; Didna Village</h3><p>Experience deep Garhwal forest corridors and warm local village hospitality in Didna &amp; Wan.</p></div>
+        </div>
+        <div class="hlc">
+          <div class="hlc-img-w"><img src="./Assets/gallery/4.jpg" alt="High-Altitude Expedition Camping" loading="lazy" onerror="this.style.display='none'"/><div class="hlc-ov"></div><span class="hln">04</span></div>
+          <div class="hlc-body"><h3>High-Altitude Expedition Camping</h3><p>Camp under brilliant Himalayan Milky Way skies with certified mountain leaders, medical checks &amp; 5,100 m insurance coverage.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ITINERARY SECTION -->
+  <section class="itinerary section" id="itinerary">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Day-by-Day Plan</div>
+        <h2 class="stitle">8-Day Roopkund Expedition Itinerary</h2>
+        <p class="ssub">Ex Rishikesh via Lohajung, Didna, Ali Bugyal, Bedni Bugyal, Bhagwabasa &amp; Roopkund Lake</p>
+      </div>
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 1</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Rishikesh -&gt; Lohajung (~252 km drive)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Drive &amp; Briefing</p><p>Travel via Devprayag, Rudraprayag &amp; Karnaprayag to Lohajung base camp. Guesthouse check-in &amp; dinner.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 2</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Lohajung -&gt; Didna Village (~6.5 km trek via Kulling)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">~2,400 m</p><p>Descend to the river valley and climb up through oak forest to Didna village. Homestay stay; Breakfast, Lunch &amp; Dinner.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 3</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Didna -&gt; Ali Bugyal (~10.5 km trek)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Meadow Ascent</p><p>Sustained forest climb opening onto expansive Ali Bugyal with views of Trishul &amp; Mrigthuni. Tents; B/L/D.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 4</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Ali Bugyal -&gt; Patar Nachauni via Bedni Bugyal &amp; Ghoda Lotani (~7 km trek)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Ridge Traverse</p><p>Traverse sweeping pastures past sacred Bedni Kund and Ghoda Lotani ridge to Patar Nachauni camp. Tents; B/L/D.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 5</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Patar Nachauni -&gt; Bhagwabasa via Kalu Vinayak (~10 km trek)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">~4,700 m High Camp</p><p>Steep switchbacks past the Kalu Vinayak temple pass into rocky alpine cirques at Bhagwabasa. Tents; B/L/D.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 6</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Bhagwabasa -&gt; Roopkund Lake (5,029 m) -&gt; Bedni Bugyal (~10 km trek)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Summit Morning</p><p>Pre-dawn push to mysterious glacial Roopkund Lake (5,029 m / 16,499 ft), followed by careful descent to Bedni Bugyal. Tents; B/L/D.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 7</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Bedni Bugyal -&gt; Lohajung via Wan (~15 km trek)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Return Descent</p><p>Descend through towering cedar forests via Wan village to Lohajung base guesthouse. B/L/D.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 md:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="bg-[#EB5A0D] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">DAY 8</span>
+            <h3 class="text-lg md:text-xl font-bold text-[#1A1A18]">Lohajung -&gt; Rishikesh (~252 km drive)</h3>
+          </div>
+          <div class="space-y-4 border-l-2 border-orange-200 pl-4 ml-2 text-sm text-stone-700">
+            <div class="relative"><div class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-[#EB5A0D]"></div><p class="text-xs font-bold text-orange-600 uppercase">Conclusion</p><p>Morning breakfast &amp; group drive back to Rishikesh; expedition concludes.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY SECTION -->
+  <section class="gallery section" id="gallery">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Trail Moments</div>
+        <h2 class="stitle">Roopkund Trek Gallery</h2>
+        <p class="ssub">Scenes from the expedition corridor</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/1.jpg" alt="Trekkers walking across Ali &amp; Bedni Bugyal ridge meadows" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Trekkers walking across Ali &amp; Bedni Bugyal ridge meadows</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/2.jpg" alt="Approaching snow-clad Mt. Trishul across high grasslands" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Approaching snow-clad Mt. Trishul across high grasslands</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/3.jpg" alt="Blooming crimson rhododendron above misty Garhwal valleys" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Blooming crimson rhododendron above misty Garhwal valleys</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/4.jpg" alt="High-altitude expedition tents beneath glacial peaks" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">High-altitude expedition tents beneath glacial peaks</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/5.jpg" alt="Endless rolling green slopes of Bedni &amp; Ali Bugyal" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Endless rolling green slopes of Bedni &amp; Ali Bugyal</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/6.jpg" alt="Golden sunbeams spilling over the Garhwal ridge pass" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Golden sunbeams spilling over the Garhwal ridge pass</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/7.jpg" alt="Ascending snowfields toward Kalu Vinayak &amp; Roopkund basin" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Ascending snowfields toward Kalu Vinayak &amp; Roopkund basin</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/8.jpg" alt="Alpine meadow ridge &amp; cedar treeline above Wan valley" loading="lazy" onerror="this.closest('.gi')?.remove()"/><div class="gi-ov"><span class="gi-cap">Alpine meadow ridge &amp; cedar treeline above Wan valley</span></div></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/9.jpg" alt="Roopkund expedition view" loading="lazy" onerror="this.closest('.gi')?.remove()"/></div>
+        <div class="gi" onclick="if (typeof openLightbox === 'function') openLightbox(Array.from(this.parentNode.children).indexOf(this))" style="cursor:pointer;"><img src="./Assets/gallery/10.jpg" alt="Roopkund trail vista" loading="lazy" onerror="this.closest('.gi')?.remove()"/></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gallery-lightbox" id="galleryLightbox" onclick="if (event.target === this) closeLightbox()">
+    <div class="lightbox-content">
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close Lightbox">&times;</button>
+      <button class="lightbox-prev" onclick="changeLightbox(-1)" aria-label="Previous image">&#10094;</button>
+      <button class="lightbox-next" onclick="changeLightbox(1)" aria-label="Next image">&#10095;</button>
+      <img src="" alt="" id="lightboxImg" />
+      <div class="lightbox-info">
+        <span id="lightboxCaption"></span>
+        <span id="lightboxIndex"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCLUSIONS & EXCLUSIONS + THINGS TO CARRY & HOW TO REACH -->
+  <section class="ie-section section" id="inclusions">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">HIGH-ALTITUDE EXPEDITION PACKAGE</div>
+        <h2 class="stitle">Inclusions &amp; Exclusions</h2>
+        <p class="ssub">Includes transfers, stays, all trail meals, guides, permits &amp; high-altitude insurance up to 5,100 m</p>
+      </div>
+
+      <div class="ie-grid">
+        <div class="iec inc-card">
+          <div class="iec-h"><span>&#9989;</span><h3>What is Included</h3></div>
+          <ul>
+            <li><span class="chk">&#10003;</span><span><strong>Transport:</strong> Rishikesh &lt;-&gt; Lohajung group transfers included.</span></li>
+            <li><span class="chk">&#10003;</span><span><strong>Accommodation:</strong> Lohajung guesthouses, Didna homestay &amp; high-altitude mountain tents.</span></li>
+            <li><span class="chk">&#10003;</span><span><strong>Meals:</strong> Nutritious vegetarian Breakfast, Lunch &amp; Dinner per itinerary.</span></li>
+            <li><span class="chk">&#10003;</span><span><strong>Expedition Team &amp; Permits:</strong> Certified BOOTpaths Trek Leader, local mountain guides, kitchen crew &amp; forest fees/permits.</span></li>
+            <li><span class="chk">&#10003;</span><span><strong>Safety &amp; Insurance:</strong> First-aid, oxygen/monitoring, evacuation coordination, taxes &amp; trek insurance covering 5,100 m.</span></li>
+          </ul>
+        </div>
+
+        <div class="iec exc-card">
+          <div class="iec-h"><span>&#10060;</span><h3>What is Excluded</h3></div>
+          <ul>
+            <li><span class="crs">&#10005;</span><span><strong>Travel to Rishikesh:</strong> Flights, trains, or personal travel to/from Rishikesh.</span></li>
+            <li><span class="crs">&#10005;</span><span><strong>Luggage Porter / Mule:</strong> Personal luggage porter or mule offloading charges are NOT included (paid extra if opted).</span></li>
+            <li><span class="crs">&#10005;</span><span><strong>Personal Gear &amp; Bottled Items:</strong> Personal winter equipment, bottled water, packaged snacks &amp; personal expenses.</span></li>
+            <li><span class="crs">&#10005;</span><span><strong>Evacuation &amp; Delay Costs:</strong> Direct emergency evacuation costs and expenses caused by weather/landslide delays.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Gear Checklist</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1 mb-4">Things to Carry</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#52524E]">
+            <div>&bull; Part 1 — Clothing: Thermal base layers, fleece mid-layer, windproof/waterproof outer shell, insulated down jacket, quick-dry trek pants</div>
+            <div>&bull; Warm woollen gloves/mittens, balaclava, neck gaiter &amp; woollen cap</div>
+            <div>&bull; Part 2 — Footwear &amp; Gear: Waterproof ankle-support boots, camp sandals, UV-400 sunglasses</div>
+            <div>&bull; Expedition duffel + 20–30L daypack</div>
+            <div>&bull; 2L water bottles / hydration bladder + 2 trekking poles</div>
+            <div>&bull; Headlamp + spare batteries &amp; high-capacity power bank</div>
+            <div>&bull; Part 3 — Personal Care &amp; Docs: Toiletries, SPF 50+ sunscreen &amp; lip balm</div>
+            <div>&bull; Personal meds, ORS electrolytes &amp; blister care tape</div>
+            <div>&bull; Original Govt Photo ID, medical clearance (for 5,000 m+) &amp; signed waiver</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#E7E7E4] p-6 sm:p-7 shadow-sm space-y-3 text-xs text-[#52524E]">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-[#EB5A0D]">Getting There</span>
+          <h3 class="text-xl font-extrabold text-[#1A1A18] mt-1">How to Reach Rishikesh (for Roopkund)</h3>
+          <p class="font-semibold text-[#1A1A18]">Base Transit Hub: Rishikesh (~25 km from Dehradun DED airport).</p>
+          <p><strong>By Air (DED):</strong> Fly into Jolly Grant Airport, Dehradun (DED, ~25 km from Rishikesh).</p>
+          <p><strong>Direct Train from Kerala:</strong> 22659 TVCN–YNRK SF Express (Fridays) &amp; return 22660 (Mondays), or travel via New Delhi to YNRK.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="faq section" id="faq">
+    <div class="container">
+      <div class="sh center">
+        <div class="stag">Got Questions?</div>
+        <h2 class="stitle">Frequently Asked Questions</h2>
+        <p class="ssub">Everything you need to know about Roopkund Trek</p>
+      </div>
+      <div class="faq-list max-w-4xl mx-auto">
+        <div class="faq-item faq-row-warm open" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="true" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">1. How difficult is the Roopkund Trek?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Roopkund is rated Difficult due to sustained ~50 km distances, long ascents across Ali Bugyal, and a high push above 5,000 m.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">2. Is prior trekking experience mandatory?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Yes — prior high-altitude trekking experience (3,800 m+) is strongly recommended before attempting Roopkund.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">3. What is the maximum altitude reached?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Roopkund Lake stands at 5,029 m (16,499 ft) beneath the western ramparts of Mt. Trishul.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">4. What is the total distance covered on foot?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Roughly 50 km across Days 2 to 7.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">5. How long should I train beforehand?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Prepare seriously for 2–3 months with progressive running/stair endurance, leg strength, and loaded pack walks.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">6. Is any technical mountaineering skill required?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>The route is non-technical trekking, though steep icy stone sections near Kalu Vinayak and Bhagwabasa require steady footing and endurance.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">7. Why is Altitude Sickness (AMS) critical above 5,000 m?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Air pressure at 5,029 m holds roughly half sea-level oxygen; gradual elevation via Didna and Ali Bugyal plus hydration and daily SpO2 checks mitigate risk.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">8. Is seeing clear water / skeletal remains guaranteed?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>No — snow cover, forest rules, and lake preservation conditions vary seasonally and are never guaranteed.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">9. What stays are arranged?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Lohajung guesthouses, a traditional Didna village homestay, and alpine mountain tents at higher camps.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">10. What meals are served?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Hot, energy-dense vegetarian Breakfast, Lunch &amp; Dinner every day per the itinerary.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">11. What toilet facilities exist at high camps?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Clean dry-pit toilet tents are pitched by the crew at all campsite locations.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">12. Is there mobile connectivity?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Minimal to unavailable past Didna and Wan villages.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">13. Should I carry cash &amp; check ATMs early?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Yes — withdraw sufficient cash in Rishikesh before heading up to Lohajung, as ATMs in mountain villages are unreliable.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">14. Where do trekkers join &amp; conclude?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Pick-up and drop-off are both in Rishikesh.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">15. Are porters or mules for personal bags included?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>No — personal duffel offloading by porters/mules is excluded unless arranged separately.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">16. What trek insurance is included?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Included expedition insurance provides high-altitude cover up to 5,100 m.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">17. How unpredictable is high-altitude weather?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Weather above 4,000 m shifts rapidly with high winds or fresh snowfall, so leaders may adapt summit cutoffs.</p>
+          </div>
+        </div>
+        <div class="faq-item faq-row-warm" style="background:#FAF7F2;border:1px solid #EDE7DC;border-radius:16px;margin-bottom:12px;overflow:hidden;">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;">
+            <h4 style="font-size:15px;font-weight:700;color:#1A1A18;margin:0;">18. What eco rules apply in the bugyals?</h4>
+            <span class="faq-arrow" data-faq-plus="1" style="font-size:20px;font-weight:800;color:#EB5A0D;flex-shrink:0;line-height:1;">+</span>
+          </div>
+          <div class="faq-a" style="padding:0 22px 18px;font-size:14px;color:#52524E;line-height:1.65;">
+            <p>Zero-plastic Leave No Trace protocols strictly apply across protected Ali &amp; Bedni Bugyal meadows.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-COLUMN DARK NAVY FOOTER -->
+  <footer class="bg-[#0b0f17] text-stone-300 border-t border-white/10 pt-16 pb-24 px-6 sm:px-10" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom));">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+      <div class="space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="/logo.png" alt="BOOTpaths Logo" class="w-9 h-9 rounded-lg bg-white p-1 object-contain" onerror="this.style.display='none'" />
+          <span class="text-xl font-extrabold tracking-tight text-white">BOOT<span class="text-orange-500">paths</span></span>
+        </div>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Walking the Western Ghats and the world's most breathtaking paths with ethical stewardship, indigenous tribal guides, and deep environmental respect.
+        </p>
+        <div class="flex flex-wrap items-center gap-[10px] pt-1" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a href="https://www.youtube.com/@BOOTpaths2025" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on YouTube" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-950/80 hover:bg-red-700 text-white text-xs font-semibold border border-red-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/bootpaths/" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Instagram" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <span>Instagram</span>
+          </a>
+          <a href="https://www.facebook.com/share/19rS7r9DJZ/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on Facebook" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-blue-950/85 hover:bg-blue-700 text-white text-xs font-semibold border border-blue-500/30 transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a href="https://wa.me/919446102200?text=Hi%20BOOTpaths%2C%20I%20would%20like%20to%20know%20more%20about%20your%20treks." target="_blank" rel="noopener noreferrer" aria-label="BOOTpaths on WhatsApp" style="background: #16a34a; color: #ffffff;" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full hover:opacity-95 hover:-translate-y-0.5 text-white text-xs font-semibold border border-emerald-400/30 shadow-md transition-all">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.7c.974.538 1.95.823 2.791.824h.001c3.182 0 5.769-2.587 5.769-5.768 0-3.181-2.586-5.767-5.771-5.767zm3.376 8.21c-.144.405-.837.774-1.17.824-.312.045-.718.067-2.316-.593-1.805-.747-2.955-2.58-3.044-2.7-.09-.12-1.748-2.327-1.748-4.439 0-2.112 1.107-3.15 1.498-3.57.391-.42.853-.526 1.138-.526.284 0 .568.002.818.014.266.012.622-.101.974.743.363.87 1.242 3.03 1.349 3.249.106.219.178.474.036.755-.143.282-.214.457-.427.707-.213.25-.45.559-.643.75-.213.21-.436.438-.187.865.249.427 1.104 1.82 2.368 2.946 1.626 1.448 2.997 1.897 3.424 2.11.427.213.676.178.925-.107.25-.284 1.066-1.242 1.35-1.668.284-.427.569-.356.96-.213.391.142 2.488 1.173 2.915 1.386.427.213.711.32.818.498.107.178.107 1.032-.037 1.437z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">QUICK LINKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="#overview" class="hover:text-orange-400 transition-colors">About the Trek</a></li>
+          <li><a href="#highlights" class="hover:text-orange-400 transition-colors">Trek Highlights</a></li>
+          <li><a href="#itinerary" class="hover:text-orange-400 transition-colors">Detailed Itinerary</a></li>
+          <li><a href="#gallery" class="hover:text-orange-400 transition-colors">Photo Gallery</a></li>
+          <li><a href="#inclusions" class="hover:text-orange-400 transition-colors">Inclusions</a></li>
+          <li><a href="#faq" class="hover:text-orange-400 transition-colors">FAQs</a></li>
+          <li><a href="/?book=roopkund" onclick="if (window.self !== window.top) { event.preventDefault(); window.parent.postMessage({ type: 'OPEN_BOOKING', trekId: 'roopkund', trekSlug: 'roopkund' }, '*'); }" class="text-orange-400 hover:text-orange-300 font-medium transition-colors">Book Now</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OTHER TREKS</h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="/?trek=silent-valley" target="_top" class="hover:text-orange-400 transition-colors">Silent Valley Forest Trek</a></li>
+          <li><a href="/?trek=kuari-pass" target="_top" class="hover:text-orange-400 transition-colors">Kuari Pass Winter Trek</a></li>
+          <li><a href="/?trek=brahmatal" target="_top" class="hover:text-orange-400 transition-colors">Brahmatal Trek</a></li>
+          <li><a href="/?trek=pangarchulla" target="_top" class="hover:text-orange-400 transition-colors">Pangarchulla Summit Trek</a></li>
+          <li><a href="/?trek=roopkund" target="_top" class="hover:text-orange-400 transition-colors">Roopkund Trek</a></li>
+          <li><a href="/?trek=maruthamchodu" target="_top" class="hover:text-orange-400 transition-colors">Maruthamchodu Riverbed Trek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">CONTACT <span class="text-orange-500">BOOTPATHS</span></h4>
+        <ul class="space-y-2.5 text-sm text-stone-400">
+          <li><a href="mailto:bootpaths@gmail.com" class="hover:text-white transition-colors">&#9993;&#65039; bootpaths@gmail.com</a></li>
+          <li><a href="tel:+919446102200" class="hover:text-white transition-colors">&#128241; +91 9446102200</a></li>
+          <li><a href="https://wa.me/919446102200" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9446102200</a></li>
+          <li><a href="https://wa.me/919895452187" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 9895452187</a></li>
+          <li><a href="https://wa.me/918848998470" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">&#128172; WhatsApp: 8848998470</a></li>
+          <li class="text-stone-400 pt-1">&#128338; Mon–Sat: 8:00 AM – 8:00 PM IST</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>&copy; 2026 BOOTpaths Trekking Expeditions. All rights reserved.</p>
+      <p class="text-stone-400">Zero-Plastic Sanctuary &bull; Respect Wilderness &bull; Leave No Trace</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="/treks/policy-inject.js" defer></script>
+</body>
+</html>

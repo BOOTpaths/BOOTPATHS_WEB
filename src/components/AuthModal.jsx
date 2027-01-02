@@ -548,7 +548,7 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-md animate-in fade-in duration-[350ms] ease-out">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-md animate-in fade-in duration-[350ms] ease-out">
       <div 
         className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#E7E7E4] bg-[#FFFFFF] shadow-2xl animate-in zoom-in-95 duration-[350ms] ease-out text-[#1A1A18]"
       >

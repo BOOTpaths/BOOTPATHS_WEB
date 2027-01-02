@@ -254,6 +254,28 @@ export default function RefundPolicy({ onClose }) {
               </ul>
             </section>
 
+            {/* Section 5: Smart EMI Policy */}
+            <section id="section-5" className="scroll-mt-24 space-y-4">
+              <div className="flex items-center gap-2 border-b border-[#E7E7E4] pb-2">
+                <ShieldCheck className="h-4.5 w-4.5 text-[#C1571F]" />
+                <h3 className="font-outfit text-lg font-bold text-[#1A1A18]">5. Smart EMI (0% Interest Split Installments)</h3>
+              </div>
+              <ul className="space-y-3 text-xs text-[#52524E] list-disc pl-5 leading-relaxed">
+                <li>
+                  <strong>1–2 Day &amp; Karnataka Treks:</strong> Eligible on bookings above ₹3,000 made 30+ days before departure (50% today, remaining 50% due 10 days before trek).
+                </li>
+                <li>
+                  <strong>Himalayan &amp; International Treks:</strong> Eligible on bookings made 45+ days before departure (up to 6 EMIs; final balance strictly due 15 days before trek).
+                </li>
+                <li>
+                  <strong>Special Permit Treks:</strong> Full payment only.
+                </li>
+                <li>
+                  <strong>EMI Cancellations:</strong> Cancellation charges always apply on the total trek fee (<code>refundableAmount = max(0, amountPaid - cancellationCharge)</code>).
+                </li>
+              </ul>
+            </section>
+
             {/* Contact Card */}
             <section className="scroll-mt-24 pt-4">
               <div className="rounded-2xl border-2 border-dashed border-[#E7E7E4] bg-[#F8F8F6] p-6 flex flex-col sm:flex-row items-center gap-6 justify-between shadow-sm">

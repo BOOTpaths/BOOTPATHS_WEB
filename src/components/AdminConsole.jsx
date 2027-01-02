@@ -8,7 +8,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { auth, db, storage } from '../config/firebase';
-import { doc, updateDoc, setDoc, deleteDoc, collection, addDoc, serverTimestamp, onSnapshot, getDocs, increment } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, setDoc, deleteDoc, collection, addDoc, serverTimestamp, onSnapshot, getDocs, runTransaction } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { CURATED_TREKS, canonicalTreksSeedList } from '../data/curatedTreks';
 import { 
@@ -20,7 +20,9 @@ import {
   LogOut, 
   KeyRound, 
   ShieldAlert, 
-  ArrowLeft, 
+  ArrowLeft,
+  ArrowRight,
+  Image as ImageIcon, 
   Sparkles, 
   Calendar, 
   MapPin, 
@@ -44,8 +46,15 @@ import {
   RefreshCw,
   ShieldCheck
 } from 'lucide-react';
-import { maskGovtId, maskGovtIdCard } from '../utils/masking';
-import { isTrekCompleted } from '../utils/dateUtils';
+import { maskGovtId, maskGovtIdCard, isTrekCompleted, computeAgeFromDob, normalizeBatches, formatBookingDateTime, normalizeTrekSubsiteUrls, normalizeTrekSubsitePath, isTestOnlyTrek, buildSandboxTestBatches, derivePackagePricingFromBatches } from '../utils/trekHelpers';
+import StorySubmitModal from './StorySubmitModal';
+import {
+  formatBlogDate,
+  getBlogAuthorRole,
+  getBlogCoverUrl,
+  getBlogExcerpt,
+  isBlogApproved,
+} from '../utils/blogHelpers';
 
 const BADGE_OPTIONS = [
   { label: 'FILLING FAST!', color: 'bg-autumn-rhodo/20 text-autumn-rhodo border-autumn-rhodo/40' },
@@ -74,6 +83,7 @@ export default function AdminConsole({
   leadApplications = [], 
   setLeadApplications, 
   onReturnToSite,
+  onOpenSandboxPreview,
   expeditionViews = []
 }) {
   const { featureFlags, userRole, currentUser, authLoading } = useAuth();
@@ -108,10 +118,157 @@ export default function AdminConsole({
   // CRUD State
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLaunchingSandbox, setIsLaunchingSandbox] = useState(false);
+  // Sub-Website Dynamic Photo Gallery Management
+  const [isDynamicGalleryEnabled, setIsDynamicGalleryEnabled] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('bootpaths_feature_flags');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.dynamicPhotoGallery !== undefined) return !!parsed.dynamicPhotoGallery;
+        }
+      } catch (e) {}
+    }
+    return true;
+  });
+
+  // Trek Banner Image Upload & Compression State
+  const [isBannerDragOver, setIsBannerDragOver] = useState(false);
+  const [isCompressingBanner, setIsCompressingBanner] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  const bannerFileInputRef = useRef(null);
+
+  const estimateDataUrlBytes = (dataUrl) => {
+    if (!dataUrl || typeof dataUrl !== 'string') return 0;
+    const commaIdx = dataUrl.indexOf(',');
+    const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+    return Math.ceil((b64.length * 3) / 4);
+  };
+
+  // Adaptive HTML5 canvas JPEG compressor enforcing strict byte budgets
+  const compressFileToBudget = (file, { maxWidth = 900, initialQuality = 0.62, maxBytes = 120 * 1024 }) =>
+    new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) {
+        reject(new Error('Please select a valid JPG, PNG, or WebP image file.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new window.Image();
+        img.onload = () => {
+          let width = Math.min(img.width || maxWidth, maxWidth);
+          let height = Math.max(1, Math.round(((img.height || width) * width) / (img.width || width)));
+          let quality = initialQuality;
+          let result = '';
+
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(240, width);
+            canvas.height = Math.max(160, height);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            result = canvas.toDataURL('image/jpeg', quality);
+            if (estimateDataUrlBytes(result) <= maxBytes) {
+              break;
+            }
+            if (quality > 0.30) {
+              quality = Math.max(0.26, Number((quality - 0.1).toFixed(2)));
+            } else {
+              width = Math.round(width * 0.78);
+              height = Math.round(height * 0.78);
+            }
+          }
+
+          resolve({ dataUrl: result, bytes: estimateDataUrlBytes(result) });
+        };
+        img.onerror = () => reject(new Error('Could not decode image file.'));
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => reject(new Error('Could not read file.'));
+      reader.readAsDataURL(file);
+    });
+
+  // Auto-compress banner image (max 900px, 0.62 quality, hard cap <= 120 KB)
+  const compressBannerImage = async (file) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) return;
+    setIsCompressingBanner(true);
+    try {
+      const { dataUrl, bytes } = await compressFileToBudget(file, {
+        maxWidth: 900,
+        initialQuality: 0.62,
+        maxBytes: 120 * 1024,
+      });
+      if (bytes > 120 * 1024) {
+        alert(`Banner image compressed to ${Math.round(bytes / 1024)} KB (above 120 KB cap). Consider using a static /treks/... image path for best performance.`);
+      }
+      setFormData(prev => ({
+        ...prev,
+        image: dataUrl,
+        imageUrl: dataUrl,
+        bannerImage: dataUrl,
+        cardImage: dataUrl,
+      }));
+    } catch (err) {
+      alert(err.message || 'Could not process image file.');
+    } finally {
+      setIsCompressingBanner(false);
+    }
+  };
+
+  // Clipboard Paste listener while modal is open (Ctrl+V / Cmd+V)
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const handleGlobalPaste = (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image') !== -1) {
+          const blob = items[i].getAsFile();
+          if (blob) {
+            e.preventDefault();
+            compressBannerImage(blob);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => window.removeEventListener('paste', handleGlobalPaste);
+  }, [isModalOpen]);
+
+  const [newGalleryUrl, setNewGalleryUrl] = useState('');
+  const [newGalleryCaption, setNewGalleryCaption] = useState('');
+  const [newGalleryCategory, setNewGalleryCategory] = useState('');
+  const [isCompressingPhoto, setIsCompressingPhoto] = useState(false);
+  const [localGalleryCount, setLocalGalleryCount] = useState(8);
+  const [localGalleryFolder, setLocalGalleryFolder] = useState('/treks/silent-valley/Assets/gallery/');
+  const [localGalleryExt, setLocalGalleryExt] = useState('.jpg');
+  const galleryFileInputRef = useRef(null);
+
+  useEffect(() => {
+    const flagsDocRef = doc(db, 'app_settings', 'feature_flags');
+    const unsub = onSnapshot(flagsDocRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        const enabled = data.dynamicPhotoGallery !== undefined ? !!data.dynamicPhotoGallery : true;
+        setIsDynamicGalleryEnabled(enabled);
+      }
+    }, (err) => console.warn('Admin flags listener notice:', err));
+    return () => unsub();
+  }, []);
+
   const [editingTrek, setEditingTrek] = useState(null);
   const [deleteConfirmTrek, setDeleteConfirmTrek] = useState(null);
   const [activeTab, setActiveTab] = useState('inventory');
   const [viewingBlog, setViewingBlog] = useState(null);
+  const [blogModFilter, setBlogModFilter] = useState('pending'); // 'pending' | 'approved' | 'rejected' | 'all'
+  const [editingStoryModal, setEditingStoryModal] = useState({
+    isOpen: false,
+    editingBlog: null,
+    forceOfficial: false,
+  });
+  const [adminStoryToast, setAdminStoryToast] = useState('');
 
   // Blog Manager State
   const [isBlogModalOpen, setIsBlogModalOpen] = useState(false);
@@ -169,37 +326,89 @@ export default function AdminConsole({
   // Bookings & Cancellations Management State
   const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
   const [adminBookings, setAdminBookings] = useState([]);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+  const [bookingsError, setBookingsError] = useState('');
+  const [showDemoBookings, setShowDemoBookings] = useState(false);
   const [bookingStatusFilter, setBookingStatusFilter] = useState('All'); // 'All' | 'Confirmed' | 'Pending' | 'Cancelled'
   const [bookingTrekFilter, setBookingTrekFilter] = useState('All');
   const [bookingSearchQuery, setBookingSearchQuery] = useState('');
   const [isSyncingSheets, setIsSyncingSheets] = useState(false);
 
   useEffect(() => {
-    if (!isAdminLoggedIn) return;
-    try {
-      const unsub = onSnapshot(collection(db, 'bookings'), (snapshot) => {
+    if (!isAdminLoggedIn && !isAuthorized) return;
+    let isMounted = true;
+
+    const getBookingTimeMs = (item) => {
+      const val = item?.bookedAt || item?.createdAt || item?.updatedAt || item?.date || item?.batchDate;
+      if (!val) return 0;
+      if (typeof val?.toMillis === 'function') return val.toMillis();
+      if (typeof val?.seconds === 'number') return val.seconds * 1000;
+      const ms = new Date(val).getTime();
+      return Number.isNaN(ms) ? 0 : ms;
+    };
+
+    const fetchBookingsOnce = async () => {
+      setBookingsLoading(true);
+      setBookingsError('');
+      try {
+        const snapshot = await getDocs(collection(db, 'bookings'));
+        if (!isMounted) return;
         const docs = [];
         snapshot.forEach((docSnap) => {
           docs.push({ id: docSnap.id, ...docSnap.data() });
         });
-        docs.sort((a, b) => {
-          const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-          const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-          return tB - tA;
-        });
+        docs.sort((a, b) => getBookingTimeMs(b) - getBookingTimeMs(a));
         setAdminBookings(docs);
-      }, (err) => {
-        if (!import.meta.env.PROD) {
-          console.warn('Bookings snapshot notice:', err.message);
+      } catch (err) {
+        console.error('Firestore bookings getDocs error:', err);
+        if (isMounted) {
+          setBookingsError(err?.message || 'Unable to fetch bookings from Firestore.');
         }
-      });
-      return () => unsub();
+      } finally {
+        if (isMounted) {
+          setBookingsLoading(false);
+        }
+      }
+    };
+
+    fetchBookingsOnce();
+
+    let unsub = () => {};
+    try {
+      unsub = onSnapshot(
+        collection(db, 'bookings'),
+        (snapshot) => {
+          if (!isMounted) return;
+          const docs = [];
+          snapshot.forEach((docSnap) => {
+            docs.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          docs.sort((a, b) => getBookingTimeMs(b) - getBookingTimeMs(a));
+          setAdminBookings(docs);
+          setBookingsError('');
+          setBookingsLoading(false);
+        },
+        (err) => {
+          console.error('Firestore bookings onSnapshot error:', err);
+          if (isMounted) {
+            setBookingsError(err?.message || 'Real-time bookings listener failed.');
+            setBookingsLoading(false);
+          }
+        }
+      );
     } catch (err) {
-      if (!import.meta.env.PROD) {
-        console.warn('Bookings listener notice:', err.message);
+      console.error('Failed to initialize bookings listener:', err);
+      if (isMounted) {
+        setBookingsError(err?.message || 'Failed to subscribe to bookings.');
+        setBookingsLoading(false);
       }
     }
-  }, [isAdminLoggedIn]);
+
+    return () => {
+      isMounted = false;
+      unsub();
+    };
+  }, [isAdminLoggedIn, isAuthorized]);
 
   const [isPurgingDemo, setIsPurgingDemo] = useState(false);
 
@@ -215,7 +424,15 @@ export default function AdminConsole({
     if (!booking) return false;
     if (booking.isMock === true) return true;
     const pId = (booking.paymentId || '').toLowerCase();
-    if (pId.includes('pay_demo') || pId.includes('test') || pId.startsWith('pay_p849') || pId.startsWith('pay_m392') || pId.startsWith('pay_r774') || pId.startsWith('pay_d519')) {
+    if (
+      pId.includes('pay_demo') ||
+      pId === 'test' ||
+      pId.startsWith('test_') ||
+      pId.startsWith('pay_p849') ||
+      pId.startsWith('pay_m392') ||
+      pId.startsWith('pay_r774') ||
+      pId.startsWith('pay_d519')
+    ) {
       return true;
     }
     const email = (booking.userEmail || booking.email || '').toLowerCase().trim();
@@ -225,8 +442,10 @@ export default function AdminConsole({
     return false;
   };
 
-  // Only display genuine bookings saved from real form submissions and live/test Razorpay checkouts
-  const displayBookings = adminBookings.filter(b => !isDemoBooking(b));
+  // Display genuine bookings (including live and rzp_test_ Razorpay checkouts) unless showDemoBookings is toggled
+  const displayBookings = showDemoBookings
+    ? adminBookings
+    : adminBookings.filter(b => !isDemoBooking(b));
 
   const handlePurgeDemoBookings = async () => {
     if (!window.confirm('Purge all demo and mock bookings from Firestore? This will permanently delete test reservation records.')) return;
@@ -273,7 +492,7 @@ export default function AdminConsole({
     }
 
     if (bookingTrekFilter !== 'All') {
-      const title = (b.title || b.trekTitle || '').toLowerCase();
+      const title = (b.title || b.trekTitle || b.trekName || '').toLowerCase();
       if (!title.includes(bookingTrekFilter.toLowerCase())) return false;
     }
 
@@ -282,8 +501,8 @@ export default function AdminConsole({
       const name = (b.userName || b.name || b.leadTrekker || '').toLowerCase();
       const email = (b.userEmail || b.email || '').toLowerCase();
       const phone = (b.userPhone || b.phone || b.whatsapp || '').toLowerCase();
-      const id = (b.id || '').toLowerCase();
-      const trek = (b.title || '').toLowerCase();
+      const id = (b.id || b.bookingId || b.displayId || '').toLowerCase();
+      const trek = (b.title || b.trekTitle || b.trekName || '').toLowerCase();
       return name.includes(q) || email.includes(q) || phone.includes(q) || id.includes(q) || trek.includes(q);
     }
 
@@ -292,7 +511,8 @@ export default function AdminConsole({
 
   // Action Handlers
   const handleCancelBooking = async (booking) => {
-    if (isTrekCompleted(booking.batchDate || booking.date || booking.selectedDate)) {
+    const targetBatchDate = booking.batchDate || booking.date || booking.selectedDate || '';
+    if (isTrekCompleted(targetBatchDate)) {
       alert("This expedition date has already passed and can no longer be cancelled.");
       return;
     }
@@ -300,12 +520,12 @@ export default function AdminConsole({
     if (!window.confirm(`Are you sure you want to CANCEL booking ${booking.id} for ${booking.userName || booking.name || 'this trekker'}?`)) return;
 
     try {
-      const isPreviouslyConfirmed = (booking.status || '').toLowerCase() === 'confirmed';
-      const returnedSlots = Number(booking.headcount || booking.trekkers || booking.trekkersCount || 1) || 1;
+      const isPreviouslyConfirmed = (booking.status || booking.bookingStatus || '').toLowerCase() === 'confirmed';
+      const returnedSlots = Number(booking.trekkerCount || booking.trekkersCount || booking.headcount || booking.trekkers || 1) || 1;
       const cancelledAt = new Date().toISOString();
 
       await setDoc(doc(db, 'bookings', booking.id), {
-        status: 'Cancelled',
+        status: 'CANCELLED',
         bookingStatus: 'CANCELLED',
         cancelledBy: 'admin',
         cancelledAt
@@ -313,33 +533,80 @@ export default function AdminConsole({
 
       setAdminBookings(prev => prev.map(b => b.id === booking.id ? {
         ...b,
-        status: 'Cancelled',
+        status: 'CANCELLED',
         bookingStatus: 'CANCELLED',
         cancelledBy: 'admin',
         cancelledAt
       } : b));
 
-      // Atomically re-increment slots on corresponding package in Firestore if previously confirmed
+      // Atomically restore trekkerCount back to that exact batch's slots inside batchDates via runTransaction
+      const trekDest = booking.trekDestination || booking.trekTitle || booking.title || booking.trekName || '';
       if (isPreviouslyConfirmed) {
-        const matchedTrek = (treks || []).find(t => (booking.trekId && t.id === booking.trekId) || (t.title && booking.title && t.title.toLowerCase() === booking.title.toLowerCase()));
-        if (matchedTrek && matchedTrek.id) {
+        const matchedTrek = (treks || []).find(
+          (t) =>
+            (booking.trekId && t.id === booking.trekId) ||
+            (trekDest && ((t.title && t.title.toLowerCase() === trekDest.toLowerCase()) || (t.name && t.name.toLowerCase() === trekDest.toLowerCase())))
+        );
+        const targetPkgId = booking.trekId || matchedTrek?.id;
+        if (targetPkgId) {
           try {
-            await updateDoc(doc(db, 'packages', matchedTrek.id), {
-              slotsLeft: increment(returnedSlots),
-              availableSlots: increment(returnedSlots)
+            const pkgRef = doc(db, 'packages', targetPkgId);
+            const updatedPkgState = await runTransaction(db, async (transaction) => {
+              const pkgSnap = await transaction.get(pkgRef);
+              if (!pkgSnap.exists()) return null;
+              const pkgData = pkgSnap.data() || {};
+              const currentBatches = normalizeBatches(pkgData);
+              let matchedBatchFound = false;
+              const updatedBatches = currentBatches.map((b) => {
+                if (targetBatchDate && b.date === targetBatchDate) {
+                  matchedBatchFound = true;
+                  return { ...b, slots: (Number(b.slots) || 0) + returnedSlots };
+                }
+                return b;
+              });
+
+              const currentTopSlots = Number(pkgData.availableSlots ?? pkgData.slotsLeft ?? 0) || 0;
+              const matchedAfter = updatedBatches.find((b) => b.date === targetBatchDate);
+              const nextTopSlots = currentTopSlots + returnedSlots;
+
+              transaction.update(pkgRef, {
+                slotsLeft: nextTopSlots,
+                availableSlots: matchedBatchFound && matchedAfter && currentBatches[0]?.date === targetBatchDate
+                  ? matchedAfter.slots
+                  : nextTopSlots,
+                ...(updatedBatches.length > 0 ? { batchDates: updatedBatches } : {})
+              });
+
+              return {
+                slotsLeft: nextTopSlots,
+                availableSlots: matchedBatchFound && matchedAfter && currentBatches[0]?.date === targetBatchDate
+                  ? matchedAfter.slots
+                  : nextTopSlots,
+                batchDates: updatedBatches
+              };
             });
-            setTreks?.(prev => prev.map(t => t.id === matchedTrek.id ? {
-              ...t,
-              slotsLeft: (t.slotsLeft || 0) + returnedSlots,
-              availableSlots: ((t.availableSlots !== undefined ? t.availableSlots : t.slotsLeft) || 0) + returnedSlots
-            } : t));
+
+            if (updatedPkgState) {
+              setTreks?.((prev) =>
+                prev.map((t) =>
+                  t.id === targetPkgId
+                    ? {
+                        ...t,
+                        slotsLeft: updatedPkgState.slotsLeft,
+                        availableSlots: updatedPkgState.availableSlots,
+                        ...(updatedPkgState.batchDates.length > 0 ? { batchDates: updatedPkgState.batchDates } : {})
+                      }
+                    : t
+                )
+              );
+            }
           } catch (slotErr) {
-            console.warn('Firestore slot increment notice:', slotErr);
+            console.warn('Firestore slot restoration transaction notice:', slotErr);
           }
         }
       }
 
-      // Send cancellation update payload to Google Apps Script Web App Webhook
+      // Send cancellation update payload to Google Apps Script Web App Webhook (preserves Booked At, writes Cancelled At to Col S)
       try {
         const webhookUrl = "https://script.google.com/macros/s/AKfycbznKeKp7ZVY6cKEOoAdmQTedaBA5TcLJo4Yi_oMjAGsUtf8k3ejsVXra95mYT0MBhM/exec";
         fetch(webhookUrl, {
@@ -348,9 +615,14 @@ export default function AdminConsole({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "UPDATE_STATUS",
-            bookingId: booking.id || booking.bookingId || booking.displayId,
+            bookingId: booking.bookingId || booking.displayId || booking.id,
+            trekDestination: trekDest || "Unassigned_Treks",
+            trekTitle: trekDest || "Unassigned_Treks",
+            batchDate: targetBatchDate,
+            bookedAt: booking.bookedAt || (typeof booking.createdAt === 'string' ? booking.createdAt : ''),
             newStatus: "CANCELLED",
             status: "CANCELLED",
+            cancelledAt,
             cancelledBy: "admin"
           })
         }).catch((err) => console.error("Sheet Cancellation Sync Error:", err));
@@ -391,22 +663,31 @@ export default function AdminConsole({
       return;
     }
 
-    const headers = ['Booking ID', 'Lead Trekker', 'Email', 'Phone / WhatsApp', 'Destination & Batch', 'Batch Date', 'Headcount', 'Govt ID (Masked)', 'Amount Paid (INR)', 'Status', 'Payment ID', 'Created At'];
+    const headers = ['Booking ID', 'Lead Trekker', 'Age', 'Email', 'Phone / WhatsApp', 'Destination & Batch', 'Batch Date', 'Headcount', 'Govt ID (Masked)', 'Amount Paid (INR)', 'Status', 'Payment ID', 'Booked At', 'Cancelled At'];
     
-    const rows = filteredBookings.map(b => [
-      `"${b.id || ''}"`,
-      `"${b.userName || b.name || 'Anonymous'}"`,
-      `"${b.userEmail || b.email || ''}"`,
-      `"${b.userPhone || b.phone || ''}"`,
-      `"${(b.title || b.trekTitle || '').replace(/"/g, '""')}"`,
-      `"${b.date || b.batchDate || ''}"`,
-      b.trekkers || b.trekkersCount || 1,
-      `"${maskGovtIdCard(b.idCardNumber || (Array.isArray(b.trekkers) && b.trekkers[0]?.idCardNumber) || 'N/A')}"`,
-      b.price || b.totalPrice || 0,
-      `"${b.status || 'Confirmed'}"`,
-      `"${b.paymentId || ''}"`,
-      `"${b.createdAt || ''}"`
-    ]);
+    const rows = filteredBookings.map(b => {
+      const roster = Array.isArray(b.trekkersList) ? b.trekkersList : (Array.isArray(b.trekkers) ? b.trekkers : []);
+      const computedAge = computeAgeFromDob(b.dob || roster[0]?.dob, b.age ?? roster[0]?.age ?? 'N/A');
+      const maskedIdStr = maskGovtIdCard(b.govtId || b.idCardNumber || roster[0]?.govtId || roster[0]?.idCardNumber || 'N/A');
+      const bookedFormatted = formatBookingDateTime(b.bookedAt || b.createdAt || b.timestamp);
+      const cancelledFormatted = formatBookingDateTime(b.cancelledAt);
+      return [
+        `"${b.id || ''}"`,
+        `"${b.userName || b.name || 'Anonymous'}"`,
+        `"${computedAge !== '' ? computedAge : 'N/A'}"`,
+        `"${b.userEmail || b.email || ''}"`,
+        `"${b.userPhone || b.phone || ''}"`,
+        `"${(b.title || b.trekTitle || '').replace(/"/g, '""')}"`,
+        `"${b.date || b.batchDate || ''}"`,
+        b.trekkersCount || (typeof b.trekkers === 'number' ? b.trekkers : roster.length || 1),
+        `"${maskedIdStr}"`,
+        b.price || b.totalPrice || 0,
+        `"${b.status || 'Confirmed'}"`,
+        `"${b.paymentId || ''}"`,
+        `"${bookedFormatted}"`,
+        `"${cancelledFormatted}"`
+      ];
+    });
 
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
@@ -462,40 +743,54 @@ export default function AdminConsole({
 
         const rawIdCard =
           profile.idCardNumber ||
-          (profile.idType && profile.idNumber ? `${profile.idType}: ${profile.idNumber}` : (profile.idNumber || booking.idCardNumber || "N/A"));
+          profile.govtId ||
+          (profile.idType && (profile.idNumber || profile.govtId) ? `${profile.idType}: ${profile.idNumber || profile.govtId}` : (profile.idNumber || booking.govtId || booking.idCardNumber || "N/A"));
         const resolvedIdCard = maskGovtIdCard(rawIdCard);
+        const leadComputedAge = computeAgeFromDob(profile.dob || booking.dob, profile.age !== undefined && profile.age !== "" ? profile.age : booking.age);
 
-        const rawTrekkersList = Array.isArray(booking.trekkers) ? booking.trekkers : (Array.isArray(booking.trekkersList) ? booking.trekkersList : []);
+        const rawTrekkersList = Array.isArray(booking.trekkersList) && booking.trekkersList.length > 0
+          ? booking.trekkersList
+          : (Array.isArray(booking.trekkers) ? booking.trekkers : []);
         const sanitizedTrekkers = rawTrekkersList.map(t => {
-          const rawTId = t.idType && t.idNumber ? `${t.idType}: ${t.idNumber}` : (t.idNumber || t.idCardNumber || "N/A");
+          const rawTId = t.idType && (t.idNumber || t.govtId) ? `${t.idType}: ${t.idNumber || t.govtId}` : (t.govtId || t.idNumber || t.idCardNumber || "N/A");
+          const maskedTId = maskGovtId(t.idType, t.govtId || t.idNumber || rawTId);
+          const tAge = computeAgeFromDob(t.dob, t.age);
           return {
             ...t,
-            idNumber: maskGovtId(t.idType, t.idNumber || rawTId),
+            age: tAge !== '' ? tAge : (t.age || "N/A"),
+            govtId: maskedTId,
+            idNumber: maskedTId,
             idCard: maskGovtIdCard(rawTId),
             idCardNumber: maskGovtIdCard(rawTId)
           };
         });
 
+        const trekDest = booking.trekDestination || booking.trekTitle || booking.title || booking.trekName || booking.destination || "Unassigned_Treks";
         const payload = {
-          timestamp: booking.createdAt || booking.timestamp || new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+          bookedAt: booking.bookedAt || (typeof booking.createdAt === 'string' ? booking.createdAt : '') || booking.timestamp || '',
+          timestamp: formatBookingDateTime(booking.bookedAt || booking.createdAt || booking.timestamp) || new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
           bookingId: booking.bookingId || booking.displayId || booking.id,
           fullName: profile.fullName || booking.userName || booking.payerName || booking.name || "Trekker",
           email: profile.email || booking.userEmail || booking.payerEmail || booking.email || "N/A",
-          age: profile.age !== undefined && profile.age !== "" ? profile.age : (booking.age || "N/A"),
+          dob: profile.dob || booking.dob || "",
+          age: leadComputedAge !== "" ? leadComputedAge : "N/A",
           gender: profile.gender || booking.gender || "N/A",
           whatsapp: profile.whatsapp || profile.contactMobile || booking.userPhone || booking.payerPhone || booking.phone || "N/A",
           hometown: profile.hometown || booking.hometown || "N/A",
           dietary: profile.dietary || booking.dietary || "Standard Veg",
           fitnessLevel: resolvedHealth,
           healthAssessment: resolvedHealth,
+          govtId: maskGovtId(profile.idType, profile.govtId || profile.idNumber || booking.govtId || resolvedIdCard),
           idCardNumber: resolvedIdCard,
           emergencyName: profile.emergencyName || profile.emergencyContact || booking.emergencyName || "N/A",
           emergencyPhone: profile.emergencyPhone || booking.emergencyPhone || "N/A",
-          trekTitle: booking.trekTitle || booking.title || booking.trekName || booking.destination || "General Trek",
-          batchDate: booking.batchDate || booking.selectedDate || booking.date || "Upcoming Batch",
+          trekDestination: trekDest,
+          trekTitle: trekDest,
+          batchDate: booking.batchDate || booking.selectedDate || booking.date || "",
           trekkersCount: Number(booking.trekkersCount || booking.trekkers || booking.trekkerCount || 1),
           amountPaid: Number(booking.amountPaid || booking.payableAmount || booking.price || booking.totalPrice || 0),
-          status: (booking.status || "CONFIRMED").toUpperCase(),
+          status: (booking.status || booking.bookingStatus || "CONFIRMED").toUpperCase(),
+          cancelledAt: booking.cancelledAt || "",
           skipEmail: true, // Prevents firing duplicate emails during batch sync
           trekkers: sanitizedTrekkers.length > 0 ? sanitizedTrekkers : undefined
         };
@@ -706,7 +1001,9 @@ export default function AdminConsole({
           setIsAuthorized(false);
           setIsAdminLoggedIn(false);
           if (onReturnToSite) onReturnToSite();
-          if (typeof window !== 'undefined') window.location.hash = '';
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
         }
       }
       setAuthReady(true);
@@ -778,6 +1075,9 @@ export default function AdminConsole({
   };
 
   const [newBatchDateInput, setNewBatchDateInput] = useState('');
+  const [newBatchSlotsInput, setNewBatchSlotsInput] = useState(10);
+  const [newBatchPriceInput, setNewBatchPriceInput] = useState('');
+  const [newBatchOriginalPriceInput, setNewBatchOriginalPriceInput] = useState('');
   const [newInclusion, setNewInclusion] = useState('');
 
   const handleAddInclusion = () => {
@@ -805,7 +1105,7 @@ export default function AdminConsole({
     description: '',
     image: '',
     inclusion: ['Quechua Gear', 'Forest Permits', 'Certified Lead'],
-    batchDates: ['Jul 11, 2026', 'Jul 18, 2026', 'Jul 25, 2026'],
+    batchDates: [{ date: 'Jul 11, 2026', slots: 10 }, { date: 'Jul 18, 2026', slots: 10 }, { date: 'Jul 25, 2026', slots: 10 }],
     itineraryDocUrl: '',
     detailsUrl: ''
   });
@@ -826,8 +1126,11 @@ export default function AdminConsole({
 
       // Track all existing treks by detailsLink, detailsUrl, slug, title, and id
       const existingKeys = new Set();
+      const existingDocsById = new Map();
       existingSnap.forEach((docSnap) => {
         const data = docSnap.data();
+        existingDocsById.set(docSnap.id, data);
+        if (data.subWebsiteUrl) existingKeys.add(data.subWebsiteUrl.trim().toLowerCase());
         if (data.detailsLink) existingKeys.add(data.detailsLink.trim().toLowerCase());
         if (data.detailsUrl) existingKeys.add(data.detailsUrl.trim().toLowerCase());
         if (data.slug) existingKeys.add(data.slug.trim().toLowerCase());
@@ -839,6 +1142,7 @@ export default function AdminConsole({
 
       let addedCount = 0;
       let skippedCount = 0;
+      let repairedCount = 0;
 
       // 2. Iterate through canonical codebase treks list with STRICT GUARD
       for (const trek of SEED_TREKS_DATA) {
@@ -847,21 +1151,49 @@ export default function AdminConsole({
         const titleKey = (trek.title || '').trim().toLowerCase();
         const idKey = (trek.id || '').trim().toLowerCase();
 
-        // STRICT GUARD: If this trek already exists in Firestore, DO NOT touch or reset it!
+        // STRICT GUARD: If this trek already exists in Firestore, preserve customized batches/slots/prices,
+        // only repairing legacy duplicate subWebsiteUrl/detailsUrl/image paths if still pointing to old folders.
         if (
           (linkKey && existingKeys.has(linkKey)) ||
           (slugKey && existingKeys.has(slugKey)) ||
           (titleKey && existingKeys.has(titleKey)) ||
           (idKey && existingKeys.has(idKey))
         ) {
+          const existingDoc = existingDocsById.get(trek.id);
+          if (existingDoc) {
+            const norm = normalizeTrekSubsiteUrls(existingDoc);
+            const targetSubUrl = trek.subWebsiteUrl || trek.detailsUrl || norm.subWebsiteUrl;
+            const repairFields = {};
+            if (targetSubUrl && (!existingDoc.subWebsiteUrl || existingDoc.detailsUrl !== targetSubUrl || existingDoc.detailsLink !== targetSubUrl)) {
+              repairFields.subWebsiteUrl = targetSubUrl;
+              repairFields.detailsUrl = targetSubUrl;
+              repairFields.detailsLink = targetSubUrl;
+            }
+            if (trek.slug && existingDoc.slug !== trek.slug) {
+              repairFields.slug = trek.slug;
+            }
+            if (existingDoc.image && norm.image && existingDoc.image !== norm.image) {
+              repairFields.image = norm.image;
+              repairFields.imageUrl = norm.image;
+              repairFields.bannerImage = norm.image;
+              repairFields.cardImage = norm.image;
+            }
+            if (Object.keys(repairFields).length > 0) {
+              repairFields.updatedAt = new Date().toISOString();
+              await updateDoc(doc(db, 'packages', trek.id), repairFields);
+              repairedCount++;
+            }
+          }
           skippedCount++;
           continue; // Preserves customized dates, slots, images, and prices
         }
 
         // Only create documents for brand-new treks missing from Firestore
+        const isSandboxPkg = isTestOnlyTrek(trek);
         await setDoc(doc(db, 'packages', trek.id), {
           ...trek,
-          isVisible: true,
+          isVisible: isSandboxPkg ? false : true,
+          published: isSandboxPkg ? false : (trek.published !== false),
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           isSeeded: true
@@ -870,7 +1202,7 @@ export default function AdminConsole({
       }
 
       alert(
-        `Sync Complete!\n• Newly Added: ${addedCount} trek(s)\n• Safely Preserved (Untouched): ${skippedCount} existing trek(s)`
+        `Sync Complete!\n• Newly Added: ${addedCount} trek(s)\n• Sub-Website URLs Normalized: ${repairedCount} trek(s)\n• Safely Preserved (Untouched): ${skippedCount} existing trek(s)`
       );
     } catch (error) {
       console.error("Error syncing new treks:", error);
@@ -890,12 +1222,14 @@ export default function AdminConsole({
       const snap = await getDocs(collection(db, 'packages'));
       let deleted = 0;
       for (const d of snap.docs) {
-        if (!CANONICAL_TREK_IDS.has(d.id)) {
+        const dData = d.data() || {};
+        const isTemplatePkg = Boolean(dData.subWebsiteTemplate) || String(dData.subWebsiteUrl || dData.detailsUrl || '').includes('/treks/template');
+        if (!CANONICAL_TREK_IDS.has(d.id) && !isTemplatePkg) {
           await deleteDoc(doc(db, 'packages', d.id));
           deleted++;
         }
       }
-      setTreks?.(prev => (prev || []).filter(t => CANONICAL_TREK_IDS.has(t.id)));
+      setTreks?.(prev => (prev || []).filter(t => CANONICAL_TREK_IDS.has(t.id) || Boolean(t.subWebsiteTemplate) || String(t.subWebsiteUrl || t.detailsUrl || '').includes('/treks/template')));
       alert(`Clean-up complete: Removed ${deleted} extra/obsolete packages. Total inventory synchronized to ${CANONICAL_TREK_IDS.size} canonical routes.`);
     } catch (err) {
       console.error("Purge packages error:", err);
@@ -915,6 +1249,79 @@ export default function AdminConsole({
       });
     } catch (err) {
       console.error("Failed to update visibility:", err);
+    }
+  };
+
+  // Seed (if missing) & launch admin-only Test Sandbox Simulator sub-website preview
+  const handleOpenTestSandbox = async () => {
+    setIsLaunchingSandbox(true);
+    try {
+      const canonicalSandbox = SEED_TREKS_DATA.find((t) => t.id === 'test-sandbox-trek') || {
+        id: 'test-sandbox-trek',
+        slug: 'test-sandbox-trek',
+        aliases: ['test-sandbox', 'testsandbox'],
+        title: '[TEST] Sandbox Booking Simulator',
+        category: 'Himalayas',
+        location: 'Internal QA Sandbox (Himalayan Default)',
+        duration: 'Multi-Batch Test',
+        altitude: 'Sandbox Simulation',
+        difficulty: 'Internal QA',
+        price: 10,
+        offerPrice: 10,
+        originalPrice: 100,
+        slotsLeft: 5,
+        availableSlots: 5,
+        tag: 'SANDBOX QA',
+        subWebsiteUrl: '/treks/test-sandbox/index.html',
+        detailsUrl: '/treks/test-sandbox/index.html',
+        detailsLink: '/treks/test-sandbox/index.html',
+        description: 'Internal test trail for verifying Smart EMI schedules, per-batch pricing, Razorpay checkout, 0-slot sold-out locking, cancellations, and BOOTpaths Wallet credits.',
+        image: '/treks/test-sandbox/images/sandbox_hero.jpg',
+        published: false,
+        isTestOnly: true,
+        isVisible: false,
+        batchDates: buildSandboxTestBatches(new Date()),
+      };
+
+      const pkgRef = doc(db, 'packages', 'test-sandbox-trek');
+      const snap = await getDoc(pkgRef);
+      let resolvedSandbox = canonicalSandbox;
+
+      if (!snap.exists()) {
+        const seedPayload = {
+          ...canonicalSandbox,
+          published: false,
+          isTestOnly: true,
+          isVisible: false,
+          batchDates: buildSandboxTestBatches(new Date()),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          isSeeded: true,
+        };
+        await setDoc(pkgRef, seedPayload);
+        resolvedSandbox = seedPayload;
+      } else {
+        resolvedSandbox = normalizeTrekSubsiteUrls({ ...canonicalSandbox, ...snap.data(), id: snap.id });
+      }
+
+      setTreks?.((prev) => {
+        const list = prev || [];
+        if (list.some((t) => t.id === 'test-sandbox-trek')) {
+          return list.map((t) => (t.id === 'test-sandbox-trek' ? resolvedSandbox : t));
+        }
+        return [...list, resolvedSandbox];
+      });
+
+      if (onOpenSandboxPreview) {
+        onOpenSandboxPreview(resolvedSandbox);
+      } else {
+        window.open('/treks/test-sandbox/index.html?isAdminPreview=true&v=2', '_blank', 'noopener,noreferrer');
+      }
+    } catch (err) {
+      console.error('Failed to launch Test Sandbox:', err);
+      alert('Failed to initialize Test Sandbox: ' + err.message);
+    } finally {
+      setIsLaunchingSandbox(false);
     }
   };
 
@@ -938,64 +1345,149 @@ export default function AdminConsole({
       cardImage: '',
       isVisible: true,
       inclusion: ['Quechua Gear', 'Forest Permits', 'Certified Lead'],
-      batchDates: ['Jul 11, 2026', 'Jul 18, 2026', 'Jul 25, 2026'],
+      batchDates: [
+        { date: 'Jul 11, 2026', slots: 10, price: 3499, originalPrice: 3999 },
+        { date: 'Jul 18, 2026', slots: 10, price: 3499, originalPrice: 3999 },
+        { date: 'Jul 25, 2026', slots: 10, price: 3499, originalPrice: 3999 }
+      ],
       itineraryDocUrl: '',
-      detailsUrl: ''
+      detailsUrl: '',
+      galleryImages: []
     });
+    setLocalGalleryCount(8);
+    setLocalGalleryFolder('/treks/trek/Assets/gallery/');
+    setLocalGalleryExt('.jpg');
     setNewBatchDateInput('');
+    setNewBatchSlotsInput(10);
+    setNewBatchPriceInput('');
+    setNewBatchOriginalPriceInput('');
     setNewInclusion('');
+    setShowUrlInput(false);
     setIsModalOpen(true);
+  };
+
+  const resolveDefaultGalleryFolder = (trekObj, detailsPath) => {
+    const rawDetails = String(detailsPath || trekObj?.subWebsiteUrl || trekObj?.detailsUrl || trekObj?.detailsLink || '').trim();
+    const match = rawDetails.match(/\/treks\/([^/]+)/i);
+    const slugSegment = (match && match[1]) || trekObj?.slug || trekObj?.id || 'trek';
+    return `/treks/${slugSegment}/Assets/gallery/`;
   };
 
   // Open Edit Modal
   const handleOpenEditModal = (trek) => {
-    setEditingTrek(trek);
-    const existingDates = trek.batchDates || trek.dates || ['Jul 11, 2026', 'Jul 18, 2026', 'Jul 25, 2026'];
-    const trekImg = trek.imageUrl || trek.image || trek.bannerImage || trek.cardImage || '';
+    const normalizedTrek = normalizeTrekSubsiteUrls(trek);
+    setEditingTrek(normalizedTrek);
+    const normalizedExistingBatches = normalizeBatches(normalizedTrek);
+    const trekImg = normalizedTrek.image || normalizedTrek.imageUrl || normalizedTrek.bannerImage || normalizedTrek.cardImage || '';
+    const existingGallery = Array.isArray(normalizedTrek.galleryPhotos) && normalizedTrek.galleryPhotos.length > 0
+      ? normalizedTrek.galleryPhotos
+      : (Array.isArray(normalizedTrek.galleryImages) ? normalizedTrek.galleryImages : []);
+    const resolvedDetails = normalizedTrek.subWebsiteUrl || normalizedTrek.detailsUrl || normalizedTrek.details_url || '';
+
+    // Detect existing folder & extension if numbered local paths already configured
+    let detectedFolder = resolveDefaultGalleryFolder(normalizedTrek, resolvedDetails);
+    let detectedExt = '.jpg';
+    const firstUrl = existingGallery[0]?.url || '';
+    const numberedMatch = String(firstUrl).match(/^(.*\/)\d+(\.[a-zA-Z0-9]+)$/);
+    if (numberedMatch) {
+      detectedFolder = numberedMatch[1];
+      detectedExt = numberedMatch[2];
+    }
+
+    const fallbackLegacyPrice = Number(normalizedTrek.offerPrice ?? normalizedTrek.price ?? 0) || '';
+    const fallbackLegacyOrigPrice = Number(normalizedTrek.originalPrice ?? 0) || fallbackLegacyPrice || '';
+    const hydratedBatches = (normalizedExistingBatches.length > 0 ? normalizedExistingBatches : [{ date: 'Jul 11, 2026', slots: 10 }]).map((b) => ({
+      ...b,
+      price: Number(b.price) > 0 ? Number(b.price) : (fallbackLegacyPrice || ''),
+      originalPrice: Number(b.originalPrice) > 0
+        ? Number(b.originalPrice)
+        : (Number(b.price) > 0 ? Number(b.price) : (fallbackLegacyOrigPrice || '')),
+    }));
+
     setFormData({
-      title: trek.title || trek.name || '',
-      location: trek.location || '',
-      altitude: trek.altitude || '',
-      duration: trek.duration || '',
-      difficulty: trek.difficulty || 'Moderate',
-      price: trek.price || '',
-      originalPrice: trek.originalPrice || '',
-      slotsLeft: trek.slotsLeft !== undefined ? String(trek.slotsLeft) : '0',
-      tag: trek.tag || 'FILLING FAST!',
-      description: trek.description || '',
+      title: normalizedTrek.title || normalizedTrek.name || '',
+      location: normalizedTrek.location || '',
+      altitude: normalizedTrek.altitude || '',
+      duration: normalizedTrek.duration || '',
+      difficulty: normalizedTrek.difficulty || 'Moderate',
+      price: normalizedTrek.offerPrice ?? normalizedTrek.price ?? '',
+      originalPrice: normalizedTrek.originalPrice || '',
+      slotsLeft: normalizedTrek.slotsLeft !== undefined ? String(normalizedTrek.slotsLeft) : (hydratedBatches[0]?.slots !== undefined ? String(hydratedBatches[0].slots) : '10'),
+      tag: normalizedTrek.tag || 'FILLING FAST!',
+      description: normalizedTrek.description || '',
       image: trekImg,
       imageUrl: trekImg,
       bannerImage: trekImg,
       cardImage: trekImg,
-      isVisible: trek.isVisible !== false && !trek.isHidden,
-      inclusion: trek.inclusion || [],
-      batchDates: existingDates,
-      itineraryDocUrl: trek.itineraryDocUrl || '',
-      detailsUrl: trek.detailsUrl || trek.details_url || ''
+      isVisible: normalizedTrek.isVisible !== false && !normalizedTrek.isHidden,
+      inclusion: normalizedTrek.inclusion || [],
+      batchDates: hydratedBatches,
+      itineraryDocUrl: normalizedTrek.itineraryDocUrl || '',
+      detailsUrl: resolvedDetails,
+      galleryImages: existingGallery.map((p) => ({ ...p, enabled: p?.enabled !== false })),
     });
+    setLocalGalleryCount(Number(normalizedTrek.galleryCount) > 0 ? Math.min(20, Number(normalizedTrek.galleryCount)) : (existingGallery.length || 8));
+    setLocalGalleryFolder(detectedFolder);
+    setLocalGalleryExt(detectedExt);
     setNewBatchDateInput('');
+    setNewBatchSlotsInput(10);
+    setNewBatchPriceInput('');
+    setNewBatchOriginalPriceInput('');
     setNewInclusion('');
+    setShowUrlInput(false);
     setIsModalOpen(true);
   };
 
-  // Add Batch Date
+  // Add Batch Date (object: { date, slots, price, originalPrice })
   const handleAddBatchDate = async () => {
-    if (!newBatchDateInput) return;
+    if (!newBatchDateInput) {
+      alert('Please select a batch date before adding.');
+      return;
+    }
+    const parsedBatchPrice = Number(newBatchPriceInput);
+    if (!newBatchPriceInput || !(parsedBatchPrice > 0)) {
+      alert('Please enter a valid Offer Price (₹) for this batch.');
+      return;
+    }
     const parsedDate = new Date(newBatchDateInput + 'T00:00:00');
     const formattedDate = parsedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const batchSlots = Number(newBatchSlotsInput) >= 0 ? Number(newBatchSlotsInput) : 10;
+    const parsedBatchOrigPrice = Number(newBatchOriginalPriceInput);
+    const newBatchObj = {
+      date: formattedDate,
+      slots: batchSlots,
+      price: parsedBatchPrice,
+      originalPrice: (newBatchOriginalPriceInput !== '' && parsedBatchOrigPrice > 0)
+        ? parsedBatchOrigPrice
+        : parsedBatchPrice
+    };
     
-    if (!formData.batchDates.includes(formattedDate)) {
-      const updatedDates = [...formData.batchDates, formattedDate];
+    const existingList = (formData.batchDates || []).map(b => typeof b === 'string' ? { date: b, slots: 10 } : b);
+    const exists = existingList.some(b => b.date === formattedDate);
+
+    if (!exists) {
+      const updatedBatches = [...existingList, newBatchObj];
+      const derivedPricing = derivePackagePricingFromBatches(updatedBatches, formData.price, formData.originalPrice);
       setFormData(prev => ({
         ...prev,
-        batchDates: updatedDates
+        batchDates: updatedBatches,
+        price: derivedPricing.offerPrice,
+        originalPrice: derivedPricing.originalPrice
       }));
 
       if (editingTrek && editingTrek.id) {
         try {
+          const firstOpen = updatedBatches.find(b => b.slots > 0) || updatedBatches[0];
           await updateDoc(doc(db, 'packages', editingTrek.id), {
-            batchDates: updatedDates,
-            dates: updatedDates
+            batchDates: updatedBatches,
+            dates: updatedBatches.map(b => b.date),
+            date: firstOpen ? firstOpen.date : formattedDate,
+            availableSlots: firstOpen ? firstOpen.slots : batchSlots,
+            slotsLeft: firstOpen ? firstOpen.slots : batchSlots,
+            slots: firstOpen ? firstOpen.slots : batchSlots,
+            price: derivedPricing.offerPrice,
+            offerPrice: derivedPricing.offerPrice,
+            originalPrice: derivedPricing.originalPrice
           });
         } catch (err) {
           console.warn('Live Firestore update notice:', err.message);
@@ -1003,21 +1495,86 @@ export default function AdminConsole({
       }
     }
     setNewBatchDateInput('');
+    setNewBatchSlotsInput(10);
+    setNewBatchPriceInput('');
+    setNewBatchOriginalPriceInput('');
+  };
+
+  // Update Slots for a specific Batch
+  const handleBatchSlotsChange = (index, newSlots) => {
+    const val = Math.max(0, parseInt(newSlots, 10) || 0);
+    setFormData(prev => {
+      const updated = (prev.batchDates || []).map((b, idx) => {
+        const item = typeof b === 'string' ? { date: b, slots: 10 } : { ...b };
+        if (idx === index) {
+          item.slots = val;
+        }
+        return item;
+      });
+      return { ...prev, batchDates: updated };
+    });
+  };
+
+  // Update required Offer Price for a specific Batch
+  const handleBatchPriceChange = (index, newPriceVal) => {
+    setFormData(prev => {
+      const updated = (prev.batchDates || []).map((b, idx) => {
+        const item = typeof b === 'string' ? { date: b, slots: 10 } : { ...b };
+        if (idx === index) {
+          const parsed = Number(newPriceVal);
+          item.price = (newPriceVal === '' || !(parsed > 0)) ? '' : parsed;
+        }
+        return item;
+      });
+      return { ...prev, batchDates: updated };
+    });
+  };
+
+  // Update Optional Actual / Original Price for a specific Batch (blank defaults to Offer Price)
+  const handleBatchOriginalPriceChange = (index, newOrigVal) => {
+    setFormData(prev => {
+      const updated = (prev.batchDates || []).map((b, idx) => {
+        const item = typeof b === 'string' ? { date: b, slots: 10 } : { ...b };
+        if (idx === index) {
+          const parsed = Number(newOrigVal);
+          if (newOrigVal === '' || !(parsed > 0)) {
+            delete item.originalPrice;
+          } else {
+            item.originalPrice = parsed;
+          }
+        }
+        return item;
+      });
+      return { ...prev, batchDates: updated };
+    });
   };
 
   // Remove Batch Date
   const handleRemoveBatchDate = async (indexToRemove) => {
-    const updatedDates = formData.batchDates.filter((_, idx) => idx !== indexToRemove);
+    const existingList = (formData.batchDates || []).map(b => typeof b === 'string' ? { date: b, slots: 10 } : b);
+    const updatedBatches = existingList.filter((_, idx) => idx !== indexToRemove);
+    const derivedAfterRemove = derivePackagePricingFromBatches(updatedBatches, formData.price, formData.originalPrice);
     setFormData(prev => ({
       ...prev,
-      batchDates: updatedDates
+      batchDates: updatedBatches,
+      ...(updatedBatches.length > 0 ? { price: derivedAfterRemove.offerPrice, originalPrice: derivedAfterRemove.originalPrice } : {})
     }));
 
     if (editingTrek && editingTrek.id) {
       try {
+        const firstOpen = updatedBatches.find(b => b.slots > 0) || updatedBatches[0];
         await updateDoc(doc(db, 'packages', editingTrek.id), {
-          batchDates: updatedDates,
-          dates: updatedDates
+          batchDates: updatedBatches,
+          dates: updatedBatches.map(b => b.date),
+          date: firstOpen ? firstOpen.date : '',
+          availableSlots: firstOpen ? firstOpen.slots : 0,
+          slotsLeft: firstOpen ? firstOpen.slots : 0,
+          slots: firstOpen ? firstOpen.slots : 0,
+          ...(updatedBatches.length > 0 ? {
+            price: derivedAfterRemove.offerPrice,
+            offerPrice: derivedAfterRemove.offerPrice,
+            originalPrice: derivedAfterRemove.originalPrice
+          } : {})
         });
       } catch (err) {
         if (!import.meta.env.PROD) {
@@ -1028,6 +1585,133 @@ export default function AdminConsole({
   };
 
   // Save (Create or Update) Trek Package
+    // Gallery Helper Handlers
+  const handleAddGalleryPhoto = () => {
+    if (!newGalleryUrl || !newGalleryUrl.trim()) {
+      alert('Please provide an image URL, path, or upload a photo.');
+      return;
+    }
+    const newPhoto = {
+      url: newGalleryUrl.trim(),
+      caption: (newGalleryCaption || '').trim(),
+      category: (newGalleryCategory || '').trim() || 'General',
+      enabled: true,
+    };
+    setFormData(prev => ({
+      ...prev,
+      galleryImages: [...(prev.galleryImages || []), newPhoto]
+    }));
+    setNewGalleryUrl('');
+    setNewGalleryCaption('');
+    setNewGalleryCategory('');
+  };
+
+  const handleGenerateLocalGalleryPaths = () => {
+    const count = Math.max(1, Math.min(20, parseInt(localGalleryCount, 10) || 8));
+    let folder = (localGalleryFolder || '').trim() || resolveDefaultGalleryFolder(editingTrek, formData.detailsUrl);
+    if (!folder.startsWith('/')) folder = '/' + folder;
+    if (!folder.endsWith('/')) folder = folder + '/';
+    const ext = (localGalleryExt || '.jpg').startsWith('.') ? localGalleryExt : `.${localGalleryExt}`;
+
+    setFormData(prev => {
+      const existing = prev.galleryImages || [];
+      const generated = [];
+      for (let i = 1; i <= count; i++) {
+        const url = `${folder}${i}${ext}`;
+        const prevMatch =
+          existing.find(item => item?.slotNumber === i || item?.url === url) ||
+          existing[i - 1];
+        generated.push({
+          url,
+          caption: (prevMatch && !String(prevMatch.url || '').startsWith('data:')) ? (prevMatch.caption || '') : '',
+          category: (prevMatch && !String(prevMatch.url || '').startsWith('data:')) ? (prevMatch.category || '') : '',
+          enabled: prevMatch ? prevMatch.enabled !== false : true,
+          slotNumber: i,
+        });
+      }
+      return {
+        ...prev,
+        galleryImages: generated,
+      };
+    });
+    setLocalGalleryFolder(folder);
+    setLocalGalleryCount(count);
+  };
+
+  const handleToggleGallerySlot = (index) => {
+    setFormData(prev => {
+      const list = [...(prev.galleryImages || [])];
+      if (!list[index]) return prev;
+      list[index] = { ...list[index], enabled: list[index].enabled === false };
+      return { ...prev, galleryImages: list };
+    });
+  };
+
+  const handleRemoveGalleryPhoto = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      galleryImages: (prev.galleryImages || []).filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleMoveGalleryPhoto = (index, direction) => {
+    setFormData(prev => {
+      const list = [...(prev.galleryImages || [])];
+      const targetIdx = index + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return prev;
+      const [moved] = list.splice(index, 1);
+      list.splice(targetIdx, 0, moved);
+      return { ...prev, galleryImages: list };
+    });
+  };
+
+  const handleGalleryFieldChange = (index, field, value) => {
+    setFormData(prev => {
+      const list = [...(prev.galleryImages || [])];
+      if (!list[index]) return prev;
+      list[index] = { ...list[index], [field]: value };
+      return { ...prev, galleryImages: list };
+    });
+  };
+
+  const handleCompressAndUploadPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsCompressingPhoto(true);
+
+    try {
+      const { dataUrl, bytes } = await compressFileToBudget(file, {
+        maxWidth: 720,
+        initialQuality: 0.55,
+        maxBytes: 60 * 1024,
+      });
+
+      if (bytes > 60 * 1024) {
+        alert(
+          `Notice: Photo compressed to ${Math.round(bytes / 1024)} KB (above 60 KB cap). ` +
+          `For multiple gallery photos, we strongly recommend using Local Gallery by Count (/treks/.../1.jpg) or external URLs.`
+        );
+      }
+
+      const currentDocsJson = JSON.stringify(formData.galleryImages || []);
+      const estSizeKB = Math.round((currentDocsJson.length + dataUrl.length) / 1024);
+      if (estSizeKB > 800) {
+        alert(
+          `Warning: Total gallery data size (~${estSizeKB} KB) is approaching Firestore's 1 MB document limit. ` +
+          `Please switch to Local Gallery by Count or relative /treks/... paths instead of uploading more Base64 files.`
+        );
+      }
+
+      setNewGalleryUrl(dataUrl);
+    } catch (err) {
+      console.error('Compression error:', err);
+      alert('Failed to process image: ' + err.message);
+    } finally {
+      setIsCompressingPhoto(false);
+      if (galleryFileInputRef.current) galleryFileInputRef.current.value = '';
+    }
+  };
+
   const handleSaveTrek = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     const targetImage = formData.image || formData.imageUrl || formData.bannerImage || formData.cardImage || '';
@@ -1055,21 +1739,96 @@ export default function AdminConsole({
     const tagMatch = BADGE_OPTIONS.find(b => b.label === formData.tag);
     const tagColor = tagMatch ? tagMatch.color : 'bg-autumn-maple/20 text-autumn-maple border-autumn-maple/40';
 
+    // Normalize batchDates into clean objects [{ date, slots, price, originalPrice }]
+    const normalizedBatches = (formData.batchDates || []).map(b => {
+      if (typeof b === 'string') {
+        const legacyOffer = Number(formData.price) || 0;
+        const legacyOrig = Number(formData.originalPrice) || legacyOffer;
+        return { date: b.trim(), slots: 10, price: legacyOffer, originalPrice: legacyOrig };
+      }
+      const offerVal = b.price === '' ? 0 : (Number(b.price) > 0 ? Number(b.price) : (Number(formData.price) || 0));
+      const origVal = Number(b.originalPrice) > 0 ? Number(b.originalPrice) : offerVal;
+      return {
+        date: String(b.date || '').trim(),
+        slots: Number(b.slots ?? 10),
+        price: offerVal,
+        originalPrice: origVal
+      };
+    }).filter(b => b.date);
+
+    if (normalizedBatches.length === 0) {
+      alert('Please add at least one batch date with slots and Offer Price (₹) before saving.');
+      return;
+    }
+
+    const missingPriceBatch = normalizedBatches.find(b => !(Number(b.price) > 0));
+    if (missingPriceBatch) {
+      alert(`Please enter a valid Offer Price (₹) for batch "${missingPriceBatch.date}".`);
+      return;
+    }
+
+    const safeBatches = normalizedBatches;
+    const firstActiveBatch = safeBatches.find(b => b.slots > 0) || safeBatches[0];
+    const topLevelSlots = firstActiveBatch ? firstActiveBatch.slots : 0;
+    const topLevelDate = firstActiveBatch ? firstActiveBatch.date : '';
+    const derivedPricing = derivePackagePricingFromBatches(safeBatches, formData.price, formData.originalPrice);
+
+    const canonicalDetailsUrl = normalizeTrekSubsitePath(formData.detailsUrl || '');
+    const normalizedTargetImg = normalizeTrekSubsitePath(targetImage);
+    const isBannerDataUrl = normalizedTargetImg.startsWith('data:');
+
+    // Keep only enabled, lightweight gallery entries cleanly formatted
+    const activeGalleryEntries = (Array.isArray(formData.galleryImages) ? formData.galleryImages : [])
+      .filter(p => p && p.url && p.enabled !== false)
+      .map(p => ({
+        url: String(p.url).trim(),
+        caption: String(p.caption || '').trim(),
+        category: String(p.category || '').trim(),
+      }));
+
+    // Check if gallery entries are lightweight paths/URLs (safe to store cleanly without bloating doc)
+    const hasHeavyGalleryData = activeGalleryEntries.some(p => p.url.startsWith('data:'));
+
     const payload = {
       ...formData,
-      image: targetImage,
-      imageUrl: targetImage,
-      bannerImage: targetImage,
-      cardImage: targetImage,
-      price: Number(formData.price),
-      originalPrice: Number(formData.originalPrice),
-      slotsLeft: Number(formData.slotsLeft),
+      detailsUrl: canonicalDetailsUrl,
+      detailsLink: canonicalDetailsUrl,
+      subWebsiteUrl: canonicalDetailsUrl,
+      // Store Base64 banner ONLY once on `image` to avoid 4x Firestore document bloat
+      image: normalizedTargetImg,
+      imageUrl: isBannerDataUrl ? '' : normalizedTargetImg,
+      bannerImage: isBannerDataUrl ? '' : normalizedTargetImg,
+      cardImage: isBannerDataUrl ? '' : normalizedTargetImg,
+      price: derivedPricing.offerPrice,
+      offerPrice: derivedPricing.offerPrice,
+      originalPrice: derivedPricing.originalPrice,
+      slotsLeft: topLevelSlots,
+      availableSlots: topLevelSlots,
+      slots: topLevelSlots,
+      date: topLevelDate,
       isVisible: formData.isVisible !== false,
       tagColor,
-      batchDates: formData.batchDates && formData.batchDates.length > 0 ? formData.batchDates : ['Jul 11, 2026', 'Jul 18, 2026', 'Jul 25, 2026'],
-      dates: formData.batchDates && formData.batchDates.length > 0 ? formData.batchDates : ['Jul 11, 2026', 'Jul 18, 2026', 'Jul 25, 2026'],
+      batchDates: safeBatches,
+      dates: safeBatches.map(b => b.date),
+      galleryCount: activeGalleryEntries.length,
+      galleryPhotos: activeGalleryEntries,
+      galleryImages: hasHeavyGalleryData ? [] : activeGalleryEntries,
       updatedAt: new Date().toISOString()
     };
+
+    // Pre-save Firestore 1 MB document size guard (900 KB safety threshold)
+    const serializedPayload = JSON.stringify(payload);
+    const payloadBytes = typeof Blob !== 'undefined'
+      ? new Blob([serializedPayload]).size
+      : serializedPayload.length;
+    if (payloadBytes > 900_000) {
+      const sizeKB = Math.round(payloadBytes / 1024);
+      alert(
+        `Cannot save: Total package size is ${sizeKB.toLocaleString()} KB, exceeding our 900 KB safe limit (Firestore max is 1,048 KB).\n\n` +
+        `Please remove or replace large Base64 images with Local Gallery by Count (/treks/.../1.jpg) or external URLs before saving.`
+      );
+      return;
+    }
 
     try {
       if (editingTrek && editingTrek.id) {
@@ -1114,20 +1873,43 @@ export default function AdminConsole({
 
   // Blog Moderation
   const handleApproveBlog = async (id) => {
-    setBlogs(prev => prev.map(b => b.id === id ? { ...b, status: 'published' } : b));
+    const nowIso = new Date().toISOString();
+    setBlogs(prev => prev.map(b => b.id === id ? { ...b, status: 'approved', publishedAt: nowIso } : b));
     try {
-      await updateDoc(doc(db, 'blogs', id), { status: 'published' });
+      await updateDoc(doc(db, 'blogs', id), {
+        status: 'approved',
+        publishedAt: serverTimestamp(),
+      });
+      setAdminStoryToast('Story approved and published to BOOTpaths Blogs!');
+      setTimeout(() => setAdminStoryToast(''), 4000);
     } catch (err) {
       console.warn('Firestore Blog Approve Notice:', err.message);
+      alert('Failed to approve story in Firestore: ' + err.message);
+    }
+  };
+
+  const handleSetRejectedBlog = async (id) => {
+    setBlogs(prev => prev.map(b => b.id === id ? { ...b, status: 'rejected' } : b));
+    try {
+      await updateDoc(doc(db, 'blogs', id), { status: 'rejected' });
+      setAdminStoryToast('Story marked as rejected.');
+      setTimeout(() => setAdminStoryToast(''), 4000);
+    } catch (err) {
+      console.warn('Firestore Blog Reject Notice:', err.message);
+      alert('Failed to reject story: ' + err.message);
     }
   };
 
   const handleRejectBlog = async (id) => {
+    if (!window.confirm('Permanently delete this story from Firestore?')) return;
     setBlogs(prev => prev.filter(b => b.id !== id));
     try {
       await deleteDoc(doc(db, 'blogs', id));
+      setAdminStoryToast('Story deleted permanently.');
+      setTimeout(() => setAdminStoryToast(''), 4000);
     } catch (err) {
-      console.warn('Firestore Blog Reject Notice:', err.message);
+      console.warn('Firestore Blog Delete Notice:', err.message);
+      alert('Failed to delete story: ' + err.message);
     }
   };
 
@@ -1321,8 +2103,10 @@ export default function AdminConsole({
     });
   };
 
-  // Filtered Treks - strictly scoped to canonical codebase routes
-  const validTreks = (treks || []).filter(t => CANONICAL_TREK_IDS.has(t.id));
+  // Filtered Treks - strictly scoped to canonical codebase routes & DevOps dynamic template pages
+  const validTreks = (treks || []).filter(
+    t => CANONICAL_TREK_IDS.has(t.id) || Boolean(t.subWebsiteTemplate) || String(t.subWebsiteUrl || t.detailsUrl || '').includes('/treks/template')
+  );
   const filteredTreks = validTreks.filter(t => 
     (t.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (t.location || '').toLowerCase().includes(searchQuery.toLowerCase())
@@ -1352,7 +2136,15 @@ export default function AdminConsole({
           {/* Header */}
           <div className="bg-[#F8F8F6] p-6 border-b border-[#E7E7E4] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <a href="/#" className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onReturnToSite) onReturnToSite();
+                  else window.history.replaceState(null, '', '/');
+                }}
+                className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity"
+              >
                 <div className="w-10 h-10 rounded-full bg-white border border-[#3E2723]/30 shadow-sm flex items-center justify-center overflow-hidden p-1">
                   <img src="/logo.png" alt="BOOTpaths" className="w-full h-full object-contain" />
                 </div>
@@ -1556,7 +2348,15 @@ export default function AdminConsole({
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
               </span>
-              <a href="/#" className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onReturnToSite) onReturnToSite();
+                  else window.history.replaceState(null, '', '/');
+                }}
+                className="flex items-center gap-2.5 select-none hover:opacity-95 transition-opacity"
+              >
                 <div className="w-10 h-10 rounded-full bg-white border border-[#3E2723]/30 shadow-sm flex items-center justify-center overflow-hidden p-1">
                   <img src="/logo.png" alt="BOOTpaths" className="w-full h-full object-contain" />
                 </div>
@@ -1624,18 +2424,23 @@ export default function AdminConsole({
               {displayBookings.length}
             </span>
           </button>
-          {featureFlags.enableCommunityBlogs && (
-            <button
-              onClick={() => setActiveTab('blogs')}
-              className={`pb-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all border-b-2 ${
-                activeTab === 'blogs' 
-                  ? 'border-autumn-maple text-autumn-maple' 
-                  : 'border-transparent text-autumn-bark/60 hover:text-autumn-bark'
-              }`}
-            >
-              Community Blogs ({blogs.filter(b => b.status === 'pending').length} Pending)
-            </button>
-          )}
+          <button
+            onClick={() => setActiveTab('blogs')}
+            className={`pb-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === 'blogs' 
+                ? 'border-autumn-maple text-autumn-maple' 
+                : 'border-transparent text-autumn-bark/60 hover:text-autumn-bark'
+            }`}
+          >
+            <span>BLOG &amp; STORY MODERATION</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              blogs.filter(b => b.status === 'pending').length > 0
+                ? 'bg-amber-500 text-white'
+                : 'bg-[#C1571F]/15 text-[#C1571F]'
+            }`}>
+              {blogs.filter(b => b.status === 'pending').length} Pending
+            </span>
+          </button>
           {featureFlags.enableLeadApplications && (
             <button
               onClick={() => setActiveTab('leads')}
@@ -1721,6 +2526,17 @@ export default function AdminConsole({
               <span>{isPurging ? 'Purging...' : 'Purge Extra Packages'}</span>
             </button>
 
+            {/* Test Sandbox Button */}
+            <button
+              onClick={handleOpenTestSandbox}
+              disabled={isLaunchingSandbox}
+              className="h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500/60 font-outfit text-xs font-extrabold uppercase tracking-wider text-amber-950 transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+              title="Open admin-only Dummy Sandbox Trek sub-website for testing Razorpay, Smart EMI, Sold-out locking, Cancellations &amp; Wallet"
+            >
+              <span>🧪</span>
+              <span>{isLaunchingSandbox ? 'Opening...' : 'TEST SANDBOX'}</span>
+            </button>
+
             {/* Add Trek Button */}
             <button
               onClick={handleOpenCreateModal}
@@ -1742,7 +2558,13 @@ export default function AdminConsole({
           <div className="p-5 rounded-xl border border-autumn-amber/20 bg-autumn-amber/5 backdrop-blur-sm">
             <span className="text-xxs uppercase tracking-wider text-autumn-amber font-bold block">Active Slots Available</span>
             <span className="font-outfit text-2xl font-black text-autumn-amber mt-1 block">
-              {validTreks.reduce((acc, t) => acc + (t.slotsLeft || 0), 0)} Slots
+              {validTreks.reduce((acc, t) => {
+                const bList = normalizeBatches(t);
+                if (bList.length > 0) {
+                  return acc + bList.reduce((sum, b) => sum + (b.slots || 0), 0);
+                }
+                return acc + (t.slotsLeft || t.availableSlots || 0);
+              }, 0)} Slots
             </span>
           </div>
 
@@ -1792,7 +2614,12 @@ export default function AdminConsole({
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-outfit text-sm font-bold text-autumn-bark block">{trek.title || trek.name}</span>
-                              {isHidden && (
+                              {isTestOnlyTrek(trek) && (
+                                <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-yellow-300 text-amber-950 border border-amber-500">
+                                  🧪 TEST SANDBOX
+                                </span>
+                              )}
+                              {isHidden && !isTestOnlyTrek(trek) && (
                                 <span className="inline-block text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
                                   HIDDEN
                                 </span>
@@ -1825,19 +2652,32 @@ export default function AdminConsole({
 
                       {/* Slots */}
                       <td className="py-4 px-4">
-                        <span className={`font-outfit text-sm font-bold ${trek.slotsLeft <= 4 ? 'text-autumn-rhodo' : 'text-autumn-amber'}`}>
-                          {trek.slotsLeft} Left
-                        </span>
+                        {(() => {
+                          const bList = normalizeBatches(trek);
+                          const activeB = bList.find(b => b.slots > 0) || bList[0];
+                          const sCount = activeB ? activeB.slots : (trek.slotsLeft ?? 0);
+                          return (
+                            <span className={`font-outfit text-sm font-bold ${sCount <= 4 ? 'text-autumn-rhodo' : 'text-autumn-amber'}`}>
+                              {sCount} Left
+                            </span>
+                          );
+                        })()}
                       </td>
 
                       {/* Price */}
                       <td className="py-4 px-4">
-                        <div>
-                          <span className="font-outfit text-sm font-black text-autumn-maple block">₹{trek.price?.toLocaleString()}</span>
-                          {trek.originalPrice && (
-                            <span className="text-xxs text-autumn-bark/40 line-through block">₹{trek.originalPrice?.toLocaleString()}</span>
-                          )}
-                        </div>
+                        {(() => {
+                          const bList = normalizeBatches(trek);
+                          const derived = derivePackagePricingFromBatches(bList, trek.offerPrice ?? trek.price, trek.originalPrice);
+                          return (
+                            <div>
+                              <span className="font-outfit text-sm font-black text-autumn-maple block">₹{derived.offerPrice?.toLocaleString('en-IN')}</span>
+                              {derived.originalPrice > derived.offerPrice && (
+                                <span className="text-xxs text-autumn-bark/40 line-through block">₹{derived.originalPrice?.toLocaleString('en-IN')}</span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* Badge Tag */}
@@ -1927,13 +2767,15 @@ export default function AdminConsole({
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               <span>Strict PII Masking Active</span>
             </div>
-            <button
-              onClick={() => window.open(GOOGLE_SHEET_WEBHOOK_URL, "_blank")}
+            <a
+              href="https://docs.google.com/spreadsheets/d/1K4Vg-FmMCkTrC-PUBZiT0eYFHZ4IOCa_aoYGEK_LQ-o/edit?gid=0#gid=0"
+              target="_blank"
+              rel="noopener noreferrer"
               className="bg-[#10B981] hover:bg-[#059669] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer font-outfit"
-              title="Open Google Apps Script Web App / Live Roster Sheet"
+              title="Open Master_All_Bookings Google Spreadsheet"
             >
               <span>📊 Open Google Spreadsheet</span>
-            </button>
+            </a>
             <button
               onClick={handleSyncAllBookingsToSheets}
               disabled={isSyncingSheets}
@@ -2036,7 +2878,7 @@ export default function AdminConsole({
               className="w-full sm:w-48 h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs font-bold text-[#1A1A18] focus:outline-none focus:border-[#C1571F] cursor-pointer"
             >
               <option value="All">All Expeditions</option>
-              {Array.from(new Set([...(treks || []).map(t => t.title), 'Silent Valley Rainforest Trek'])).map((title, idx) => (
+              {Array.from(new Set([...(treks || []).map(t => t.title), 'Silent Valley Forest Trek & Camping'])).map((title, idx) => (
                 <option key={idx} value={title}>{title}</option>
               ))}
             </select>
@@ -2056,6 +2898,14 @@ export default function AdminConsole({
         </div>
 
         {/* 4. Bookings Data Table */}
+        {bookingsError && (
+          <div className="rounded-2xl border border-rose-300 bg-rose-50 px-5 py-3.5 text-xs text-rose-800 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+              <span><strong>Firestore Bookings Notice:</strong> {bookingsError}</span>
+            </div>
+          </div>
+        )}
         <div className="rounded-2xl border border-[#E7E7E4] bg-[#FFFFFF] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-[#1A1A18]">
@@ -2070,10 +2920,42 @@ export default function AdminConsole({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F5F5F3]">
-                {filteredBookings.length === 0 ? (
+                {bookingsLoading && adminBookings.length === 0 ? (
                   <tr>
                     <td colSpan="6" className="py-12 text-center text-[#718096] font-medium">
-                      No booking records match the selected filters.
+                      Loading bookings from Firestore...
+                    </td>
+                  </tr>
+                ) : filteredBookings.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="py-12 text-center text-[#718096] font-medium">
+                      <div>No booking records match the selected filters.</div>
+                      {(bookingStatusFilter !== 'All' || bookingTrekFilter !== 'All' || bookingSearchQuery.trim() || (!showDemoBookings && adminBookings.length > displayBookings.length)) && (
+                        <div className="mt-3 flex items-center justify-center gap-2">
+                          {(bookingStatusFilter !== 'All' || bookingTrekFilter !== 'All' || bookingSearchQuery.trim()) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBookingStatusFilter('All');
+                                setBookingTrekFilter('All');
+                                setBookingSearchQuery('');
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#F8F8F6] border border-[#E7E7E4] text-xs font-bold text-[#1A1A18] hover:bg-[#EFE8D6] cursor-pointer"
+                            >
+                              Reset Filters
+                            </button>
+                          )}
+                          {!showDemoBookings && adminBookings.length > displayBookings.length && (
+                            <button
+                              type="button"
+                              onClick={() => setShowDemoBookings(true)}
+                              className="px-3 py-1.5 rounded-lg bg-[#FFF2EA] border border-[#FFD8C2] text-xs font-bold text-[#C1571F] hover:bg-[#FFE4D4] cursor-pointer"
+                            >
+                              Show {adminBookings.length - displayBookings.length} Hidden Demo/Test Records
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ) : (
@@ -2120,32 +3002,64 @@ export default function AdminConsole({
                             <Calendar className="h-3 w-3 text-[#C1571F]" />
                             {b.date || b.batchDate || 'Scheduled Batch'}
                           </span>
+                          {(() => {
+                            const bookedDisplay = formatBookingDateTime(b.bookedAt || b.createdAt || b.timestamp);
+                            const cancelledDisplay = formatBookingDateTime(b.cancelledAt);
+                            return (
+                              <div className="mt-1.5 space-y-0.5 text-[11px] text-[#718096]">
+                                {bookedDisplay && (
+                                  <div className="block">
+                                    <span className="font-semibold text-[#52524E]">Booked On:</span> {bookedDisplay}
+                                  </div>
+                                )}
+                                {statusNormalized === 'cancelled' && cancelledDisplay && (
+                                  <div className="block text-rose-700">
+                                    <span className="font-semibold">Cancelled On:</span> {cancelledDisplay}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
 
                         {/* Headcount */}
                         <td className="py-4 px-5">
-                          <span className="font-bold font-outfit text-sm text-[#1A1A18] block">
-                            {b.trekkers || b.trekkersCount || 1} {Number(b.trekkers || b.trekkersCount || 1) === 1 ? 'Person' : 'Persons'}
-                          </span>
-                          {Array.isArray(b.trekkers) && b.trekkers.length > 0 ? (
-                            <div className="mt-1.5 space-y-1">
-                              {b.trekkers.map((t, idx) => {
-                                const idStr = t.idCardNumber || (t.idType && t.idNumber ? `${t.idType}: ${t.idNumber}` : t.idNumber || '');
-                                return (
-                                  <div key={idx} className="text-[10px] bg-[#F8F8F6] border border-[#E7E7E4] px-2 py-0.5 rounded font-mono text-[#52524E] flex items-center justify-between gap-2 max-w-[220px]">
-                                    <span className="truncate">{t.fullName || t.name || `Trekker #${idx + 1}`}</span>
-                                    <span className="font-semibold text-emerald-700 shrink-0">
-                                      {idStr ? maskGovtIdCard(idStr) : 'Permit OK'}
-                                    </span>
+                          {(() => {
+                            const rosterList = Array.isArray(b.trekkersList) && b.trekkersList.length > 0
+                              ? b.trekkersList
+                              : (Array.isArray(b.trekkers) ? b.trekkers : []);
+                            const countNum = Number(b.trekkersCount || (typeof b.trekkers === 'number' ? b.trekkers : rosterList.length) || 1);
+                            const leadMaskedId = b.govtId || b.idCardNumber;
+                            return (
+                              <>
+                                <span className="font-bold font-outfit text-sm text-[#1A1A18] block">
+                                  {countNum} {countNum === 1 ? 'Person' : 'Persons'}
+                                </span>
+                                {rosterList.length > 0 ? (
+                                  <div className="mt-1.5 space-y-1">
+                                    {rosterList.map((t, idx) => {
+                                      const idStr = t.idCardNumber || (t.idType && (t.govtId || t.idNumber) ? `${t.idType}: ${t.govtId || t.idNumber}` : (t.govtId || t.idNumber || ''));
+                                      const tAge = computeAgeFromDob(t.dob, t.age);
+                                      return (
+                                        <div key={idx} className="text-[10px] bg-[#F8F8F6] border border-[#E7E7E4] px-2 py-0.5 rounded font-mono text-[#52524E] flex items-center justify-between gap-2 max-w-[260px]">
+                                          <span className="truncate">
+                                            {t.fullName || t.name || `Trekker #${idx + 1}`}{tAge ? ` (${tAge}y)` : ''}
+                                          </span>
+                                          <span className="font-semibold text-emerald-700 shrink-0">
+                                            {idStr ? maskGovtIdCard(idStr) : 'Permit OK'}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
                                   </div>
-                                );
-                              })}
-                            </div>
-                          ) : b.idCardNumber ? (
-                            <span className="inline-block mt-1 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                              {maskGovtIdCard(b.idCardNumber)}
-                            </span>
-                          ) : null}
+                                ) : leadMaskedId ? (
+                                  <span className="inline-block mt-1 text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                                    {maskGovtIdCard(leadMaskedId)}
+                                  </span>
+                                ) : null}
+                              </>
+                            );
+                          })()}
                         </td>
 
                         {/* Amount Paid */}
@@ -2258,30 +3172,78 @@ export default function AdminConsole({
       </div>
     )}
 
-    {activeTab === 'blogs' && (!featureFlags.enableCommunityBlogs ? renderLockedModule() : (
+    {activeTab === 'blogs' && (() => {
+          const pendingPosts = (blogs || []).filter(b => (b.status || '').toLowerCase() === 'pending');
+          const approvedPosts = (blogs || []).filter(isBlogApproved);
+          const rejectedPosts = (blogs || []).filter(b => (b.status || '').toLowerCase() === 'rejected');
+          const moderatedList =
+            blogModFilter === 'pending'
+              ? pendingPosts
+              : blogModFilter === 'approved'
+              ? approvedPosts
+              : blogModFilter === 'rejected'
+              ? rejectedPosts
+              : blogs || [];
+
+          return (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header & Stats Banner */}
             <div className="bg-[#FFFFFF] border border-[#E7E7E4] rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="font-outfit text-xl sm:text-2xl font-black text-autumn-bark">
-                  Official Blog Manager
+                  Blog &amp; Story Moderation
                 </h1>
                 <p className="text-xs text-autumn-bark/70 mt-1">
-                  Create, publish, and delete official BOOTpaths trail stories and articles.
+                  Review community trekker story submissions, approve or reject pending posts, edit content, and publish official trail guides.
                 </p>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="px-4 py-2 bg-autumn-amber/10 border border-autumn-amber/35 text-[#C1571F] rounded-xl text-xs font-bold font-outfit">
-                  {blogs.length} Published Articles
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="px-3.5 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs font-bold font-outfit">
+                  {pendingPosts.length} Pending Review
                 </div>
-                <button 
-                  onClick={() => setIsBlogModalOpen(true)}
-                  className="h-10 inline-flex items-center gap-2 rounded-xl bg-[#C1571F] hover:bg-[#A84310] text-[#FFFFFF] font-bold px-4 font-outfit text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer"
+                <div className="px-3.5 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold font-outfit">
+                  {approvedPosts.length} Approved
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingStoryModal({ isOpen: true, editingBlog: null, forceOfficial: true })
+                  }
+                  className="h-10 inline-flex items-center gap-2 rounded-xl bg-[#C85A17] hover:bg-[#a94910] text-[#FFFFFF] font-bold px-4 font-outfit text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
-                  Write New Article
+                  Write Official Blog
                 </button>
               </div>
+            </div>
+
+            {adminStoryToast && (
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">
+                {adminStoryToast}
+              </div>
+            )}
+
+            {/* Moderation Sub-Tabs */}
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { key: 'pending', label: `Pending Review (${pendingPosts.length})` },
+                { key: 'approved', label: `Approved & Live (${approvedPosts.length})` },
+                { key: 'rejected', label: `Rejected (${rejectedPosts.length})` },
+                { key: 'all', label: `All Stories (${(blogs || []).length})` },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setBlogModFilter(tab.key)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                    blogModFilter === tab.key
+                      ? 'bg-[#C85A17] text-white border-[#C85A17] shadow-sm'
+                      : 'bg-white text-autumn-bark/70 border-[#E7E7E4] hover:border-[#C85A17]/40 hover:text-[#C85A17]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             {/* Blogs List Table */}
@@ -2290,90 +3252,154 @@ export default function AdminConsole({
                 <table className="w-full text-left text-xs text-autumn-bark">
                   <thead className="bg-[#F8F8F6] text-xxs uppercase tracking-wider text-autumn-bark/60 font-bold border-b border-[#E7E7E4]">
                     <tr>
-                      <th className="py-4 px-5">Cover & Title</th>
-                      <th className="py-4 px-5">Author</th>
-                      <th className="py-4 px-5">Category</th>
+                      <th className="py-4 px-5">Cover &amp; Story</th>
+                      <th className="py-4 px-5">Author &amp; Role</th>
+                      <th className="py-4 px-5">Linked Trek &amp; Region</th>
                       <th className="py-4 px-5">Date</th>
                       <th className="py-4 px-5">Status</th>
-                      <th className="py-4 px-5 text-right">Actions</th>
+                      <th className="py-4 px-5 text-right">Moderation Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-autumn-bark/10">
-                    {(blogs || []).length === 0 ? (
+                    {moderatedList.length === 0 ? (
                       <tr>
                         <td colSpan="6" className="py-12 text-center text-autumn-bark/50 font-medium">
-                          No blog articles published yet. Click "Write New Article" to create one.
+                          {blogModFilter === 'pending'
+                            ? 'No stories waiting for moderation review right now.'
+                            : 'No stories match this status filter.'}
                         </td>
                       </tr>
                     ) : (
-                      (blogs || []).map((post) => (
+                      moderatedList.map((post) => {
+                        const role = getBlogAuthorRole(post);
+                        const statusVal = (post.status || 'pending').toLowerCase();
+                        const coverSrc = getBlogCoverUrl(post);
+                        const excerptText = getBlogExcerpt(post, 120);
+                        return (
                         <tr key={post.id} className="hover:bg-[#F8F8F6] transition-colors">
                           <td className="py-4 px-5 font-medium">
                             <div className="flex items-center gap-3">
                               <img 
-                                src={post.coverUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'} 
+                                src={coverSrc} 
                                 alt={post.title} 
-                                className="h-10 w-16 object-cover rounded-lg border border-[#E7E7E4] bg-stone-200 shrink-0" 
+                                className="h-12 w-16 object-cover rounded-lg border border-[#E7E7E4] bg-stone-200 shrink-0" 
                               />
                               <div className="max-w-xs sm:max-w-sm">
                                 <span className="font-outfit text-sm font-bold text-autumn-bark block line-clamp-1">
                                   {post.title}
                                 </span>
-                                <span className="text-[10px] text-autumn-bark/60 block line-clamp-1 mt-0.5 font-normal">
-                                  {post.content}
+                                <span className="text-[11px] text-autumn-bark/65 block line-clamp-2 mt-0.5 font-normal">
+                                  {excerptText}
                                 </span>
                               </div>
                             </div>
                           </td>
                           <td className="py-4 px-5">
                             <div>
-                              <span className="font-semibold block text-autumn-bark">{post.author}</span>
-                              <span className="text-[9px] uppercase tracking-wider text-autumn-amber font-bold block mt-0.5">
-                                {post.authorBadge || 'Lead Guide'}
+                              <span className="font-semibold block text-autumn-bark">
+                                {post.authorName || post.author || 'BOOTpaths Explorer'}
+                              </span>
+                              <span className={`inline-block text-[9px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full mt-1 border ${
+                                role === 'admin'
+                                  ? 'bg-[#C85A17]/10 text-[#C85A17] border-[#C85A17]/25'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}>
+                                {role === 'admin' ? 'Official Guide' : 'Trekker Story'}
                               </span>
                             </div>
                           </td>
                           <td className="py-4 px-5">
-                            <span className="inline-block rounded-full bg-autumn-maple/10 border border-autumn-maple/20 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-autumn-maple">
-                              {post.category || 'Trail Guide'}
-                            </span>
+                            <div className="space-y-1">
+                              <span className="inline-block rounded-full bg-[#C85A17]/10 border border-[#C85A17]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C85A17]">
+                                {post.trekName || post.category || 'General Trail Story'}
+                              </span>
+                              {post.region && (
+                                <span className="block text-[9px] font-bold uppercase tracking-wider text-autumn-bark/50">
+                                  {post.region}
+                                </span>
+                              )}
+                            </div>
                           </td>
-                          <td className="py-4 px-5 text-autumn-bark/70 font-semibold">{post.date}</td>
+                          <td className="py-4 px-5 text-autumn-bark/70 font-semibold whitespace-nowrap">
+                            {formatBlogDate(post) || post.date || '—'}
+                          </td>
                           <td className="py-4 px-5">
-                            <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600">
-                              {post.status || 'published'}
+                            <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                              isBlogApproved(post)
+                                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700'
+                                : statusVal === 'rejected'
+                                ? 'border-rose-500/30 bg-rose-500/10 text-rose-700'
+                                : 'border-amber-500/30 bg-amber-500/10 text-amber-700'
+                            }`}>
+                              {statusVal}
                             </span>
                           </td>
                           <td className="py-4 px-5 text-right">
-                            <div className="flex items-center justify-end gap-2.5">
-                              {/* Preview Action */}
+                            <div className="flex items-center justify-end gap-2">
                               <button 
+                                type="button"
                                 onClick={() => setViewingBlog(post)}
                                 className="h-8 w-8 rounded-full border border-[#E7E7E4] bg-[#F8F8F6] flex items-center justify-center hover:bg-[#E7E7E4]/50 text-autumn-bark transition-all cursor-pointer"
-                                title="Preview Full Article"
+                                title="Preview Full Story"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </button>
 
-                              {/* Delete Action */}
+                              {!isBlogApproved(post) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleApproveBlog(post.id)}
+                                  className="h-8 px-2.5 rounded-full border border-emerald-600/30 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 transition-all cursor-pointer"
+                                  title="Approve & Publish"
+                                >
+                                  <Check className="h-3 w-3" />
+                                  Approve
+                                </button>
+                              )}
+
+                              {statusVal === 'pending' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetRejectedBlog(post.id)}
+                                  className="h-8 w-8 rounded-full border border-amber-500/30 bg-amber-50 flex items-center justify-center hover:bg-amber-100 text-amber-700 transition-all cursor-pointer"
+                                  title="Reject Submission"
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingStoryModal({ isOpen: true, editingBlog: post, forceOfficial: false })
+                                }
+                                className="h-8 w-8 rounded-full border border-[#E7E7E4] bg-[#F8F8F6] flex items-center justify-center hover:bg-[#C85A17]/10 hover:text-[#C85A17] text-autumn-bark transition-all cursor-pointer"
+                                title="Edit Story"
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </button>
+
                               <button 
+                                type="button"
                                 onClick={() => handleRejectBlog(post.id)}
                                 className="h-8 w-8 rounded-full border border-rose-600/30 bg-rose-600/10 flex items-center justify-center hover:bg-rose-600/20 text-rose-700 transition-all cursor-pointer"
-                                title="Delete Article"
+                                title="Delete Permanently"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </td>
                         </tr>
-                      ))
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
           </div>
-        ))}`
+          );
+        })()}
 
         {/* 3. LEAD CAREERS APPLICATIONS MANAGEMENT */}
         {activeTab === 'leads' && (!featureFlags.enableLeadApplications ? renderLockedModule() : (
@@ -3320,7 +4346,7 @@ export default function AdminConsole({
                   Preview Story
                 </h3>
                 <span className="text-[10px] uppercase tracking-widest text-[#C1571F] font-semibold">
-                  {viewingBlog.category} • Submitted by {viewingBlog.author}
+                  {viewingBlog.trekName || viewingBlog.category || 'Trail Story'} {viewingBlog.region ? `• ${viewingBlog.region}` : ''} • Submitted by {viewingBlog.authorName || viewingBlog.author || 'Explorer'}
                 </span>
               </div>
               <button 
@@ -3334,7 +4360,7 @@ export default function AdminConsole({
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-4 flex-1 text-sm leading-relaxed">
               <img 
-                src={viewingBlog.coverUrl} 
+                src={getBlogCoverUrl(viewingBlog)} 
                 alt={viewingBlog.title} 
                 className="h-48 w-full object-cover rounded-xl border border-[#E7E7E4]" 
               />
@@ -3345,22 +4371,33 @@ export default function AdminConsole({
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-[#F8F8F6] p-5 border-t border-[#E7E7E4] flex gap-3 shrink-0">
+            <div className="bg-[#F8F8F6] p-5 border-t border-[#E7E7E4] flex flex-wrap gap-3 shrink-0">
               <button 
                 onClick={() => setViewingBlog(null)}
-                className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border border-[#E7E7E4] hover:bg-[#F8F8F6] text-[#52524E] font-outfit text-xs font-bold uppercase tracking-wider transition-colors"
+                className="flex-1 h-11 inline-flex items-center justify-center rounded-lg border border-[#E7E7E4] hover:bg-[#F8F8F6] text-[#52524E] font-outfit text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 Close Preview
               </button>
-              {viewingBlog.status === 'pending' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = viewingBlog;
+                  setViewingBlog(null);
+                  setEditingStoryModal({ isOpen: true, editingBlog: target, forceOfficial: false });
+                }}
+                className="h-11 px-4 inline-flex items-center justify-center rounded-lg border border-[#C85A17]/30 bg-[#C85A17]/10 hover:bg-[#C85A17]/20 text-[#C85A17] font-outfit text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                Edit
+              </button>
+              {!isBlogApproved(viewingBlog) && (
                 <button 
                   onClick={() => {
                     handleApproveBlog(viewingBlog.id);
                     setViewingBlog(null);
                   }}
-                  className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-outfit text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
+                  className="flex-1 h-11 inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-outfit text-xs font-bold uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
                 >
-                  Approve & Publish
+                  Approve &amp; Publish
                 </button>
               )}
             </div>
@@ -3368,6 +4405,21 @@ export default function AdminConsole({
           </div>
         </div>
       )}
+
+      {/* ADMIN WRITE OFFICIAL BLOG / EDIT STORY MODAL */}
+      <StorySubmitModal
+        isOpen={editingStoryModal.isOpen}
+        onClose={() => setEditingStoryModal({ isOpen: false, editingBlog: null, forceOfficial: false })}
+        user={user || { uid: 'admin', displayName: 'BOOTpaths Lead', name: 'BOOTpaths Lead', email: 'admin@bootpaths.com' }}
+        isAdmin={true}
+        treks={treks}
+        editingBlog={editingStoryModal.editingBlog}
+        forceOfficial={editingStoryModal.forceOfficial}
+        onSuccessToast={(msg) => {
+          setAdminStoryToast(msg);
+          setTimeout(() => setAdminStoryToast(''), 4000);
+        }}
+      />
 
       {/* CREATE / EDIT MODAL */}
       {isModalOpen && (
@@ -3415,20 +4467,6 @@ export default function AdminConsole({
 
                 <div>
                   <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
-                    Location
-                  </label>
-                  <input 
-                    type="text"
-                    required
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="e.g. Chikkamagaluru, Karnataka"
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
                     Altitude (m / ft)
                   </label>
                   <input 
@@ -3438,62 +4476,6 @@ export default function AdminConsole({
                     onChange={(e) => setFormData({ ...formData, altitude: e.target.value })}
                     placeholder="e.g. 1,520 m / 4,986 ft"
                     className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
-                    Duration
-                  </label>
-                  <input 
-                    type="text"
-                    required
-                    value={formData.duration}
-                    onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                    placeholder="e.g. 2 Days / 1 Night"
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
-                    Offer Price (₹)
-                  </label>
-                  <input 
-                    type="number"
-                    required
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="3499"
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
-                    Original Price (₹)
-                  </label>
-                  <input 
-                    type="number"
-                    required
-                    value={formData.originalPrice}
-                    onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
-                    placeholder="4499"
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-1">
-                    Available Live Slots
-                  </label>
-                  <input 
-                    type="number"
-                    required
-                    value={formData.slotsLeft}
-                    onChange={(e) => setFormData({ ...formData, slotsLeft: e.target.value })}
-                    placeholder="10"
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]/60 font-mono"
                   />
                 </div>
 
@@ -3516,80 +4498,162 @@ export default function AdminConsole({
               </div>
 
               <div className="space-y-3">
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70">
-                  Trek Banner Image
-                </label>
-                
-                {/* Live Thumbnail Preview */}
-                {(formData.image || formData.imageUrl || formData.bannerImage || formData.cardImage) && (
-                  <div className="relative w-full h-36 rounded-xl overflow-hidden border border-[#E7E7E4] bg-stone-900 group">
-                    <img 
-                      src={formData.imageUrl || formData.image || formData.bannerImage || formData.cardImage} 
-                      alt="Trek Preview" 
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-3 flex items-end justify-between">
-                      <span className="text-[10px] text-white font-bold uppercase tracking-wider bg-black/60 px-2.5 py-1 rounded-md backdrop-blur-sm border border-white/20">
-                        {(formData.imageUrl || formData.image || '').startsWith('data:') ? 'Local Base64 Compressed' : 'Direct Image URL'}
-                      </span>
-                      <button 
+                <div className="flex items-center justify-between">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70">
+                    Trek Banner Image
+                  </label>
+                  <span className="text-[10px] font-mono text-stone-500">
+                    Drag &amp; Drop &bull; Browse &bull; Paste (Ctrl+V)
+                  </span>
+                </div>
+
+                <input
+                  ref={bannerFileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) compressBannerImage(e.target.files[0]);
+                    e.target.value = '';
+                  }}
+                  className="hidden"
+                />
+
+                {/* Live Banner Preview Card when image is present */}
+                {(formData.image || formData.imageUrl || formData.bannerImage || formData.cardImage) ? (
+                  <div className="space-y-2">
+                    <div className="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-[#E7E7E4] bg-stone-900 group shadow-sm">
+                      <img
+                        src={formData.imageUrl || formData.image || formData.bannerImage || formData.cardImage}
+                        alt="Trek Banner Preview"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4 flex items-end justify-between">
+                        <div>
+                          {(formData.imageUrl || formData.image || '').startsWith('data:') ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-600/90 text-white font-mono font-bold text-[10px] uppercase tracking-wider backdrop-blur-sm shadow-sm border border-emerald-400/40">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-white" />
+                              LOCAL IMAGE READY
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/60 text-white font-mono font-bold text-[10px] uppercase tracking-wider backdrop-blur-sm border border-white/20">
+                              CURRENT BANNER
+                            </span>
+                          )}
+                          <p className="text-[11px] text-white/80 mt-1 line-clamp-1 max-w-xs font-medium">
+                            {(formData.imageUrl || formData.image || '').startsWith('data:')
+                              ? 'Compressed locally (<= 120 KB, Firestore Safe)'
+                              : (formData.imageUrl || formData.image || '')}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => bannerFileInputRef.current?.click()}
+                            className="h-8 px-3 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs font-bold transition-all flex items-center gap-1.5 backdrop-blur-sm border border-white/30 cursor-pointer hover:border-orange-400"
+                            title="Replace with new local photo"
+                          >
+                            <Upload className="h-3.5 w-3.5 text-orange-400" />
+                            <span>Replace</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, image: '', imageUrl: '', bannerImage: '', cardImage: '' }))}
+                            className="h-8 px-3 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
+                            title="Remove Image"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
                         type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, image: '', imageUrl: '', bannerImage: '', cardImage: '' }))}
-                        className="h-8 px-3 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
-                        title="Remove Image"
+                        onClick={() => setShowUrlInput(prev => !prev)}
+                        className="text-[11px] text-[#C1571F] hover:underline font-semibold cursor-pointer"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Remove Image</span>
+                        {showUrlInput ? 'Hide URL input' : 'Or paste external image URL'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Interactive Upload Dropzone when no image is loaded */
+                  <div className="space-y-2">
+                    <div
+                      onDragOver={(e) => { e.preventDefault(); setIsBannerDragOver(true); }}
+                      onDragLeave={(e) => { e.preventDefault(); setIsBannerDragOver(false); }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsBannerDragOver(false);
+                        const file = e.dataTransfer.files?.[0];
+                        if (file) compressBannerImage(file);
+                      }}
+                      onClick={() => bannerFileInputRef.current?.click()}
+                      className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${
+                        isBannerDragOver
+                          ? 'border-[#C1571F] bg-[#C1571F]/10 scale-[1.01]'
+                          : 'border-[#E7E7E4] hover:border-[#C1571F]/60 bg-[#F8F8F6] hover:bg-[#FAF8F5]'
+                      }`}
+                    >
+                      {isCompressingBanner ? (
+                        <div className="py-4 flex flex-col items-center justify-center gap-2 text-xs font-bold text-[#C1571F]">
+                          <RefreshCw className="h-6 w-6 animate-spin text-[#C1571F]" />
+                          <span>Compressing local photo via canvas...</span>
+                        </div>
+                      ) : (
+                        <div className="py-2">
+                          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white border border-[#E7E7E4] shadow-2xs flex items-center justify-center text-[#C1571F] group-hover:scale-105 transition-transform">
+                            <Upload className="h-6 w-6" />
+                          </div>
+                          <p className="text-xs font-bold text-autumn-bark uppercase tracking-wide">
+                            Drag &amp; drop your trek photo here, or <span className="text-[#C1571F] underline underline-offset-2">browse</span>
+                          </p>
+                          <p className="text-[11px] text-stone-500 mt-1">
+                            Supports JPG, PNG, WebP &bull; Auto-compressed to &lt;= 120 KB (900px)
+                          </p>
+                          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-200/70 border border-stone-300 text-[10px] font-mono text-stone-700">
+                            <span className="font-bold text-autumn-bark">Ctrl+V / Cmd+V:</span> Paste copied image or screenshot directly
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setShowUrlInput(prev => !prev)}
+                        className="text-[11px] text-[#C1571F] hover:underline font-semibold cursor-pointer"
+                      >
+                        {showUrlInput ? 'Hide URL input' : 'Or paste external image URL'}
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Option A: Direct Image URL Input */}
-                <div className="flex gap-2">
-                  <input 
-                    type="url" 
-                    placeholder="Paste direct image URL (https://...)"
-                    value={formData.imageUrl || formData.image || formData.bannerImage || formData.cardImage || ''}
-                    onChange={(e) => setFormData(prev => ({ 
-                      ...prev, 
-                      image: e.target.value, 
-                      imageUrl: e.target.value,
-                      bannerImage: e.target.value,
-                      cardImage: e.target.value
-                    }))}
-                    className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-[#F8F8F6] text-xs text-autumn-bark placeholder-autumn-bark/40 focus:outline-none focus:border-[#C1571F]"
-                  />
-                </div>
-
-                {/* Option B: Local File Picker Dropzone */}
-                <div
-                  onDragOver={handleAdminDragOver}
-                  onDragLeave={handleAdminDragLeave}
-                  onDrop={handleAdminDrop}
-                  onClick={() => trekFileInputRef.current?.click()}
-                  className={`border-2 border-dashed transition-all rounded-xl p-4 text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
-                    isAdminDragOver 
-                      ? 'border-[#C1571F] bg-[#F8F8F6] scale-[0.99]' 
-                      : 'border-[#E7E7E4] bg-[#F8F8F6] hover:border-[#C1571F]'
-                  }`}
-                >
-                  <input 
-                    type="file"
-                    ref={trekFileInputRef}
-                    onChange={handleTrekFileChange}
-                    accept="image/*"
-                    className="hidden"
-                  />
-                  <Upload className="h-5 w-5 text-autumn-maple" />
-                  <div className="text-xs text-autumn-bark/85 font-medium">
-                    Or click/drag an image from your device to upload
+                {/* Optional Fallback URL text input */}
+                {showUrlInput && (
+                  <div className="pt-1">
+                    <input
+                      type="url"
+                      placeholder="Paste direct image URL (https://... or /treks/...)"
+                      value={formData.imageUrl && !formData.imageUrl.startsWith('data:') ? formData.imageUrl : ''}
+                      onChange={(e) => setFormData(prev => ({
+                        ...prev,
+                        image: e.target.value,
+                        imageUrl: e.target.value,
+                        bannerImage: e.target.value,
+                        cardImage: e.target.value
+                      }))}
+                      className="w-full h-10 px-3 rounded-xl border border-[#E7E7E4] bg-white text-xs text-autumn-bark placeholder-autumn-bark/40 focus:outline-none focus:border-[#C1571F]"
+                    />
                   </div>
-                  <span className="text-[9px] text-autumn-bark/40">Auto-compressed JPG/PNG &lt; 1MB (Free Plan Mode)</span>
-                </div>
+                )}
               </div>
 
-               {/* Public Visibility Toggle Checkbox */}
+              {/* Public Visibility Toggle Checkbox */}
               <div className="bg-[#F8F8F6] p-3 rounded-xl border border-[#E7E7E4]">
                 <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-[#1A1A18] select-none">
                   <input 
@@ -3729,53 +4793,412 @@ export default function AdminConsole({
                 </div>
               </div>             
 
-              {/* AVAILABLE BATCH DATES MANAGER */}
+              {/* AVAILABLE BATCH DATES & PER-BATCH SLOTS MANAGER */}
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70 mb-2">
-                  Available Batch Dates
-                </label>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <input 
-                    type="date"
-                    value={newBatchDateInput}
-                    onChange={(e) => setNewBatchDateInput(e.target.value)}
-                    className="bg-[#F8F8F6] border border-[#E7E7E4] text-autumn-bark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C1571F]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddBatchDate}
-                    className="bg-[#C1571F] text-white font-bold hover:bg-[#A84310] rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-sm shrink-0"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add Batch Date
-                  </button>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-[10px] font-bold uppercase tracking-widest text-autumn-bark/70">
+                    Available Batch Dates &amp; Live Capacity
+                  </label>
+                  <span className="text-[10px] text-autumn-bark/50 font-medium">
+                    {(formData.batchDates || []).length} active batches
+                  </span>
                 </div>
 
-                {/* Active Dates List (Pill Tags) */}
-                <div className="flex flex-wrap gap-2 mt-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 bg-[#F8F8F6] p-3 rounded-xl border border-[#E7E7E4]">
+                  <div className="flex-1 min-w-[140px]">
+                    <label className="block text-[9px] font-bold uppercase tracking-wider text-autumn-bark/50 mb-1">Batch Date</label>
+                    <input 
+                      type="date"
+                      value={newBatchDateInput}
+                      onChange={(e) => setNewBatchDateInput(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E7E7E4] text-autumn-bark rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#C1571F]"
+                    />
+                  </div>
+                  <div className="w-full sm:w-20">
+                    <label className="block text-[9px] font-bold uppercase tracking-wider text-autumn-bark/50 mb-1">Slots</label>
+                    <input 
+                      type="number"
+                      min="0"
+                      placeholder="Slots"
+                      value={newBatchSlotsInput}
+                      onChange={(e) => setNewBatchSlotsInput(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E7E7E4] text-autumn-bark rounded-lg px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:border-[#C1571F]"
+                    />
+                  </div>
+                  <div className="w-full sm:w-32">
+                    <label className="block text-[9px] font-bold uppercase tracking-wider text-autumn-bark/50 mb-1">Offer Price (₹) *</label>
+                    <input 
+                      type="number"
+                      min="1"
+                      placeholder="e.g. 3499"
+                      value={newBatchPriceInput}
+                      onChange={(e) => setNewBatchPriceInput(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E7E7E4] text-[#C1571F] rounded-lg px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:border-[#C1571F]"
+                    />
+                  </div>
+                  <div className="w-full sm:w-36">
+                    <label className="block text-[9px] font-bold uppercase tracking-wider text-autumn-bark/50 mb-1">Actual Price (₹)</label>
+                    <input 
+                      type="number"
+                      min="0"
+                      placeholder="Optional (= Offer)"
+                      value={newBatchOriginalPriceInput}
+                      onChange={(e) => setNewBatchOriginalPriceInput(e.target.value)}
+                      className="w-full bg-[#FFFFFF] border border-[#E7E7E4] text-autumn-bark rounded-lg px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:border-[#C1571F]"
+                    />
+                  </div>
+                  <div className="sm:self-end">
+                    <button
+                      type="button"
+                      onClick={handleAddBatchDate}
+                      className="w-full sm:w-auto bg-[#C1571F] hover:bg-[#A84310] text-white font-bold rounded-lg px-4 py-2 text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Batch
+                    </button>
+                  </div>
+                </div>
+
+                {/* Interactive Per-Batch List with Inline Editable Slots, Offer Price & Actual Price */}
+                <div className="flex flex-col gap-2 mt-3 max-h-56 overflow-y-auto pr-1">
                   {(formData.batchDates || []).length === 0 ? (
-                    <span className="text-xxs text-autumn-bark/40 italic">No batch dates added yet. Select a date above.</span>
+                    <span className="text-xxs text-autumn-bark/40 italic p-2 bg-[#F8F8F6] rounded-lg text-center">
+                      No batch dates added yet. Select a date and slot capacity above.
+                    </span>
                   ) : (
-                    (formData.batchDates || []).map((dateStr, index) => (
-                      <span 
-                        key={index} 
-                        className="bg-[#FFFFFF] text-autumn-bark rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1.5 shadow-sm border border-[#E7E7E4]"
-                      >
-                        <Calendar className="h-3 w-3 text-[#C1571F]" />
-                        {dateStr}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBatchDate(index)}
-                          className="hover:text-amber-400 focus:outline-none ml-1 transition-colors"
-                          title="Remove batch date"
+                    (formData.batchDates || []).map((b, index) => {
+                      const dateStr = typeof b === 'string' ? b : (b.date || '');
+                      const slotsNum = typeof b === 'object' && b.slots !== undefined ? b.slots : 10;
+                      const priceVal = typeof b === 'object' && Number(b.price) > 0 ? String(b.price) : '';
+                      const origPriceVal = typeof b === 'object' && Number(b.originalPrice) > 0 ? String(b.originalPrice) : '';
+                      return (
+                        <div 
+                          key={index} 
+                          className="bg-[#FFFFFF] text-autumn-bark rounded-xl px-3 py-2 text-xs font-semibold flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shadow-xs border border-[#E7E7E4] hover:border-autumn-maple/40 transition-colors"
                         >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </span>
-                    ))
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Calendar className="h-3.5 w-3.5 text-[#C1571F] shrink-0" />
+                            <span className="truncate font-medium">{dateStr}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                            <span className="text-[10px] uppercase font-bold text-autumn-bark/50">Slots:</span>
+                            <input 
+                              type="number"
+                              min="0"
+                              value={slotsNum}
+                              onChange={(e) => handleBatchSlotsChange(index, e.target.value)}
+                              className="w-14 h-7 rounded-md border border-[#E7E7E4] bg-[#F8F8F6] text-xs font-bold text-center text-autumn-bark focus:outline-none focus:border-[#C1571F]"
+                              title="Edit capacity for this batch"
+                            />
+                            <span className="text-autumn-bark/25">|</span>
+                            <span className="text-[10px] uppercase font-bold text-autumn-bark/50">Offer ₹:</span>
+                            <input 
+                              type="number"
+                              min="1"
+                              required
+                              placeholder="Required ₹"
+                              value={priceVal}
+                              onChange={(e) => handleBatchPriceChange(index, e.target.value)}
+                              className="w-20 h-7 rounded-md border border-[#E7E7E4] bg-[#F8F8F6] text-xs font-bold text-center text-[#C1571F] placeholder:text-autumn-bark/35 placeholder:font-normal focus:outline-none focus:border-[#C1571F]"
+                              title="Offer price (INR) for this batch (required)"
+                            />
+                            <span className="text-autumn-bark/25">|</span>
+                            <span className="text-[10px] uppercase font-bold text-autumn-bark/50">Actual ₹:</span>
+                            <input 
+                              type="number"
+                              min="0"
+                              placeholder="= Offer ₹"
+                              value={origPriceVal}
+                              onChange={(e) => handleBatchOriginalPriceChange(index, e.target.value)}
+                              className="w-20 h-7 rounded-md border border-[#E7E7E4] bg-[#F8F8F6] text-xs font-bold text-center text-autumn-bark/80 placeholder:text-autumn-bark/35 placeholder:font-normal focus:outline-none focus:border-[#C1571F]"
+                              title="Optional actual/strikethrough price (INR) for this batch — defaults to Offer Price if left blank"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveBatchDate(index)}
+                              className="text-stone-400 hover:text-red-600 focus:outline-none p-1 transition-colors cursor-pointer"
+                              title="Remove this batch"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>
+
+              {/* SUB-WEBSITE PHOTO GALLERY MANAGER */}
+              {isDynamicGalleryEnabled && (
+                <div className="border border-[#E7E7E4] rounded-2xl p-4 bg-[#FFFFFF] shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="h-4 w-4 text-[#C1571F]" />
+                      <label className="text-xs font-bold uppercase tracking-wider text-autumn-bark">
+                        Sub-Website Photo Gallery
+                      </label>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Media Engine
+                    </span>
+                  </div>
+
+                  <p className="text-xxs text-autumn-bark/70 leading-relaxed">
+                    Leave empty to use the sub-website's built-in static gallery, or add photos here to override/update the live gallery immediately across all devices.
+                  </p>
+
+                  {/* Quick Local Gallery by Count (1..20) */}
+                  <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                        Quick Local Gallery by Count
+                      </span>
+                      <span className="text-[10px] font-medium text-emerald-800">
+                        Tip: Use Local Gallery by Count for zero Firestore size usage.
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                      <div className="sm:col-span-2">
+                        <label className="block text-[9px] font-bold uppercase tracking-wider text-emerald-900/70 mb-1">
+                          Photo Count
+                        </label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={localGalleryCount}
+                          onChange={(e) => setLocalGalleryCount(Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1)))}
+                          className="w-full h-9 rounded-lg border border-emerald-300 bg-white px-2.5 text-xs font-bold text-center text-autumn-bark focus:outline-none focus:border-[#C1571F]"
+                        />
+                      </div>
+                      <div className="sm:col-span-5">
+                        <label className="block text-[9px] font-bold uppercase tracking-wider text-emerald-900/70 mb-1">
+                          Folder Path
+                        </label>
+                        <input
+                          type="text"
+                          value={localGalleryFolder}
+                          onChange={(e) => setLocalGalleryFolder(e.target.value)}
+                          placeholder="/treks/silent-valley/Assets/gallery/"
+                          className="w-full h-9 rounded-lg border border-emerald-300 bg-white px-3 text-xs text-autumn-bark focus:outline-none focus:border-[#C1571F]"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[9px] font-bold uppercase tracking-wider text-emerald-900/70 mb-1">
+                          Ext
+                        </label>
+                        <select
+                          value={localGalleryExt}
+                          onChange={(e) => setLocalGalleryExt(e.target.value)}
+                          className="w-full h-9 rounded-lg border border-emerald-300 bg-white px-2 text-xs font-semibold text-autumn-bark focus:outline-none focus:border-[#C1571F]"
+                        >
+                          <option value=".jpg">.jpg</option>
+                          <option value=".jpeg">.jpeg</option>
+                          <option value=".png">.png</option>
+                          <option value=".webp">.webp</option>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-3">
+                        <button
+                          type="button"
+                          onClick={handleGenerateLocalGalleryPaths}
+                          className="w-full h-9 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer flex items-center justify-center gap-1"
+                        >
+                          <span>⚡ Generate Paths (1..{localGalleryCount})</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Numbered Slot Toggles */}
+                    {Array.isArray(formData.galleryImages) && formData.galleryImages.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900/70 mr-1">
+                          Toggle Slots:
+                        </span>
+                        {formData.galleryImages.map((photo, idx) => {
+                          const isEnabled = photo.enabled !== false;
+                          const label = photo.slotNumber || idx + 1;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => handleToggleGallerySlot(idx)}
+                              title={isEnabled ? `Disable slot #${label}` : `Enable slot #${label}`}
+                              className={`h-6 min-w-[26px] px-1.5 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
+                                isEnabled
+                                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs'
+                                  : 'bg-white text-stone-400 border-stone-300 line-through'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Manual URL & Fallback Upload Controls */}
+                  <div className="space-y-2.5 bg-[#F8F8F6] p-3 rounded-xl border border-[#E7E7E4]">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+                      <div className="md:col-span-6">
+                        <input
+                          type="text"
+                          value={newGalleryUrl}
+                          onChange={(e) => setNewGalleryUrl(e.target.value)}
+                          placeholder="/treks/silent-valley/Assets/gallery/1.jpg or https://..."
+                          className="w-full h-9 rounded-lg border border-[#E7E7E4] bg-white px-3 text-xs text-autumn-bark placeholder:text-stone-400 focus:outline-none focus:border-[#C1571F]"
+                        />
+                      </div>
+                      <div className="md:col-span-4">
+                        <input
+                          type="text"
+                          value={newGalleryCaption}
+                          onChange={(e) => setNewGalleryCaption(e.target.value)}
+                          placeholder="Caption (e.g. Ancient Forest Canopy)"
+                          className="w-full h-9 rounded-lg border border-[#E7E7E4] bg-white px-3 text-xs text-autumn-bark placeholder:text-stone-400 focus:outline-none focus:border-[#C1571F]"
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <input
+                          type="text"
+                          value={newGalleryCategory}
+                          onChange={(e) => setNewGalleryCategory(e.target.value)}
+                          placeholder="Category (e.g. Trail)"
+                          className="w-full h-9 rounded-lg border border-[#E7E7E4] bg-white px-3 text-xs text-autumn-bark placeholder:text-stone-400 focus:outline-none focus:border-[#C1571F]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="file"
+                          ref={galleryFileInputRef}
+                          onChange={handleCompressAndUploadPhoto}
+                          accept="image/*"
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => galleryFileInputRef.current?.click()}
+                          disabled={isCompressingPhoto}
+                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E7E7E4] bg-white text-xs font-semibold text-autumn-bark hover:bg-stone-50 transition-colors cursor-pointer"
+                        >
+                          <Upload className="h-3.5 w-3.5 text-[#C1571F]" />
+                          <span>{isCompressingPhoto ? 'Compressing...' : 'Upload & Compress'}</span>
+                        </button>
+                        <span className="text-[10px] text-stone-500 hidden sm:inline">
+                          Max 720px / 0.55 JPEG (&le; 60 KB)
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleAddGalleryPhoto}
+                        className="inline-flex items-center gap-1.5 h-8 px-4 rounded-lg bg-[#C1571F] text-xs font-bold text-white hover:bg-[#A84310] transition-colors shadow-2xs cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>+ ADD PHOTO</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Live Gallery Preview Grid */}
+                  <div className="space-y-2">
+                    {(!formData.galleryImages || formData.galleryImages.length === 0) ? (
+                      <div className="text-center py-5 border border-dashed border-[#E7E7E4] rounded-xl text-xs text-autumn-bark/50">
+                        No custom gallery photos configured yet. Sub-website will render its default static gallery.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
+                        {formData.galleryImages.map((photo, pIdx) => {
+                          const isSlotEnabled = photo.enabled !== false;
+                          return (
+                          <div
+                            key={pIdx}
+                            className={`bg-[#F8F8F6] border border-[#E7E7E4] rounded-xl p-2.5 flex flex-col justify-between gap-2 relative group ${isSlotEnabled ? '' : 'opacity-45'}`}
+                          >
+                            <div className="relative rounded-lg overflow-hidden h-28 bg-stone-200">
+                              <img
+                                src={photo.url}
+                                alt={photo.caption || 'Gallery photo'}
+                                className="w-full h-full object-cover"
+                                onError={(e) => { e.target.src = '/logo.png'; }}
+                              />
+                              <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-bold text-white">
+                                #{photo.slotNumber || pIdx + 1}{!isSlotEnabled ? ' OFF' : ''}
+                              </span>
+                              <div className="absolute top-1 right-1 flex items-center gap-1 bg-black/60 backdrop-blur-xs rounded-md p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleGallerySlot(pIdx)}
+                                  className="px-1 text-[9px] font-bold text-white/90 hover:text-emerald-300 cursor-pointer"
+                                  title={isSlotEnabled ? 'Disable slot' : 'Enable slot'}
+                                >
+                                  {isSlotEnabled ? 'ON' : 'OFF'}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={pIdx === 0}
+                                  onClick={() => handleMoveGalleryPhoto(pIdx, -1)}
+                                  className="p-1 text-white/80 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                  title="Move Left"
+                                >
+                                  <ArrowLeft className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={pIdx === formData.galleryImages.length - 1}
+                                  onClick={() => handleMoveGalleryPhoto(pIdx, 1)}
+                                  className="p-1 text-white/80 hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                  title="Move Right"
+                                >
+                                  <ArrowRight className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveGalleryPhoto(pIdx)}
+                                  className="p-1 text-rose-300 hover:text-rose-100 cursor-pointer"
+                                  title="Remove Photo"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </div>
+                              {photo.category && (
+                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-[9px] font-semibold text-white tracking-wider uppercase">
+                                  {photo.category}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <input
+                                type="text"
+                                value={photo.caption || ''}
+                                onChange={(e) => handleGalleryFieldChange(pIdx, 'caption', e.target.value)}
+                                placeholder="Caption..."
+                                className="w-full h-7 rounded border border-[#E7E7E4] bg-white px-2 text-[11px] text-autumn-bark placeholder:text-stone-400 focus:outline-none focus:border-[#C1571F]"
+                              />
+                              <input
+                                type="text"
+                                value={photo.category || ''}
+                                onChange={(e) => handleGalleryFieldChange(pIdx, 'category', e.target.value)}
+                                placeholder="Category..."
+                                className="w-full h-6 rounded border border-[#E7E7E4] bg-white px-2 text-[10px] text-autumn-bark/70 placeholder:text-stone-400 focus:outline-none focus:border-[#C1571F]"
+                              />
+                            </div>
+                          </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Form Buttons */}
               <div className="pt-4 border-t border-[#E7E7E4] flex items-center justify-end gap-3">

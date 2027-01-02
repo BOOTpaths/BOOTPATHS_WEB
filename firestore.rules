@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email in ['admin@bootpaths.com', 'vzentura2026@gmail.com'] ||
+        request.auth.token.admin == true ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'developer']
+        )
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // BLOGS & TREKKER STORIES (/blogs/{blogId})
+    // ------------------------------------------------------------------
+    match /blogs/{blogId} {
+      // Anyone can read approved/published stories; authors can read their own pending/rejected submissions; admins can read all
+      allow read: if resource.data.status in ['approved', 'published']
+                  || (isSignedIn() && resource.data.authorId == request.auth.uid)
+                  || isAdmin();
+
+      // Authenticated trekkers can create stories only as their own pending trekker submission; admins can create pre-approved posts
+      allow create: if isSignedIn() && (
+        isAdmin() || (
+          request.resource.data.authorId == request.auth.uid &&
+          request.resource.data.status == 'pending' &&
+          request.resource.data.authorRole == 'trekker'
+        )
+      );
+
+      // Only admins can approve, edit, reject, or delete blog/story documents
+      allow update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // TREK PACKAGES (/packages/{trekId})
+    // ------------------------------------------------------------------
+    match /packages/{trekId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      // Admins have full write; confirmed public/authenticated bookings may only decrement batch/available slots cleanly
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['batchDates', 'availableSlots', 'slots', 'updatedAt']) &&
+        (
+          !('availableSlots' in request.resource.data) ||
+          request.resource.data.availableSlots >= 0
+        ) &&
+        (
+          !('slots' in request.resource.data) ||
+          request.resource.data.slots >= 0
+        )
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // DYNAMIC SUB-WEBSITE TEMPLATE PAGES (/subWebsitePages/{pageId})
+    // ------------------------------------------------------------------
+    match /subWebsitePages/{pageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // BOOKINGS (/bookings/{bookingId})
+    // ------------------------------------------------------------------
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && (isAdmin() || request.resource.data.userId == request.auth.uid);
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'bookingStatus', 'cancelledAt', 'cancelledBy',
+          'amountPaid', 'balanceDue', 'emiSchedule', 'paymentStatus', 'updatedAt'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // USERS (/users/{userId})
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // PUBLIC SETTINGS, HERO VIEWS & SOCIAL FEEDS
+    // ------------------------------------------------------------------
+    match /app_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /expeditionViews/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /socialFeeds/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // LEAD APPLICATIONS (/leadApplications/{appId})
+    // ------------------------------------------------------------------
+    match /leadApplications/{appId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if true;
+    }
+  }
+}
